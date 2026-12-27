@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Ao Nhà</title>
+<meta name="claude:search" content="Ao Nhà là game nuôi cá trong ao quê Việt Nam, vẽ tay ấm áp, chơi bằng tay chạm trên iPad và điện thoại. Người chơi thả cám, nuôi cá vàng lớn để đẻ trứng ra xu, giữ nước trong và phun nước đuổi khách háu ăn. Fish pond raising game, virtual aquarium, casual game for kids.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Ao Nhà: nuôi cá trong ao quê, giữ nước trong, cứu cá khỏi khách háu ăn.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ao Nhà">
+<meta name="theme-color" content="#2f6f63">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="hinh/icon180.png">
+<link rel="icon" href="hinh/icon180.png">
+<link rel="stylesheet" href="js/kieu.css">
+</head>
+<body>
+<div id="khung">
+  <canvas id="ao" aria-label="Ao cá"></canvas>
+  <div id="hud" hidden>
+    <div id="tien"><img src="hinh/f09.webp" alt=""><b id="soTien">0</b></div>
+    <div id="nutTren"><button id="nTieng" aria-label="Tiếng"></button><button id="nNghi" aria-label="Tạm nghỉ">Nghỉ</button></div>
+    <div id="hang"></div>
+    <div id="muc"></div>
+    <div id="nuoc"><span>Nước</span><i><u id="mNuoc"></u></i><img id="xuNuoc" src="hinh/f09.webp" alt=""></div>
+    <div id="moi"></div>
+    <div id="nhac" aria-live="polite"></div>
+  </div>
+  <div id="mo">
+    <div id="ten">Ao Nhà</div>
+    <button class="nut" id="nChoi" disabled><span>Đang đào ao</span></button>
+  </div>
+  <div id="phu" hidden><div id="bang"><h2 id="bTen"></h2><div id="bNoi"></div><div id="bNut"></div></div></div>
+</div>
+<script src="js/luat.js"></script>
+<script src="js/am.js"></script>
+<script src="js/ve.js"></script>
+<script src="js/choi.js"></script>
+</body>
+</html>
