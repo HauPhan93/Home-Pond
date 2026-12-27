@@ -41,8 +41,8 @@ let ten_ = sachTen(luu.doc('ten', '')), hoiXong = null;
 const tenAo = () => ten_ ? Dich`Ao nhà của ${ten_}` : Dich('Ao Nhà');
 /* màn hình đầu có hai bước: người mới đặt tên rồi Thả cá, người đã chơi thì Chơi tiếp hoặc Chơi lại; bấm xong mới hiện hai phần chơi và Tiệm ao */
 const choiCu = !!(ten_ || luu.doc('daHoi', 0)); let sanSang = false, buocHai = false;
-function hienDau() { $('nChoi').hidden = buocHai; $('nTen').hidden = !sanSang || buocHai || !!ten_; $('nLai').hidden = !sanSang || buocHai || !choiCu; $('mHang').hidden = !buocHai; }
-function hienTen() { hienDau(); $('tCua').textContent = Dich`của ${ten_}`; $('tCua').hidden = !ten_; document.title = tenAo(); Ve.datTen(ten_ ? tenAo() : ''); }
+function hienDau() { $('nChoi').hidden = buocHai; $('nTen').hidden = !sanSang || buocHai || !!ten_; $('nLai').hidden = !sanSang || buocHai || !choiCu; $('mHang').hidden = !buocHai; $('mo').classList.toggle('hai', buocHai); }
+function hienTen() { hienDau(); $('tCua').textContent = Dich`của ${ten_}`; $('tCua').hidden = !ten_; $('tCua').classList.toggle('ro', /[gjpqy\u0323]/.test($('tCua').textContent.normalize('NFD'))); document.title = tenAo(); Ve.datTen(ten_ ? tenAo() : ''); }
 function xemTen() { const t = sachTen($('oTen').value); $('xemTen').textContent = t ? Dich`Ao nhà của ${t}` : ''; }
 function hoiTen(xong) { hoiXong = xong; $('oTen').value = ten_; xemTen(); $('hoiTen').hidden = false; $('oTen').focus(); }
 function dongTen() { $('oTen').blur(); $('hoiTen').hidden = true; luu.ghi('daHoi', 1); hienTen(); co(); setTimeout(co, 350); const f = hoiXong; hoiXong = null; if (f) f(); }

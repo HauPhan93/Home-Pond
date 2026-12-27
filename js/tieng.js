@@ -5,7 +5,7 @@
 const EN = {
 /* trang */
 'Ao Nhà': 'Home Pond', 'Ao nhà mình': 'My Pond', 'Ao cá': 'Fish pond', 'của {0}': "{0}'s pond", 'Ao nhà của {0}': "{0}'s pond",
-'Tạm nghỉ': 'Pause', 'Việc cần làm': 'To do', 'Nước': 'Water', 'Nâng cấp': 'Upgrade', 'Ra khỏi ao': 'Leave the pond', 'Tiền bán cá': 'Fish money', 'Ao trước': 'Previous pond', 'Ao kế': 'Next pond',
+'Tạm nghỉ': 'Pause', 'Việc cần làm': 'To do', 'Nước': 'Water', 'Nâng cấp': 'Upgrade', 'Ra khỏi ao': 'Leave the pond', 'Ngân lượng': 'Money', 'Ao trước': 'Previous pond', 'Ao kế': 'Next pond',
 'Cho ăn': 'Feed', 'Mua cá': 'Buy fish', 'Bán hết': 'Sell all', 'Giá cá': 'Prices', 'Tiệm ao': 'Shop', 'Cài đặt': 'Settings', 'Đóng': 'Close', 'Bán': 'Sell', 'Thả đi': 'Let go', 'Hoàn tác': 'Undo',
 'Đang đào ao': 'Digging the pond', 'Chọn màn chơi': 'Choose a level', 'Về bảng chọn màn': 'Back to levels', 'Đóng tiệm': 'Close the shop', 'Xem ao bên trái': 'Ponds to the left', 'Xem ao bên phải': 'Ponds to the right',
 'Ao này của ai?': 'Whose pond is this?', 'Nhập tên của bạn': 'Your name', 'Để sau': 'Later', 'Xong': 'Done', 'Thả cá': 'Play', 'Về màn hình chọn kiểu chơi': 'Back to the start screen', 'Đặt tên ao': 'Name your pond', 'Giữ lấy ao nhà': 'Guard the pond', 'Đào ao ': 'Digging ',

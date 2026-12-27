@@ -116,19 +116,19 @@ function nenTroi() {
 }
 /* đổi toạ độ trên hình nền (1920 điểm ngang) ra toạ độ ao, để đồ vẽ thêm luôn dính đúng chỗ ở mọi cỡ màn hình */
 const NX = x => W > 1600 ? x / 1920 * W : x / 1.2 - (1600 - W) / 2, NY = y => y / 1.2;
-/* mỗi ao một cảnh. den: đèn bão (x, y), chỗ đóng giá treo (x0, tr), ben: rọi sang phải 1 hay trái -1; cua: ô cửa sáng đèn; troi: chỗ mặt trời, mặt trăng; bien: bảng tên */
+/* mỗi ao một cảnh. den: đèn bão (x, y), chỗ đóng giá treo (x0, tr), ben: rọi sang phải 1 hay trái -1; cua: ô cửa sáng đèn; troi: chỗ mặt trời, mặt trăng, luôn ở khoảng trời trống trên cao, không đè nhà cây; bien: bảng tên */
 const CANH = {
-  b01: { den: { x: 702, y: 206, x0: 634, tr: 150, ben: 1 }, cua: [[352, 172, 41, 48, .8], [438, 168, 52, 84, .7], [568, 178, 30, 38, .8], [230, 97, 16, 26, .6], [1563, 218, 24, 38, .7]], bien: [1330, 176] },
-  b06: { den: { x: 990, y: 244, x0: 944, tr: 190, ben: 1 }, cua: [[568, 180, 33, 74, .6], [615, 178, 75, 84, .7], [742, 180, 42, 80, .7]], troi: [1062, 126], bien: [1640, 182] },
-  b07: { den: { x: 604, y: 262, x0: 556, tr: 208, ben: 1 }, cua: [[426, 204, 37, 72, .7], [367, 204, 20, 33, .8], [234, 202, 28, 32, .8], [488, 204, 18, 32, .7]], troi: [860, 88], bien: [1330, 196] },
-  b08: { den: { x: 1408, y: 240, x0: 1456, tr: 186, ben: -1 }, cua: [[1536, 154, 42, 125, .6], [1669, 159, 42, 40, .8]], troi: [945, 118], bien: [950, 186] },
-  b09: { den: { x: 556, y: 252, x0: 508, tr: 198, ben: 1 }, cua: [[372, 207, 33, 83, .7], [195, 210, 42, 33, .8], [287, 207, 20, 38, .8]], troi: [850, 118], bien: [800, 180] },
-  b10: { den: { x: 1212, y: 240, x0: 1258, tr: 186, ben: -1 }, cua: [[1382, 217, 90, 70, .7]], troi: [800, 62], bien: [620, 182] },
-  b12: { den: { x: 384, y: 258, x0: 338, tr: 204, ben: 1 }, cua: [[251, 216, 24, 38, .9], [190, 220, 48, 24, .6]], troi: [600, 64], bien: [760, 196] },
-  b13: { den: { x: 728, y: 250, x0: 680, tr: 196, ben: 1 }, cua: [[434, 222, 22, 78, .9], [184, 238, 13, 44, .7], [652, 242, 14, 60, .7], [90, 226, 12, 50, .6]], troi: [950, 150], bien: [980, 196] },
-  b14: { den: { x: 1046, y: 262, x0: 1002, tr: 206, ben: 1 }, cua: [[392, 202, 52, 102, .8], [648, 224, 34, 82, .8], [318, 192, 64, 70, .6], [468, 206, 46, 58, .6], [584, 220, 44, 50, .6], [596, 110, 30, 46, .6], [652, 118, 30, 46, .6], [706, 124, 26, 46, .6], [792, 236, 28, 68, .7], [930, 246, 22, 56, .7], [1208, 210, 254, 44, .55]], troi: [1290, 84], bien: [1500, 196],
+  b01: { den: { x: 702, y: 206, x0: 634, tr: 150, ben: 1 }, cua: [[352, 172, 41, 48, .8], [438, 168, 52, 84, .7], [568, 178, 30, 38, .8], [230, 97, 16, 26, .6], [1563, 218, 24, 38, .7]], troi: [835, 44], bien: [1330, 176] },
+  b06: { den: { x: 990, y: 244, x0: 944, tr: 190, ben: 1 }, cua: [[568, 180, 33, 74, .6], [615, 178, 75, 84, .7], [742, 180, 42, 80, .7]], troi: [975, 100], bien: [1640, 182] },
+  b07: { den: { x: 604, y: 262, x0: 556, tr: 208, ben: 1 }, cua: [[426, 204, 37, 72, .7], [367, 204, 20, 33, .8], [234, 202, 28, 32, .8], [488, 204, 18, 32, .7]], troi: [850, 40], bien: [1330, 196] },
+  b08: { den: { x: 1408, y: 240, x0: 1456, tr: 186, ben: -1 }, cua: [[1536, 154, 42, 125, .6], [1669, 159, 42, 40, .8]], troi: [892, 36], bien: [950, 186] },
+  b09: { den: { x: 556, y: 252, x0: 508, tr: 198, ben: 1 }, cua: [[372, 207, 33, 83, .7], [195, 210, 42, 33, .8], [287, 207, 20, 38, .8]], troi: [830, 46], bien: [800, 180] },
+  b10: { den: { x: 1212, y: 240, x0: 1258, tr: 186, ben: -1 }, cua: [[1382, 217, 90, 70, .7]], troi: [837, 42], bien: [620, 182] },
+  b12: { den: { x: 384, y: 258, x0: 338, tr: 204, ben: 1 }, cua: [[251, 216, 24, 38, .9], [190, 220, 48, 24, .6]], troi: [585, 36], bien: [760, 196] },
+  b13: { den: { x: 728, y: 250, x0: 680, tr: 196, ben: 1 }, cua: [[434, 222, 22, 78, .9], [184, 238, 13, 44, .7], [652, 242, 14, 60, .7], [90, 226, 12, 50, .6]], troi: [830, 44], bien: [980, 196] },
+  b14: { den: { x: 1046, y: 262, x0: 1002, tr: 206, ben: 1 }, cua: [[392, 202, 52, 102, .8], [648, 224, 34, 82, .8], [318, 192, 64, 70, .6], [468, 206, 46, 58, .6], [584, 220, 44, 50, .6], [596, 110, 30, 46, .6], [652, 118, 30, 46, .6], [706, 124, 26, 46, .6], [792, 236, 28, 68, .7], [930, 246, 22, 56, .7], [1208, 210, 254, 44, .55]], troi: [853, 34], bien: [1500, 196],
     long: [[18, 150], [91, 156], [161, 164], [229, 176], [330, 179], [386, 182], [490, 193], [536, 195], [588, 199], [648, 209], [709, 211], [751, 214], [767, 139], [798, 148], [830, 152], [861, 152], [885, 148], [795, 226], [829, 228], [872, 229], [915, 230], [953, 235], [992, 237], [1015, 230], [1040, 232], [1062, 233], [1083, 232]] },
-  b11: { den: { x: 716, y: 256, x0: 668, tr: 200, ben: 1 }, cua: [[238, 210, 42, 84, .8], [364, 208, 50, 90, .9], [506, 210, 42, 84, .8]], troi: [1140, 62], bien: [1440, 196] },
+  b11: { den: { x: 716, y: 256, x0: 668, tr: 200, ben: 1 }, cua: [[238, 210, 42, 84, .8], [364, 208, 50, 90, .9], [506, 210, 42, 84, .8]], troi: [850, 42], bien: [1440, 196] },
 };
 let maAo = 'b01', DEN = CANH.b01.den;
 const nen = () => A[maAo] && A[maAo].width ? A[maAo] : A.b01;
@@ -411,11 +411,11 @@ function ve(g, dt) {
   if (g.bao) veBao(g);
   for (let i = chu.length - 1; i >= 0; i--) { const q = chu[i]; q.t += dt; const d = q.lau ? 2.4 : 1.1; if (q.t > d) { chu.splice(i, 1); continue; } c.globalAlpha = Math.min(1, (d - q.t) * 3); chuVe(q.s, Math.max(180, Math.min(W - 180, q.x)), q.y - q.t * 46, 34, q.m); c.globalAlpha = 1; }
 }
-/* trời nắng: mặt trời toả sáng, cả bờ ao ấm lên */
+/* trời nắng: mặt trời nhỏ ở xa trên cao toả sáng, cả bờ ao ấm lên */
 function veNang(a) {
-  const o = CANH[maAo].troi, x = o ? NX(o[0]) : W * .47, y = o ? o[1] : 178, g = c.createRadialGradient(x, y, 20, x, y, 460); g.addColorStop(0, `rgba(255,236,150,${.75 * a})`); g.addColorStop(.25, `rgba(255,214,110,${.3 * a})`); g.addColorStop(1, 'rgba(255,200,90,0)'); c.fillStyle = g; c.fillRect(0, 0, W, L.MAT);
-  c.strokeStyle = `rgba(255,226,122,${.8 * a})`; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); for (let i = 0; i < 10; i++) { const k = i * PI / 5 + T * .15, d = 48 + Math.sin(T * 2 + i) * 4; c.moveTo(x + Math.cos(k) * d, y + Math.sin(k) * d); c.lineTo(x + Math.cos(k) * (d + 16), y + Math.sin(k) * (d + 16)); } c.stroke();
-  c.fillStyle = `rgba(255,232,130,${a})`; c.beginPath(); c.arc(x, y, 36, 0, 7); c.fill();
+  const x = TROI_X(), y = TROI_Y(), g = c.createRadialGradient(x, y, 14, x, y, 420); g.addColorStop(0, `rgba(255,236,150,${.75 * a})`); g.addColorStop(.25, `rgba(255,214,110,${.3 * a})`); g.addColorStop(1, 'rgba(255,200,90,0)'); c.fillStyle = g; c.fillRect(0, 0, W, L.MAT);
+  c.strokeStyle = `rgba(255,226,122,${.8 * a})`; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); for (let i = 0; i < 10; i++) { const k = i * PI / 5 + T * .15, d = 31 + Math.sin(T * 2 + i) * 2.5; c.moveTo(x + Math.cos(k) * d, y + Math.sin(k) * d); c.lineTo(x + Math.cos(k) * (d + 9), y + Math.sin(k) * (d + 9)); } c.stroke();
+  c.fillStyle = `rgba(255,232,130,${a})`; c.beginPath(); c.arc(x, y, 23, 0, 7); c.fill();
 }
 /* ban đêm: phủ xanh nhẹ lên cảnh nền chứ không phủ lên cá, rồi thắp đèn nhà vàng ấm và cho trăng rọi từng vệt xuống nước */
 const vetSang = m => may1(256, 512, o => { for (let y = 0; y < 512; y += 2) { const r = 26 + 92 * y / 512, a = Math.min(1, y / 26) * Math.pow(1 - y / 512, 1.25), g = o.createLinearGradient(128 - r, 0, 128 + r, 0); g.addColorStop(0, `rgba(${m},0)`); g.addColorStop(.3, `rgba(${m},${.5 * a})`); g.addColorStop(.5, `rgba(${m},${a})`); g.addColorStop(.7, `rgba(${m},${.5 * a})`); g.addColorStop(1, `rgba(${m},0)`); o.fillStyle = g; o.fillRect(128 - r, y, r * 2, 2); } });
@@ -423,9 +423,9 @@ const quang = m => may1(256, 256, o => { const g = o.createRadialGradient(128, 1
 let AM, LANH, QAM, QLANH, QCAM;
 function vet(im, x, y, rong, cao, lech, a) { if (a < .005) return; c.save(); c.globalAlpha = Math.min(1, a); c.transform(rong / 256, 0, lech / 512, cao / 512, x - rong / 2, y); c.drawImage(im, 0, 0); c.restore(); }
 function toa(im, x, y, rx, ry, a) { c.globalAlpha = Math.min(1, a); c.drawImage(im, x - rx, y - ry, rx * 2, ry * 2); c.globalAlpha = 1; }
-const TRANG_X = () => CANH[maAo].troi ? NX(CANH[maAo].troi[0]) : W > 1600 ? NX(850) : W * .47, TRANG_Y = () => CANH[maAo].troi ? CANH[maAo].troi[1] : 118;
+const TROI_X = () => NX(CANH[maAo].troi[0]), TROI_Y = () => CANH[maAo].troi[1];
 function vetNuoc(a, trong, sangTrang) {                // các vệt sáng xuyên nước: vàng từ đèn nhà, xanh bạc từ trăng
-  const M = L.MAT - 4, xd = NX(DEN.x), mx = TRANG_X(), s = a * (.35 + .65 * trong);
+  const M = L.MAT - 4, xd = NX(DEN.x), mx = TROI_X(), s = a * (.35 + .65 * trong);
   for (let i = 0; i < 4; i++) vet(AM, xd + DEN.ben * (i * 105 - 30) + Math.sin(T * .3 + i * 1.7) * 14, M, 190 + i % 2 * 70, 500 - i * 35, DEN.ben * (60 + i * 62), s * (.5 - i * .07) * (.82 + .18 * Math.sin(T * .8 + i * 2.1)));
   for (let i = 0; i < 6; i++) { const lx = 60 + i * W * .083; vet(LANH, mx + lx + Math.sin(T * .22 + i * 2.3) * 18, M, 130 + i * 53 % 90, 540 - i * 24, 30 + lx * .42, s * sangTrang * (.52 - i * .035) * (.75 + .25 * Math.sin(T * .55 + i * 1.6))); }
 }
@@ -443,12 +443,12 @@ function denNha(a, trong, run) {
 }
 function veDemNen(a, trong, sangTrang) {
   if (!AM) { AM = vetSang('255,206,120'); LANH = vetSang('190,222,255'); QAM = quang('255,196,104'); QCAM = quang('255,122,40'); QLANH = quang('206,226,255'); }
-  const M = L.MAT, xd = NX(DEN.x), yd = NY(DEN.y), mx = TRANG_X(), run = 1 + .04 * Math.sin(T * 7) + .03 * Math.sin(T * 11.3);
+  const M = L.MAT, xd = NX(DEN.x), yd = NY(DEN.y), mx = TROI_X(), run = 1 + .04 * Math.sin(T * 7) + .03 * Math.sin(T * 11.3);
   c.fillStyle = `rgba(14,26,84,${.5 * a})`; vungNuoc(1);
   const n = c.createLinearGradient(0, M, 0, H); n.addColorStop(0, `rgba(12,44,104,${.26 * a})`); n.addColorStop(1, `rgba(8,20,66,${.4 * a})`); c.fillStyle = n; vungNuoc();
-  c.fillStyle = `rgba(255,248,216,${a * (.35 + .65 * sangTrang)})`; c.beginPath(); c.arc(mx, TRANG_Y(), 36, 0, 7); c.fill(); c.fillStyle = `rgba(222,210,170,${.7 * a * sangTrang})`; for (const [p, q, k] of [[-11, -8, 7], [12, 4, 5], [-4, 15, 4]]) { c.beginPath(); c.arc(mx + p, TRANG_Y() + q, k, 0, 7); c.fill(); }
+  c.fillStyle = `rgba(255,248,216,${a * (.35 + .65 * sangTrang)})`; c.beginPath(); c.arc(mx, TROI_Y(), 23, 0, 7); c.fill(); c.fillStyle = `rgba(222,210,170,${.7 * a * sangTrang})`; for (const [p, q, k] of [[-7, -5, 4.5], [8, 3, 3.2], [-3, 10, 2.6]]) { c.beginPath(); c.arc(mx + p, TROI_Y() + q, k, 0, 7); c.fill(); }
   c.save(); c.globalCompositeOperation = 'lighter';
-  toa(QLANH, mx, TRANG_Y(), 300, 260, .5 * a * sangTrang);
+  toa(QLANH, mx, TROI_Y(), 230, 200, .5 * a * sangTrang);
   denNha(a, trong, run);
   toa(QLANH, mx + 210, M - 4, 380, 40, .42 * a * sangTrang);
   // ánh đèn, ánh trăng lấp loáng trên mặt nước

@@ -152,18 +152,19 @@ const CAN = { C00: 1, C05: 1.5, C19: 2, C06: 3, C18: 3.5, C02: 4, C10: 4.5, C01:
 const SAO = [[500, 16, .8], [600, 20, .8], [600, 18, .8], [1300, 42, .8], [500, 14, .8], [500, 15, .65], [500, 16, .65], [1300, 42, .8], [900, 21, .7], [1500, 26, .8],
   [1200, 28, .75], [3500, 48, .8], [1200, 34, .6], [1200, 70, .55], [2000, 78, .5], [5000, 90, .8], [8000, 92, .65], [10000, 92, .55], [12000, 92, .45], [10000, 80, .7]];
 const kyCa = g => Math.round(g.ca.reduce((s, f) => s + CAN[f.loai] * KY_CO[f.co], 0) * 10) / 10;
+/* giá ao: Ao Cung Đình làm mốc, mỗi ao kế rẻ hơn 25% (nhân dồn 0,75), làm tròn trăm đồng; riêng Ao Đình giữ 1 triệu */
 /* cá dư sau khi qua màn đem bán theo ký lấy tiền đồng, để dành mua ao mới; ao chỉ đổi cảnh, không đổi luật */
 const GIA_KY = 8000;
 const AO = {
   b01: { ten: 'Ao Nhà', gia: 0, sp: 'Ao sau nhà, bụi tre và chòi lá.' },
   b06: { ten: 'Ao Đình', gia: 1e6, sp: 'Mái đình cổ, lá đa rơi lả tả xuống nước.' },
-  b07: { ten: 'Ao Vùng Cao', gia: 1.5e6, sp: 'Ruộng bậc thang trong sương, máng tre chảy róc rách.' },
-  b08: { ten: 'Đìa Miền Tây', gia: 2e6, sp: 'Cầu tre, bông điên điển đong đưa trong nắng chiều.' },
-  b12: { ten: 'Ao Tây Nguyên', gia: 2.5e6, sp: 'Ao dưới chân thác lớn, bên nhà rông mái cao và dàn cồng chiêng.' },
-  b09: { ten: 'Đầm Phá', gia: 3e6, sp: 'Nhà sàn, vó cất cá, cò bay ngang trời.' },
-  b13: { ten: 'Ao Tháp Chăm', gia: 4e6, sp: 'Tháp gạch đỏ, đồi cát vàng, hoa giấy và gốm Chăm lúc chiều về.' },
-  b10: { ten: 'Ao Hội Làng', gia: 5e6, sp: 'Cờ hội phất phới, cánh sen trôi, đèn sáng khi đêm về.' },
-  b14: { ten: 'Ao Phố Hội', gia: 6.5e6, sp: 'Nhà cổ tường vàng, chùa Cầu, đèn lồng sáng rực khi đêm về.' },
+  b07: { ten: 'Ao Vùng Cao', gia: 9168800, sp: 'Ruộng bậc thang trong sương, máng tre chảy róc rách.' },
+  b08: { ten: 'Đìa Miền Tây', gia: 12225100, sp: 'Cầu tre, bông điên điển đong đưa trong nắng chiều.' },
+  b12: { ten: 'Ao Tây Nguyên', gia: 16300100, sp: 'Ao dưới chân thác lớn, bên nhà rông mái cao và dàn cồng chiêng.' },
+  b09: { ten: 'Đầm Phá', gia: 21733500, sp: 'Nhà sàn, vó cất cá, cò bay ngang trời.' },
+  b13: { ten: 'Ao Tháp Chăm', gia: 28978000, sp: 'Tháp gạch đỏ, đồi cát vàng, hoa giấy và gốm Chăm lúc chiều về.' },
+  b10: { ten: 'Ao Hội Làng', gia: 38637400, sp: 'Cờ hội phất phới, cánh sen trôi, đèn sáng khi đêm về.' },
+  b14: { ten: 'Ao Phố Hội', gia: 51516500, sp: 'Nhà cổ tường vàng, chùa Cầu, đèn lồng sáng rực khi đêm về.' },
   b11: { ten: 'Ao Cung Đình Huế', gia: 68688688, sp: 'Điện ngói vàng, Kỳ Đài, cầu đá trắng. Vua cùng các quan văn, quan võ dạo quanh hồ.' },
 };
 const kyDu = g => Math.max(0, Math.round((kyCa(g) - SAO[kepMan(g.man) - 1][1]) * 10) / 10);

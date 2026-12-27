@@ -16,13 +16,13 @@ Game nuôi cá trong ao quê Việt Nam, chạy trên trình duyệt iPad, đi�
 |---|---|---|
 | Ao Nhà | có sẵn | |
 | Ao Đình | 1.000.000đ | rễ đa đung đưa, lá đa rơi |
-| Ao Vùng Cao | 1.500.000đ | nước chảy máng tre, sương trôi |
-| Đìa Miền Tây | 2.000.000đ | bông điên điển đung đưa, cánh hoa rơi |
-| Ao Tây Nguyên | 2.500.000đ | thác đổ thẳng xuống ao, bọt cuộn dưới nước, sóng lan, cầu vồng |
-| Đầm Phá | 3.000.000đ | cò bay, vó cá đung đưa |
-| Ao Tháp Chăm | 4.000.000đ | hoa giấy rơi, chim bay, cát lấp lánh |
-| Ao Hội Làng | 5.000.000đ | cờ hội phất, cánh sen trôi |
-| Ao Phố Hội | 6.500.000đ | hoa đăng trôi, ban đêm đèn lồng và hoa đăng sáng rực |
+| Ao Vùng Cao | 9.168.800đ | nước chảy máng tre, sương trôi |
+| Đìa Miền Tây | 12.225.100đ | bông điên điển đung đưa, cánh hoa rơi |
+| Ao Tây Nguyên | 16.300.100đ | thác đổ thẳng xuống ao, bọt cuộn dưới nước, sóng lan, cầu vồng |
+| Đầm Phá | 21.733.500đ | cò bay, vó cá đung đưa |
+| Ao Tháp Chăm | 28.978.000đ | hoa giấy rơi, chim bay, cát lấp lánh |
+| Ao Hội Làng | 38.637.400đ | cờ hội phất, cánh sen trôi |
+| Ao Phố Hội | 51.516.500đ | hoa đăng trôi, ban đêm đèn lồng và hoa đăng sáng rực |
 | Ao Cung Đình Huế | 68.688.688đ | vua, quan văn, quan võ, lính hầu đi qua lại trên cầu đá, hoa sứ rơi |
 
 - Mỗi ao có nhạc riêng theo vùng (`VUNG` trong `js/am.js`): giai điệu soạn mới, viết bằng dãy số, đàn tạo bằng code. Mở thẻ ao trong Tiệm thì nghe thử được.

@@ -249,6 +249,8 @@ html[lang=en] .the span{font-size:17cqw}
 #ten{position:absolute;left:0;right:0;top:calc(var(--u)*8);text-align:center;pointer-events:none}
 #ten img{display:block;height:calc(var(--u)*284);width:auto;margin:0 auto}
 #tCua{position:absolute;left:calc(50% - var(--u)*76);top:calc(var(--u)*238);transform:translateX(-50%);max-width:calc(var(--u)*470);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:calc(var(--u)*3) calc(var(--u)*18);border-radius:calc(var(--u)*18);background:#fff4d8;border:calc(var(--u)*4) solid #7a4a1f;color:#a83e22;font-weight:800;font-size:calc(var(--u)*36);line-height:1.2}
+/* tên có nét rớt xuống (g, p, y, dấu nặng) thì chừa thêm phía dưới để chữ vẫn nằm giữa khung */
+#tCua.ro{padding-bottom:calc(var(--u)*3 + .22em)}
 #mo .nut{top:36%}
 /* chữ hẹp nên dấu × phải to lên, và tên cá cần chừa chỗ cho dấu tiếng Việt */
 #nDong,#tDong,#tXem #xLui,#eDong,#bDong,#lDong,#kDong,#qDong,#gDong{display:flex;align-items:center;justify-content:center;padding:0 0 .12em;letter-spacing:0;font-size:calc(var(--u)*78);line-height:1}
@@ -272,8 +274,8 @@ html[lang=en] .the span{font-size:17cqw}
 #rBang:not([hidden])~#rHoan{z-index:1}#rBang[data-kieu=dan]:not([hidden])~#rNhac{max-width:calc(var(--u)*470)}
 /* nút quét ao có thanh nhỏ cho biết ao còn sạch bao nhiêu */
 #rQuet s{position:absolute;left:calc(var(--u)*12);right:calc(var(--u)*12);bottom:calc(var(--u)*5);height:calc(var(--u)*9);border-radius:99px;background:#a98d5a;overflow:hidden}#rQuet u{display:block;height:100%;background:#3fb6a6;transform-origin:left}#rKhay #rQuet{padding-bottom:calc(var(--u)*9)}#rKhay #rQuet img{height:calc(var(--u)*56)}#rKhay .goi{animation:goiAn 1.1s infinite alternate;border-color:#d8432b}
-/* hướng dẫn: dấu ? vàng gold góc phải trên, không viền không nền */
-.nutHoi{position:absolute;right:calc(var(--p) + var(--u)*14);top:calc(var(--u)*12);width:calc(var(--u)*80);height:calc(var(--u)*80);display:flex;align-items:center;justify-content:center;background:none;border:0;color:#ffc21f;text-shadow:0 calc(var(--u)*2) calc(var(--u)*7) #3a200cb0;font-weight:800;font-size:calc(var(--u)*88);line-height:1;pointer-events:auto;z-index:1}
+/* hướng dẫn: dấu ? bằng tre góc phải trên, không nền, cùng cỡ với bánh răng */
+.nutHoi{position:absolute;right:calc(var(--p) + var(--u)*14);top:calc(var(--u)*12);width:calc(var(--u)*80);height:calc(var(--u)*80);display:flex;align-items:center;justify-content:center;background:none;border:0;pointer-events:auto;z-index:1}.nutHoi svg{width:calc(var(--u)*76);height:calc(var(--u)*76);overflow:visible}
 .nutHoi::after{content:"";position:absolute;inset:calc(var(--u)*-10)}.nutHoi:active{transform:scale(.94)}
 #hud .nutHoi{top:calc(var(--u)*200);width:calc(var(--u)*72);height:calc(var(--u)*72)}
 #huongDan{position:absolute;inset:0;z-index:6;background:#0f2a25b8;display:flex;align-items:center;justify-content:center}
@@ -290,22 +292,25 @@ html[lang=en] .the span{font-size:17cqw}
 #rLui::after,.nutVe::after{content:"";position:absolute;inset:calc(var(--u)*-12) calc(var(--u)*-6)}
 /* hàng trên cùng: bánh răng ở góc, rồi nút quay lại, rồi số tiền */
 #nuoi .nutCai{left:calc(var(--l) + var(--u)*14)}#nuoi .nutCai::after{inset:calc(var(--u)*-12) calc(var(--u)*-4) calc(var(--u)*-12) calc(var(--u)*-14)}#rLui{left:calc(var(--l) + var(--u)*98)}#nuoi #rVi{left:calc(var(--l) + var(--u)*182)}
-#rVi{background:none;padding-left:0;padding-right:0;color:#fff8e2;-webkit-text-stroke:calc(var(--u)*3.5) #4a2a12;paint-order:stroke fill}#rVi small{font-weight:700}
+/* nhãn và số tiền xếp hai hàng, giữa hai hàng ngang đầu mũi tên quay lại */
+#rVi{top:calc(var(--u)*25);display:flex;flex-direction:column;justify-content:center;background:none;padding:0;color:#fff8e2;-webkit-text-stroke:calc(var(--u)*3.5) #4a2a12;paint-order:stroke fill}#rVi small{font-weight:700}
 #rVi small{-webkit-text-stroke-width:calc(var(--u)*2.5)}#rVi b{letter-spacing:.03em}
 /* góc phải trên: dấu ?, rồi tên ao, số cá và hai mũi tên đổi ao; không nền, cùng kiểu với góc trái */
 #rAo div{min-width:calc(var(--u)*386);text-align:center}#rAo #rTruoc[hidden]~div{min-width:0}#rAo button[hidden]{display:none}
 #rAo{left:auto;right:calc(var(--p) + var(--u)*14);transform:none;background:none;padding:0;gap:calc(var(--u)*10);font-size:calc(var(--u)*39);color:#fff8e2;-webkit-text-stroke:calc(var(--u)*3.5) #4a2a12;paint-order:stroke fill}#rAo span{font-size:calc(var(--u)*35);color:#ffe27a}
 #rAo button{position:relative;width:calc(var(--u)*76);height:calc(var(--u)*76);display:flex;align-items:center;justify-content:center;background:none;border-radius:0;font-size:calc(var(--u)*92);line-height:.6;padding-bottom:calc(var(--u)*14);-webkit-text-stroke-width:calc(var(--u)*4.5)}#rAo button:active{transform:scale(.88)}#rAo button::after{content:"";position:absolute;inset:calc(var(--u)*-8) calc(var(--u)*-14)}#rAo #rTruoc::after{right:0}#rAo #rSau::after{left:0}
-#rAo .nutHoi{right:auto;top:auto;font-size:calc(var(--u)*84);padding:0;-webkit-text-stroke:0;margin-right:calc(var(--u)*8)}#rAo .nutHoi::after{inset:calc(var(--u)*-10) calc(var(--u)*-6)}
+#rAo .nutHoi{right:auto;top:auto;padding:0;margin-right:calc(var(--u)*8)}#rAo .nutHoi::after{inset:calc(var(--u)*-10) calc(var(--u)*-6)}
 /* bóng mờ rất nhẹ để chữ kem không chìm vào mái ngói và trời sáng */
 #rVi,#rLui,#rAo div,#rTruoc,#rSau{text-shadow:0 calc(var(--u)*2) calc(var(--u)*8) #3a200c8c}
 /* màn hình đầu: đặt tên và Thả cá, hoặc Chơi tiếp và Chơi lại; sau đó hai phần chơi ở trên, Tiệm ao ở dưới */
 #nTen{position:absolute;left:calc(50% - var(--u)*76);top:calc(var(--u)*234);transform:translateX(-50%);min-height:calc(var(--u)*64);padding:0 calc(var(--u)*26);border-radius:calc(var(--u)*20);background:#fff4d8;border:calc(var(--u)*4) solid #7a4a1f;color:#a83e22;font-weight:800;font-size:calc(var(--u)*36);white-space:nowrap}#nTen::after{content:"";position:absolute;inset:calc(var(--u)*-10)}
 #nLai{position:absolute;left:50%;top:calc(36% + var(--u)*140);transform:translateX(-50%)}#nLai:active{transform:translateX(-50%) scale(.95)}
-#mHang{position:absolute;left:0;right:0;top:36%;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*24)}#mHang>div{display:flex;gap:calc(var(--u)*28)}
+/* bước hai: logo nhỏ lại, các thẻ xếp một cột thẳng giữa màn hình; thẻ ở trang chủ đều viết hoa */
+#mHang{position:absolute;left:0;right:0;top:calc(var(--u)*248);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*14)}#mo button{text-transform:uppercase}
+#mo.hai #ten img{height:calc(var(--u)*200)}#mo.hai #tCua{left:calc(50% - var(--u)*54);top:calc(var(--u)*166);font-size:calc(var(--u)*30);max-width:calc(var(--u)*340)}
 /* mọi nút lớn dùng chung khung tre đỏ đã chốt (u04), giữ đúng tỉ lệ khung để tre không bị bẹp */
 .vaoNuoi,.tiem,#nGiu,#nLai{background:url(../hinh/u04.webp) center/100% 100%;border:0;border-radius:calc(var(--u)*40);padding:0;color:#fff4d8;font-weight:800;white-space:nowrap;width:calc(var(--u)*252);height:calc(var(--u)*96);min-height:0;font-size:calc(var(--u)*32)}
-#mHang #nNuoi,#mHang #nGiu{width:calc(var(--u)*404);height:calc(var(--u)*153);font-size:calc(var(--u)*47)}#nGiu:active{transform:scale(.95)}
+#mHang #nNuoi,#mHang #nGiu{width:calc(var(--u)*372);height:calc(var(--u)*141);font-size:calc(var(--u)*43)}#nGiu:active{transform:scale(.95)}
 #mHang #nTiem,#nLai{width:calc(var(--u)*290);height:calc(var(--u)*110);font-size:calc(var(--u)*38)}
 /* nút quay lại nằm ngay cạnh bánh răng */
 .nutVe{position:absolute;left:calc(var(--l) + var(--u)*98);top:calc(var(--u)*12);width:calc(var(--u)*76);height:calc(var(--u)*76);display:flex;align-items:center;justify-content:center;padding-bottom:calc(var(--u)*14);pointer-events:auto;z-index:1;text-shadow:0 calc(var(--u)*2) calc(var(--u)*8) #3a200c8c}
