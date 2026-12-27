@@ -42,7 +42,7 @@ function xepBan() {
   const ds = cuaAo(); g.ban = g.ban.filter(b => ds.includes(b.loai));
   for (const m of ds) if (!g.ban.some(b => b.loai === m)) { const b = { id: 9e5 + Object.keys(L.BAN).indexOf(m), loai: m, x: 0, y: CAO[m] || L.DAY - 6, huong: 1, ben: 0, lam: 0, cho: 4 + R() * 8 }; if (DAO[m]) [b.x, b.y] = choDi(b, g.t); else b.x = NEO[m] < 1 ? NEO[m] * g.W : NEO[m]; if (m === 'E20') b.dan = Array.from({ length: 6 }, (_, j) => ({ x: b.x - 40 + j % 3 * 40, y: b.y + (j >> 1) * 30, huong: 1, kep: j * .4, lam: 0 })); g.ban.push(b); }
 }
-function den(o, x, y, v, dt) { const ex = x - o.x, ey = y - o.y, d = Math.hypot(ex, ey) || 1, m = Math.min(d, v * dt); o.x += ex / d * m; o.y += ey / d * m; if (Math.abs(ex) > 8) o.huong = ex > 0 ? 1 : -1; }
+function den(o, x, y, v, dt) { const ex = x - o.x, ey = y - o.y, d = Math.hypot(ex, ey) || 1, m = Math.min(d, v * dt); o.x += ex / d * m; o.y += ey / d * m; if (Math.abs(ex) > 8 || Math.abs(ex / d * m) > 12 * dt) o.huong = ex > 0 ? 1 : -1; }
 function dao(b, dt) {
   const m = b.loai; b.lam = Math.max(0, b.lam - dt); if ((b.cho -= dt) < 0) { b.cho = 7 + R() * 9; if (m === 'E18' || m === 'E02' || m === 'E04') b.lam = m === 'E18' ? 1 : .4; }
   if (m === 'E17') { b.x = NEO.E17; den(b, b.x, 560 + 100 * Math.sin(g.t * .14), 60, dt); } else if (DAO[m]) { const [x, y] = choDi(b, g.t); den(b, x, y, DAO[m][1], dt); } else b.x = NEO[m] < 1 ? NEO[m] * g.W : NEO[m];

@@ -544,9 +544,10 @@ function moiSan(g, f) {
   const chua = f.doi <= DOI && g.ca.filter(o => o.loai === 'C00').length <= 1 && !g.ca.some(o => o.co === 2 && !CA[o.loai].san);
   return g.ca.filter(o => o.co < 2 && !o.so && !CA[o.loai].san && !(chua && o.loai === 'C00')).sort((a, b) => (a.loai !== 'C00') - (b.loai !== 'C00') || kc(a, f) - kc(b, f))[0] || null;
 }
+/* bơi tới một chỗ. Bám sát điểm đến cả khi còn rất gần, kẻo nhích rồi khựng liên tục nhìn như bị lắc; đang trôi hướng nào thì quay đầu hướng đó */
 function di(b, x, y, v, dt) {
-  const ex = x - b.x, ey = y - b.y, d = Math.hypot(ex, ey); if (d < 2) return;
-  const m = Math.min(d, v * dt); b.x += ex / d * m; b.y += ey / d * m; if (Math.abs(ex) > 6) b.huong = ex > 0 ? 1 : -1;
+  const ex = x - b.x, ey = y - b.y, d = Math.hypot(ex, ey); if (d < .01) return;
+  const m = Math.min(d, v * dt); b.x += ex / d * m; b.y += ey / d * m; if (Math.abs(ex) > 6 || Math.abs(ex / d * m) > 12 * dt) b.huong = ex > 0 ? 1 : -1;
 }
 /* tôm và các phân thân vây quanh quái, thay nhau lao vào kẹp; hết giờ thì nhập lại, bơi về đáy lấy sức */
 function phanThan(g, b, dt) {
