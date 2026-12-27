@@ -90,12 +90,12 @@ $('tDong').onclick = () => { $('tiem').hidden = true; Nuoi.veLai(); }; $('xLui')
 const HANG = ['C00', 'C05', 'C19', 'C06', 'C18', 'C02', 'C10', 'C01', 'C17', 'C24', 'C03', 'C21', 'C15'], NANG = ['moi', 'tia'];
 function dungHang() {
   const h = $('hang'); h.textContent = '';
-  for (const m of HANG) if (g.mo[m]) theMoi(m);
+  for (const m of HANG) if (m === 'C00' || m === 'C15' || g.mo[m] || g.nhom.includes(m)) theMoi(m);   // hiện đủ các loài dùng trong màn; mua được thì sáng, chưa thì xám
   dungMoi(); dungMuc();
 }
 function theMoi(m) {
   const b = document.createElement('button'); b.className = 'the'; b.dataset.ma = m; b.innerHTML = `<img alt=""><span>${tenNgan(m)}</span><b></b>` + (L.CA[m] ? `<img class="ra" src="${Ve.hinh(L.CA[m].tien)}" alt="">` : ''); const h = $('hang'), sau = [...h.children].find(x => HANG.indexOf(x.dataset.ma) > HANG.indexOf(m)); h.insertBefore(b, sau || null);
-  b.addEventListener('click', () => { Am.mo(); if (nghi) return; if (!L.mua(g, m)) { const t = $('tien'); t.classList.remove('thieu'); void t.offsetWidth; t.classList.add('thieu'); nhac(ten(m) + ': ' + mota(m), 2.5); } });
+  b.addEventListener('click', () => { Am.mo(); if (nghi) return; if (!g.mo[m]) return nhac(Dich`${ten(m)}: nuôi đủ ${L.canMo(g, m)} cá lớn mới mua được.`, 2.5); if (!L.mua(g, m)) { const t = $('tien'); t.classList.remove('thieu'); void t.offsetWidth; t.classList.add('thieu'); nhac(ten(m) + ': ' + mota(m), 2.5); } });
 }
 const tenNgan = m => { const n = L.CA[m].ten.replace(/^Cá /, ''); return (n[0].toUpperCase() + n.slice(1)).replace(' ', '<br>'); };   // bỏ chữ Cá cho gọn; tên hai chữ thì mỗi chữ một dòng
 const bacKe = m => m === 'tia' ? L.TIA[g.tiaLv + 1] : L.AN[m][g.anLv[m] + 1];
@@ -103,7 +103,7 @@ const ten = m => (L.CA[m] || L.BAN[m]).ten, mota = m => (L.CA[m] || L.BAN[m]).sp
 function capNhat() {
   $('soTien').textContent = g.tien;
   for (const b of $('hang').children) {
-    const m = b.dataset.ma, p = L.gia(g, m); b.classList.toggle('kho', g.tien < p);
+    const m = b.dataset.ma, p = L.gia(g, m); b.classList.toggle('kho', !g.mo[m] || g.tien < p); b.classList.toggle('khoa', !g.mo[m]);
     if (b.lastP !== p) { b.lastP = p; b.firstChild.src = 'hinh/' + m + '_lon.webp'; b.setAttribute('aria-label', ten(m) + Dich(', giá ') + p); b.querySelector('b').textContent = p; }
   }
   for (const b of $('moi').children) {
@@ -175,7 +175,7 @@ function xuLy() {
   for (const e of g.sk) {
     Ve.suKien(e); if (e.loai === 'tha') Am.keu('vo'); else Am.keu(TIENG[e.loai] || e.loai);
     switch (e.loai) {
-      case 'mo': if (HANG.includes(e.ma) && !document.querySelector(`[data-ma=${e.ma}]`)) { theMoi(e.ma); if (e.ma !== 'C00') nhac(Dich('Mới: ') + ten(e.ma) + '. ' + mota(e.ma), 4); } else if (e.ma === 'moi') mot('nang', Dich('Có thể nâng thức ăn rồi. Bấm nút Nâng cấp ở bên phải.'), 5); else if (e.ma === 'tia') mot('nangSung', Dich('Súng nước nâng được rồi. Bấm Nâng cấp để quái mau chạy.'), 5); break;
+      case 'mo': if (HANG.includes(e.ma)) { const b = document.querySelector(`#hang [data-ma=${e.ma}]`); if (!b) theMoi(e.ma); else { b.classList.remove('moMoi'); void b.offsetWidth; b.classList.add('moMoi'); } if (e.ma !== 'C00') nhac(Dich('Mới: ') + ten(e.ma) + '. ' + mota(e.ma), 4); } else if (e.ma === 'moi') mot('nang', Dich('Có thể nâng thức ăn rồi. Bấm nút Nâng cấp ở bên phải.'), 5); else if (e.ma === 'tia') mot('nangSung', Dich('Súng nước nâng được rồi. Bấm Nâng cấp để quái mau chạy.'), 5); break;
       case 'mua': if (L.AN[e.ma]) dungMoi(); break;
       case 'hoaRong': mot('hoaRong', Dich('Cá vàng nuôi đủ 5 phút đã hoá rồng! Từ giờ nó nhả xu vàng.'), 6, 1); break;
       case 'thuoc': nhac(Dich`${L.THUOC[e.ma].ten}: ${L.THUOC[e.ma].sp} trong ${L.THUOC[e.ma].giay} giây.`, 3); break;
@@ -285,10 +285,13 @@ function vanMoi() {
   giauCanh(); g = null; co(); g = L.taoVan(W, (Date.now() % 1e9) | 0, { man, doi }); g.sk.length = 0; daNhac = {}; batDau(); luuVan(); nghi = true;
   bang(Dich`Màn ${man}: ${g.m.ten}`, g.m.sp, [[Dich('Bắt đầu'), () => { nghi = false; if (man > 1) nhac(Dich`Màn ${man}, ${g.m.ten}. ${g.m.sp}`, 6); else nhac(Dich('Chạm xuống nước để cho cá ăn.'), 6); }]], 0, bangViec(1));
 }
+/* đầu màn cá còn ít: 2 phút đầu trên đồng hồ màn chạy nhanh 1,5 lần, 5 giây cuối giảm dần về tốc độ thường */
+const NHANH = 1.5, HET_NHANH = 120, tocDo = t => 1 + (NHANH - 1) * Math.max(0, Math.min(1, (HET_NHANH - t) / 5));
 function lap(t) {
   requestAnimationFrame(lap); const dt = Math.min(.05, (t - truoc) / 1000 || 0); truoc = t; if (window.Nuoi && Nuoi.mo) return Nuoi.khung(dt); if (!g) return;
-  if (!nghi) { L.buoc(g, dt); xuLy(); chayNhac(dt); if (++khung_ % 4 === 0) capNhat(); if ((henLuu += dt) > 5) luuVan(); }
-  if (!nghi || khung_ % 6 === 0) Ve.ve(g, nghi ? 0 : dt); if (nghi) khung_++;
+  const di = dt * tocDo(g.t);
+  if (!nghi) { if (di > .05) L.buoc(g, di / 2); L.buoc(g, di > .05 ? di / 2 : di); xuLy(); chayNhac(dt); if (++khung_ % 4 === 0) capNhat(); if ((henLuu += dt) > 5) luuVan(); }
+  if (!nghi || khung_ % 6 === 0) Ve.ve(g, nghi ? 0 : di); if (nghi) khung_++;
 }
 /* cửa cho ao riêng (nuoi.js) dùng chung ví tiền, ao đã mua và bảng thông báo */
 window.Choi = { hoiTen, veNha: () => veNha(), tamNghi, get ten() { return ten_; }, tiengNut: () => tiengNut(), luu, VND, bang, diem, co, moTiem, moChon, get W() { return W; }, get s() { return s; }, get vi() { return vi; }, set vi(v) { vi = Math.max(0, Math.round(v)); luu.ghi('vi', vi); }, get aoCo() { return aoCo; }, get aoNay() { return aoNay; }, set aoNay(m) { aoNay = m; luu.ghi('aoNay', m); },

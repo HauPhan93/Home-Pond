@@ -250,14 +250,18 @@ function themCa(g, loai, doi) {
     x: 300 + g.r() * (g.W - 600), y: MAT + 30, vx: 0, vy: 60, huong: g.r() < .5 ? -1 : 1, dx: 0, dy: 0, cho: 0, de: 5, ngoc: k.nhip || 0, so: 0, nhai: 0, lo: 0 };
   f.dx = f.x; f.dy = k.tang[0] + 60; f.cho = 1.5; g.ca.push(f); bao(g, 'tha', { x: f.x }); return f;
 }
+/* phải có mấy cá lớn thì loài này mới bán: càng nhiều cá lớn thì càng mở loài đắt hơn */
+function canMo(g, l) {
+  if (l === 'C00') return 0; if (l === 'C15') return 7;
+  const moc = g.nhom.length > 5 ? [1, 2, 2, 3, 4, 5] : [1, 2, 3, 4, 5]; return moc[g.nhom.indexOf(l)] || 5;
+}
 function moKhoa(g) {
   const n = Math.max(soLon(g), g.dinh || 0); g.dinh = n;
   const mo = k => { if (!g.mo[k]) { g.mo[k] = 1; bao(g, 'mo', { ma: k }); } };
   mo('C00');
-  const moc = g.nhom.length > 5 ? [1, 2, 2, 3, 4, 5] : [1, 2, 3, 4, 5];   // càng nhiều cá lớn thì càng mở loài đắt hơn
-  g.nhom.forEach((l, i) => { if (n >= (moc[i] || 5)) mo(l); });
+  for (const l of g.nhom) if (n >= canMo(g, l)) mo(l);
   if (n >= 2) mo('moi');
-  if (n >= 7) mo('C15');
+  if (n >= canMo(g, 'C15')) mo('C15');
   if (n >= 3 || g.lanKhach >= 1) mo('tia');
 }
 const dangLuot = g => !!(g.bao || g.quai.some(k => !k.lac));   // không tính quái lạc trong mưa
@@ -773,5 +777,5 @@ function moGoi(chu) {
   } catch (e) { return null; }
 }
 const DICH_TEN = {}; for (const m in QUAI) DICH_TEN[m] = QUAI[m].ten;
-root.Luat = { duoiNuoc, troiGio, dangLuot, conThieu, MAN, kepMan, CHUNG, AN, THUOC, giaThuoc, uong, HOA_RONG, LOAI, viec, sucChua, giaChoi, moHop, taoVan, dongGoi, moGoi, dangDanh, SO_DOI, QUAI, daiMan, soLuot, timQuai,  buoc, thaMoi, mua, gia, moCong, nhat, quet, giucTrung, chamKhach, muc, bacNuoc, soLon, CA, BAN, CHOI, TIA, DICH_TEN, CUU, DOI, HAN, TIEN, conSong, SAO, chamSao, MIENG, kyCa, kyDu, GIA_KY, AO, H, MAT, DAY, CO };
+root.Luat = { duoiNuoc, troiGio, dangLuot, conThieu, MAN, kepMan, CHUNG, AN, THUOC, giaThuoc, uong, HOA_RONG, LOAI, viec, sucChua, giaChoi, moHop, taoVan, dongGoi, moGoi, dangDanh, SO_DOI, QUAI, daiMan, soLuot, timQuai,  buoc, thaMoi, mua, canMo, gia, moCong, nhat, quet, giucTrung, chamKhach, muc, bacNuoc, soLon, CA, BAN, CHOI, TIA, DICH_TEN, CUU, DOI, HAN, TIEN, conSong, SAO, chamSao, MIENG, kyCa, kyDu, GIA_KY, AO, H, MAT, DAY, CO };
 })(typeof module !== 'undefined' && module.exports ? module.exports : window);

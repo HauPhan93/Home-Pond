@@ -28,7 +28,8 @@ button:focus-visible{outline:calc(var(--u)*5) solid #ffd75e;outline-offset:2px}
 .the img{position:absolute;left:12%;top:7%;width:76%;height:36%;object-fit:contain}
 .the span{position:absolute;left:0;right:0;top:41%;height:27%;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:22cqw;line-height:.96;color:#8a3a14}
 .the b{position:absolute;left:0;right:0;bottom:15.5%;text-align:center;font-weight:800;font-size:calc(var(--u)*29);font-size:min(var(--u)*29,29cqw);line-height:1}
-.the.kho{filter:saturate(.35) brightness(.82)}
+.the.kho{filter:grayscale(1) brightness(.84)}.the.khoa{filter:grayscale(1) brightness(.72)}.the.moMoi{animation:moMoi .7s}
+@keyframes moMoi{40%{transform:scale(1.16);filter:brightness(1.35)}}
 .the:active{transform:scale(.93)}
 #muc{position:absolute;left:calc(var(--l) + var(--u)*412);top:calc(var(--u)*10);width:calc(var(--u)*108);height:calc(var(--u)*72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2);background:#fff4d8ee;border-radius:calc(var(--u)*20);font-size:calc(var(--u)*25);line-height:1.1;white-space:nowrap}
 #muc span{position:relative;display:flex;align-items:center;font-weight:800}
