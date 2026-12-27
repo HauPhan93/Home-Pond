@@ -9,8 +9,8 @@ Game nuôi cá trong ao quê Việt Nam, chạy trên trình duyệt iPad, đi�
 - Màn 4, 8, 12, 16, 20 có trùm rô-bốt trộm cá (hình `hinh/R01.webp`). Nó gom 3 con cá rồi bay lên, bắn đủ mạnh lúc đó thì nó làm rơi hết cá.
 - Chấm sao: mỗi điều kiện đạt lúc hết màn được một sao, qua màn thì ít nhất một sao. Ba điều kiện là số quái đuổi được, số tiền còn lại, số ký cá trong ao. Mức của từng màn nằm trong `SAO` ở `js/luat.js`, cân nặng từng loài ở `CAN`.
 - Số ký cần đạt bằng khoảng ba phần tư số ký mà máy chơi mức trung bình (`vua` trong `thu/may_choi.js`) nuôi được trong thời gian của màn.
-- Qua màn thì ký cá dư (số ký trong ao trừ số ký màn đó cần) bán được 20.000đ một ký (`GIA_KY`, `kyDu`). Tiền đồng này để riêng với xu, dùng trong Tiệm ao.
-- Tiệm ao: mua cảnh ao mới trên bản đồ, mua rồi đổi qua đổi lại thoải mái. Ao chỉ đổi hình và hoạt ảnh, không đổi luật chơi. Giá ở `AO` trong `js/luat.js`, chỗ đèn, trăng, bảng tên và phần chuyển động ở `CANH`, `veCanh` trong `js/ve.js`.
+- Qua màn thì ký cá dư (số ký trong ao trừ số ký màn đó cần) bán được 8.000đ một ký (`GIA_KY`, `kyDu`). Tiền đồng này để riêng với xu, dùng trong Tiệm ao.
+- Tiệm ao: bản đồ dài có 10 ao, xếp từ bé tới to, kéo ngang (hoặc lăn chuột, bấm mũi tên) để xem tiếp. Mua cảnh ao mới, mua rồi đổi qua đổi lại thoải mái. Trong 20 màn, ao chỉ đổi hình và hoạt ảnh, không đổi luật chơi. Mỗi ao đã mua cũng là một ao nuôi riêng. Giá ở `AO` trong `js/luat.js`, chỗ đèn, trăng, bảng tên và phần chuyển động ở `CANH`, `veCanh` trong `js/ve.js`.
 
 | Ao | Giá | Hoạt ảnh riêng |
 |---|---|---|
@@ -18,11 +18,16 @@ Game nuôi cá trong ao quê Việt Nam, chạy trên trình duyệt iPad, đi�
 | Ao Đình | 1.000.000đ | rễ đa đung đưa, lá đa rơi |
 | Ao Vùng Cao | 1.500.000đ | nước chảy máng tre, sương trôi |
 | Đìa Miền Tây | 2.000.000đ | bông điên điển đung đưa, cánh hoa rơi |
+| Ao Tây Nguyên | 2.500.000đ | thác đổ thẳng xuống ao, bọt cuộn dưới nước, sóng lan, cầu vồng |
 | Đầm Phá | 3.000.000đ | cò bay, vó cá đung đưa |
+| Ao Tháp Chăm | 4.000.000đ | hoa giấy rơi, chim bay, cát lấp lánh |
 | Ao Hội Làng | 5.000.000đ | cờ hội phất, cánh sen trôi |
-| Ao Cung Đình | 8.888.888đ | lọng vàng đung đưa, hoa sứ rơi, ngói vàng lấp lánh, rồng đá dưới đáy |
+| Ao Phố Hội | 6.500.000đ | hoa đăng trôi, ban đêm đèn lồng và hoa đăng sáng rực |
+| Ao Cung Đình Huế | 68.688.688đ | vua, quan văn, quan võ, lính hầu đi qua lại trên cầu đá, hoa sứ rơi |
 
-- Trước khi vào màn có bảng ghi điều kiện qua màn và điều kiện lấy sao. Trong lúc chơi, danh sách nhỏ bên trái tự tick khi đủ và tự bỏ tick khi tụt xuống.
+- Mỗi ao có nhạc riêng theo vùng (`VUNG` trong `js/am.js`): giai điệu soạn mới, viết bằng dãy số, đàn tạo bằng code. Mở thẻ ao trong Tiệm thì nghe thử được.
+
+- Trước khi vào màn có bảng ghi điều kiện qua màn và điều kiện lấy sao. Trong lúc chơi, danh sách nhỏ bên trái tự tick khi đủ và tự bỏ tick khi tụt xuống. Có nút thu lại, mở ra danh sách này, máy nhớ lựa chọn cho lần sau.
 - Ao nuôi tối đa 38 con (màn Ao nhỏ 13 con). Đông hơn 22 con (`DONG`) thì mỗi con ra tiền chậm lại.
 - Ban đêm, kể cả đêm mưa, có đèn bão ở đầu nhà rọi xuống ao và ánh trăng chiếu thành vệt trong nước.
 - Cá thấy quái thì tìm hướng trống mà né, nhưng luôn bơi chậm hơn quái rượt (`NE`, `duongNe`).
@@ -42,7 +47,8 @@ Game nuôi cá trong ao quê Việt Nam, chạy trên trình duyệt iPad, đi�
 - Hai lọ thuốc hỗ trợ (`THUOC`): Thuốc no lâu (90 giây, cá lâu đói gấp đôi) và Thuốc mau ra tiền (60 giây, ra tiền nhanh gấp rưỡi). Ao đông cá thì tốn nhiều thuốc hơn.
 - Cá vàng nuôi đủ 5 phút (`HOA_RONG`) và đã lớn thì hoá thành cá chép hoá rồng (`hinh/C09_lon.webp`), nhả xu vàng.
 
-- Mỗi loài cá ra một loại tiền, cá càng đắt tiền càng quý. Cứ qua 3 màn lại có thêm một loài (`sau` trong `CA`), điều kiện qua màn không đổi:
+- Mỗi loài cá ra một loại tiền, cá càng đắt tiền càng quý. Cứ qua 3 màn lại có thêm một loài (`sau` trong `CA`), điều kiện qua màn không đổi.
+- Mỗi màn bán cá vàng, cá bống tượng và 6 loài khác (`NHOM`, `chonNhom`), xào lại mỗi lần chơi. Loài màn đó cần và loài vừa mở thì chắc chắn có, và mỗi loại tiền có ít nhất một loài:
 
 | Cá | Giá mua | Ra tiền |
 |---|---|---|
@@ -74,6 +80,54 @@ Game nuôi cá trong ao quê Việt Nam, chạy trên trình duyệt iPad, đi�
 - Game tự lưu ván đang chơi mỗi 5 giây và khi rời trang, chỉ trên máy của người chơi. Mở lại thì được chơi tiếp.
 - Qua màn khi giữ ao đủ giờ, qua hết các lượt quái và xong nhiệm vụ của màn (nếu có; hết giờ vẫn được làm tiếp). Thua khi ao không còn con cá nào.
 
+## Ao nhà mình
+Ao nuôi riêng, lâu dài, không liên quan tới 20 màn. Luật ở `js/luatnuoi.js`.
+
+- Cá lớn theo giờ thật, tắt game vẫn lớn. Bấm Cho ăn một lần thì cá ở mọi ao no 12 giờ. Cá đói chỉ ngừng lớn, không chết. Không có quái.
+- Mỗi ao nuôi 40 con. Mỗi ao có một loài hợp vùng, lớn nhanh gấp 1,2.
+- Lần đầu vào được tặng 3 cá vàng con. Tiền bán cá dùng chung với tiền ở Tiệm ao.
+- Lớn 70% là bán được, 100% là đủ ký. Số ký mỗi con hên xui quanh mức của loài, không quá 1,5 lần.
+- Giá mỗi ký đổi lúc 0 giờ, trong khoảng 20% lên xuống; mỗi ngày có một loài đắt hàng, giá tăng 40%. Cùng ngày thì ai cũng thấy giá giống nhau.
+- Cá hiếm 10%, lớn được một phần ba thì lộ ra: màu lạ 2,5%, vây đẹp 2%, đuôi to 2%, khổng lồ 1,5%, cá mẹ biết đẻ 1,2%, dạng quý của loài 0,8% (giá gấp 5).
+- Chạm cá để xem thẻ: Bán, Thả đi, dấu × để tắt. Bán hoặc thả xong có vài giây để Hoàn tác. Bán hết chỉ bán cá đủ ký và chừa cá hiếm.
+- Mọi thứ tự lưu trên máy của người chơi, không có nút lưu.
+
+| Loài | Cá con | Lớn | Nặng | Giá mỗi ký | Ao hợp | Dạng quý |
+|---|---|---|---|---|---|---|
+| Cá vàng | 4.000đ | 2,5 ngày | 1 ký | 19.000đ | Ao Nhà | Mào hồng ngọc |
+| Cá rô phi | 4.500đ | 3 ngày | 1,5 ký | 15.000đ |  | Vằn hoàng kim |
+| Cá lia thia | 5.000đ | 3 ngày | 2 ký | 12.000đ |  | Đuôi trăng rằm |
+| Cá mè | 6.500đ | 3,5 ngày | 4 ký | 7.500đ |  | Vảy cánh sen |
+| Cá chép đỏ | 7.000đ | 3,5 ngày | 3 ký | 10.000đ | Ao Đình | Vây lửa |
+| Cá sặc gấm | 7.500đ | 4 ngày | 3,5 ký | 10.000đ |  | Bảy sắc cầu vồng |
+| Cá chép | 10.000đ | 4,5 ngày | 5 ký | 8.500đ | Ao Hội Làng | Vảy tiền vàng |
+| Cá thát lát | 12.000đ | 4 ngày | 4,5 ký | 9.000đ |  | Đốm sao đêm |
+| Cá măng rổ | 14.500đ | 5 ngày | 5,5 ký | 9.500đ |  | Da beo |
+| Cá trắm | 15.000đ | 5,5 ngày | 8 ký | 7.500đ |  | Ngọc bích |
+| Cá dìa | 15.000đ | 4 ngày | 1,5 ký | 29.000đ | Đầm Phá | Ngọc trai hồng |
+| Cá hồi vân | 18.000đ | 4,5 ngày | 3 ký | 17.000đ | Ao Vùng Cao | Cực quang |
+| Cá tai tượng | 20.000đ | 5,5 ngày | 6 ký | 10.500đ |  | Mây phát tài |
+| Cá koi | 24.000đ | 5 ngày | 5 ký | 12.500đ | Ao Phố Hội | Mặt trời đỏ |
+| Cá hô | 25.000đ | 6,5 ngày | 9 ký | 9.000đ | Đìa Miền Tây | Vảy bạch kim |
+| Cá lăng đuôi đỏ | 26.000đ | 6 ngày | 8 ký | 9.500đ | Ao Tây Nguyên | Áo thổ cẩm |
+| Cá anh vũ | 32.000đ | 6 ngày | 3,5 ký | 24.000đ | Ao Cung Đình Huế | Áo long bào |
+| Cá chép hoá rồng | 35.000đ | 6,5 ngày | 5 ký | 18.500đ |  | Rồng ngũ sắc |
+| Cá chình bông | 38.000đ | 6,5 ngày | 4 ký | 24.000đ | Ao Tháp Chăm | Hoa mai vàng |
+| Cá bống tượng | 42.000đ | 7 ngày | 6 ký | 17.500đ |  | Cẩm thạch |
+
+## Cài đặt
+Nút Cài đặt nằm ở màn hình đầu và trong ao nhà mình (`js/caidat.js`).
+
+- Đổi tên ao, bật tắt nhạc và tiếng.
+- Ngôn ngữ: tiếng Việt (mặc định) hoặc tiếng Anh. Đổi xong game mở lại, dữ liệu giữ nguyên.
+- Đổi sang máy khác: chép mã ở máy cũ, nhập mã ở máy mới.
+- Chơi lại từ đầu: xoá ao, cá, tiền, màn đã mở. Có hỏi lại và chờ 3 giây mới bấm được.
+
+Thêm câu mới vào game thì viết tiếng Việt trong `Dich('...')`, thêm bản tiếng Anh vào `js/tieng.js`, rồi chạy `python -X utf8 thu/kiem_dich.py` để soát câu còn thiếu.
+
+## Chơi khi mất mạng
+Mở game có mạng một lần, chờ khoảng một phút, máy sẽ lưu đủ hình (khoảng 8 MB). Sau đó mất mạng vẫn mở và chơi được. Thêm hay bớt file thì chạy `python thu/ke_file.py` để cập nhật danh sách trong `sw.js`.
+
 ## Mã nguồn
 | File | Việc |
 |---|---|
@@ -83,6 +137,13 @@ Game nuôi cá trong ao quê Việt Nam, chạy trên trình duyệt iPad, đi�
 | `js/ve.js` | Vẽ ao, dáng bơi, chiều sâu, hiệu ứng |
 | `js/am.js` | Nhạc và tiếng động tạo bằng code |
 | `js/choi.js` | Tay chạm, giao diện, lời nhắc |
+| `js/luatnuoi.js` | Luật ao nuôi riêng: loài, giá, cá hiếm, lớn theo giờ thật |
+| `js/nuoi.js` | Màn hình ao nuôi riêng |
+| `js/caidat.js` | Bảng Cài đặt |
+| `js/tieng.js` | Bản tiếng Anh |
+| `sw.js` | Lưu sẵn file để chơi khi mất mạng |
+| `js/cahiem.js` | Dựng hình cá hiếm (đổi màu, vây dài, đuôi to) từ hình cá thường |
+| `thu/may_nuoi.js` | Máy nuôi thử để cân giá ao riêng, chạy trong trình duyệt |
 | `thu/may_choi.js` | Máy tự chơi để chỉnh độ khó: `node thu/may_choi.js 40` |
 
-Phông chữ Baloo 2 dùng theo giấy phép SIL OFL 1.1 (`font/OFL.txt`).
+Phông chữ Barlow Condensed dùng theo giấy phép SIL OFL 1.1 (`font/OFL.txt`).

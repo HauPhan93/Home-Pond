@@ -33,12 +33,12 @@ function choi(kieu, W, seed, man, doi) {
     if (kieu !== 'khongSung' && g.tiaLv < Math.min(4, g.luot) && g.mo.tia && g.ca.length >= 6 + g.tiaLv * 3) { m('tia'); continue; }   // súng đắt: đủ đàn cá rồi mới dành tiền mua
     if (kieu === 'chiVang') { if (g.ca.length < 14) { m('C00'); continue; } }
     else {
-      if (g.mo.C05 && co('C05') < 2) { m('C05'); continue; }
-      if (g.mo.C06 && co('C06') < 2) { m('C06'); continue; }
+      const re = ['f08', 'f09'].map(t => g.nhom.find(c => g.mo[c] && L.CA[c].tien === t)).find(c => c && co(c) < 2);   // hai loài rẻ trước
+      if (re) { m(re); continue; }
     }
     if (kieu !== 'chiVang') {
       let xong = false;
-      for (const [c, n] of [['C02', 1], ['C01', 1], ['C19', 1], ['C18', 1], ['C10', 1], ['C17', 1], ['C03', 1], ['C24', 1], ['C21', 1], ['C15', kieu === 'khongSan' ? 0 : kieu === 'nhieuSan' ? 4 : 1], ['C02', 3], ['C01', 3], ['C10', 2], ['C24', 3], ['C21', 3], ['C03', 4], ['C06', 4], ['C01', 5], ['C03', 9]]) if (g.mo[c] && co(c) < n && g.ca.length < (vung ? 16 : vua ? 22 : 28)) { m(c); xong = true; break; }
+      for (const [c, n] of [['C02', 1], ['C01', 1], ['C19', 1], ['C18', 1], ['C10', 1], ['C17', 1], ['C03', 1], ['C24', 1], ['C21', 1], ['C15', kieu === 'khongSan' ? 0 : kieu === 'nhieuSan' ? 4 : 1], ['C02', 3], ['C01', 3], ['C10', 2], ['C24', 3], ['C21', 3], ['C03', 4], ['C06', 4], ['C18', 4], ['C01', 5], ['C17', 5], ['C24', 5], ['C10', 4], ['C03', 9], ['C21', 9]]) if (g.mo[c] && co(c) < n && g.ca.length < (vung ? 16 : vua ? 22 : 28)) { m(c); xong = true; break; }
       if (xong) continue;
     }
     if (kieu !== 'khongSung') m('moi', 200) || m('tia', 200); else m('moi', 200);

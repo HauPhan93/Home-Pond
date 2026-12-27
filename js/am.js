@@ -1,4 +1,4 @@
-/* Âm thanh tự tạo bằng code: tiếng nước, xu, và khúc nhạc ngũ cung ngẫu hứng. Không dùng file nhạc của ai. */
+/* Âm thanh tự tạo bằng code: tiếng nước, xu, và nhạc ứng tác theo từng vùng. Không dùng file nhạc của ai. */
 (function () {
 'use strict';
 let C = null, tong, nhacG, on = true, nhip = 0, hen = null, nen = null;
@@ -7,8 +7,7 @@ function mo() {
   if (!C) {
     const K = window.AudioContext || window.webkitAudioContext; if (!K) return;
     C = new K(); tong = C.createGain(); tong.gain.value = on ? .55 : 0; tong.connect(C.destination);
-    nhacG = C.createGain(); nhacG.gain.value = .32; const d = C.createDelay(1), f = C.createGain(); d.delayTime.value = .33; f.gain.value = .28;
-    nhacG.connect(tong); nhacG.connect(d); d.connect(f); f.connect(d); f.connect(tong);
+    nhacG = C.createGain(); nhacG.gain.value = .27; const loc = C.createBiquadFilter(); loc.type = 'lowpass'; loc.frequency.value = 2400; loc.Q.value = .4; nhacG.connect(loc); loc.connect(tong);   // nhạc nền êm: không tiếng vang, bớt chói
     nen = C.createBuffer(1, C.sampleRate, C.sampleRate); const a = nen.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1;
   }
   if (C.state !== 'running') C.resume();
@@ -51,15 +50,62 @@ const T = {
 };
 const last = {};
 function keu(k) { if (!C || !on || !T[k]) return; const t = C.currentTime; if (last[k] && t - last[k] < .05) return; last[k] = t; T[k](t + .005); }
-const THANG = [294, 330, 392, 440, 494, 588, 660, 784, 880]; let vt = 4;
-function nhac() {           // gảy từng tiếng như đàn tranh, mỗi lần một khác
-  if (C && on && C.state === 'running' && !document.hidden) {
-    const t = C.currentTime + .05, manh = nhip % 4 === 0;
-    if (manh || Math.random() < .62) { vt = Math.max(0, Math.min(8, vt + Math.round((Math.random() - .5) * 4))); not(THANG[vt], t, 1.3, .17, 'triangle', nhacG); not(THANG[vt] * 2.01, t, .5, .04, 'sine', nhacG); if (Math.random() < .14) not(THANG[Math.min(8, vt + 1)], t + .1, .8, .09, 'triangle', nhacG); }
-    if (nhip % 8 === 0) not([147, 196, 220][(nhip / 8) % 3], t, 2.4, .2, 'sine', nhacG);
-    nhip++;
-  }
-  hen = setTimeout(nhac, 340);
+/* ---------- nhạc theo vùng: mỗi ao một nhạc cụ, một điệu riêng, đều tươi sáng nhẹ nhàng. Giai điệu soạn mới cho game này, không chép bài của ai ---------- */
+/* nốt: hoà âm riêng của từng nhạc cụ được dựng sẵn thành mẫu tiếng rồi mới phát, máy yếu vẫn chạy êm */
+const mauTieng = {};
+function mau(ten, f) {                                   // dựng một tiếng đàn, cồng, trống... ở cao độ f
+  const k = ten + Math.round(f * 4); if (mauTieng[k]) return mauTieng[k]; const [d, ham] = DUNG[ten], n = Math.ceil(C.sampleRate * d), b = C.createBuffer(1, n, C.sampleRate), a = b.getChannelData(0); ham(a, f, C.sampleRate, d);
+  let m = 0; for (let i = 0; i < n; i++) m = Math.max(m, Math.abs(a[i])); const v = 1 / (m || 1), duoi = C.sampleRate * .03; for (let i = 0; i < n; i++) a[i] *= v * Math.min(1, (n - i) / duoi); return mauTieng[k] = b;
 }
-window.Am = { mo() { mo(); if (C && !hen) nhac(); }, keu, get on() { return on; }, doi() { on = !on; try { localStorage.setItem('aonha.tieng', on ? '1' : '0'); } catch (e) {} mo(); if (C) tong.gain.setTargetAtTime(on ? .55 : 0, C.currentTime, .05); return on; } };
+const P2 = Math.PI * 2;
+const day = (sang, tat, cung) => (a, f, r) => {          // dây gảy: vòng trễ có lọc, sang là độ trong, tat là độ ngân
+  const L = r / f - .5, n = Math.floor(L), le = L - n, v = new Float32Array(n + 2); let t = 0; for (let i = 0; i < v.length; i++) { t += (Math.random() * 2 - 1 - t) * sang; v[i] = t; } const g = i => v[(i % v.length + v.length) % v.length]; let p = 0, cu = 0;
+  for (let i = 0; i < a.length; i++) { const x = g(p - n) * (1 - le) + g(p - n - 1) * le, y = (x * (1 - cung) + cu * cung) * tat; cu = x; if (i < v.length) a[i] = v[i % v.length]; else { a[i] = y; v[p % v.length] = y; } p++; }
+};
+const cong = (tl, rung) => (a, f, r) => { for (let i = 0; i < a.length; i++) { const t = i / r; let s = 0; for (const [h, v, d] of tl) s += v * Math.exp(-t * d) * Math.sin(P2 * f * h * t + h); a[i] = s * Math.min(1, t * 260) * (1 + rung * Math.sin(P2 * 4.6 * t) * Math.min(1, t)); } };
+const hoi = (hoaAm, gio, rung, vao) => (a, f, r, d) => { let q = 0, lo = 0; for (let i = 0; i < a.length; i++) { const t = i / r, v = Math.min(1, t / vao) * Math.min(1, (d - t) / .16) * (.85 + .15 * Math.sin(P2 * rung * .5 * t)); q += P2 * f * (1 + .007 * Math.sin(P2 * rung * t) * Math.min(1, t * 2.4) - .02 * Math.exp(-t * 26)) / r; let s = 0; for (let h = 0; h < hoaAm.length; h++) s += hoaAm[h] * Math.sin(q * (h + 1)); lo += (Math.random() * 2 - 1 - lo) * .25; a[i] = (s + lo * gio) * Math.max(0, v); } };
+const trong = (tut, tieng) => (a, f, r) => { let q = 0; for (let i = 0; i < a.length; i++) { const t = i / r; q += P2 * f * (1 + 1.4 * Math.exp(-t * tut)) / r; a[i] = Math.sin(q) * Math.exp(-t * 7) + (Math.random() * 2 - 1) * tieng * Math.exp(-t * 60); } };
+const go = (cao, tat) => (a, f, r) => { for (let i = 0; i < a.length; i++) { const t = i / r; a[i] = (Math.sin(P2 * f * t) + .6 * Math.sin(P2 * f * cao * t)) * Math.exp(-t * tat) + (Math.random() * 2 - 1) * .25 * Math.exp(-t * 190); } };
+const em = (k, ham) => (a, f, r, d) => { ham(a, f, r, d); for (let i = 0; i < a.length; i++) a[i] *= Math.exp(-k * i / r); };   // nốt gảy tắt nhanh, không ngân dài
+const DUNG = {
+  tranh: [.75, em(4.2, day(.55, .996, .34))], bau: [.9, cong([[1, 1, 4.6], [2, .3, 7], [3, .08, 10]], 0)], kim: [.6, em(5, day(.42, .992, .42))], tamThapLuc: [.6, em(5, day(.6, .994, .32))], trung: [.5, cong([[1, 1, 9], [3.9, .2, 26]], 0)], da: [.6, cong([[1, 1, 7.5], [2.76, .16, 16]], 0)],
+  sao: [.62, hoi([1, .22, .07, .02], .05, 5, .05)], khen: [.5, hoi([1, .34, .28, .1, .06], .02, 3, .04)], saranai: [.5, hoi([1, .5, .3, .14, .06], .02, 5, .04)],
+  trongCon: [.3, trong(34, .2)], phach: [.16, go(2.7, 46)], songLoan: [.12, go(1.9, 60)], sinhTien: [.2, go(5.3, 34)],
+};
+/* to: cân âm lượng; goc: nốt đô (Hz); nhip: số phách một phút; ca: đàn hát chính, thay: đàn thay phiên, dem: đàn rải hợp âm; ai, bi: hai câu nhạc, mỗi câu 4 ô, mỗi ô 8 nốt móc:
+   0 đô, 1 rê, 2 mi, 3 son, 4 la, 5 đô cao, 6 rê, 7 mi, 8 son; dấu chấm là nghỉ. go: tiết tấu nhẹ [nhạc cụ, cao độ, 8 nốt] */
+const VUNG = {
+  b01: { to: 1.3, goc: 294, nhip: 104, ca: 'tranh', thay: 'sao', dem: 'tranh', ai: '5.4.3.2. 3.4.5... 4.3.2.1. 3.......', bi: '7.5.4.5. 7.8.7.5. 6.4.3.6. 5.......', go: [['sinhTien', 1500, '..o...o.']] },                                       // Ao Nhà: đàn tranh, sáo
+  b06: { to: 0.75, goc: 294, nhip: 108, ca: 'sao', thay: 'tranh', dem: 'kim', ai: '2.3.5.55 4.3.2... 4.5.4.3. 1..2.3..', bi: '4.5.7.5. 3.5.7... 6.7.6.3. 5.......', go: [['phach', 900, 'x..o..o.']] },                                              // Ao Đình: sáo trúc, phách
+  b07: { to: 0.8, goc: 262, nhip: 116, ca: 'khen', thay: 'sao', dem: 'kim', ai: '0.2.3.23 5.3.2... 4.5.4.35 3.......', bi: '5.4.5.7. 7.5.3.5. 6.6.7.6. 5..55...', go: [['trongCon', 260, 'x...o.o.'], ['sinhTien', 1600, '..o...o.']] },                 // Ao Vùng Cao: khèn, sáo Mông
+  b08: { to: 1.7, goc: 294, nhip: 100, ca: 'kim', thay: 'bau', dem: 'tranh', ai: '3.5.4.3. 2.3.2... 1.4.3.4. 3.......', bi: '4..54.5. 7..53... 6.5.4.3. 5.......', go: [['songLoan', 1250, '..x...x.']] },                                           // Đìa Miền Tây: đàn kìm, đàn bầu, song loan
+  b12: { to: 0.95, goc: 294, nhip: 122, ca: 'trung', thay: 'da', dem: 'trung', ai: '0235.532 4.5.7.5. 4545.4.3 3.6.3...', bi: '5757.5.4 3535.3.2 3636.6.7 5.5.5...', go: [['trongCon', 240, 'x..o..o.']] },                 // Ao Tây Nguyên: đàn t'rưng, đàn đá
+  b09: { to: 0.7, goc: 294, nhip: 104, ca: 'bau', thay: 'sao', dem: 'tranh', ai: '5..75.4. 3..45... 4.5.7.5. 6.......', bi: '7.8.7.5. 5.4.3... 3.4.6.4. 5.......', go: [['phach', 800, '..o...o.']] },                                                // Đầm Phá: đàn bầu, sáo
+  b13: { to: 0.8, goc: 262, nhip: 118, ca: 'saranai', thay: 'sao', dem: 'kim', ai: '3.3435.. 4.3.2.0. 4.4.5454 3..3....', bi: '7.7675.. 5.5.7.5. 6.6.7.6. 5..5....', go: [['trongCon', 230, 'x..ox.o.'], ['trongCon', 330, '..o..o.o']] },              // Ao Tháp Chăm: kèn saranai, trống nhỏ
+  b10: { to: 0.65, goc: 294, nhip: 122, ca: 'sao', thay: 'tamThapLuc', dem: 'tamThapLuc', ai: '5.5.7.5. 4.5.4.2. 4.4.5.7. 6.3.3...', bi: '8.7.5.7. 8.7.5... 6.7.6.4. 5.5.5...', go: [['trongCon', 250, 'x..x..o.'], ['sinhTien', 1500, 'o.o.o.oo']] },      // Ao Hội Làng: sáo, tam thập lục, trống con
+  b14: { to: 1.7, goc: 294, nhip: 98, ca: 'tamThapLuc', thay: 'sao', dem: 'tranh', ai: '7.5.3.5. 4.5.2... 4.7.5.4. 6.3.....', bi: '5.7.8.7. 7.5.3... 6.7.6.3. 5.......', go: [['phach', 1000, '....o...']] },               // Ao Phố Hội: tam thập lục trong như hộp nhạc
+  b11: { to: 0.8, goc: 294, nhip: 96, ca: 'sao', thay: 'kim', dem: 'tranh', ai: '3..55.7. 5..43... 4..57.5. 6.......', bi: '8..75.7. 7..53.5. 6.3.4.6. 5.......', go: [['sinhTien', 1300, 'x...x...'], ['trongCon', 220, '....o.o.']] },   // Ao Cung Đình Huế: sáo, đàn nguyệt, trống nhỏ
+};
+const TO = { tranh: .24, bau: .24, kim: .24, tamThapLuc: .17, trung: .22, da: .16, sao: .12, khen: .12, saranai: .11, trongCon: .09, phach: .05, songLoan: .06, sinhTien: .02 };
+const THANG = [0, 2, 4, 7, 9], HOP = { a: [[0, 4, 7], [-3, 0, 4], [5, 9, 12], [7, 11, 14]], b: [[5, 9, 12], [0, 4, 7], [7, 11, 14], [0, 4, 7]] }, RAI = [0, 1, 2, 1, 0, 2, 1, 2], BAI = ['a', 'a', 'b', 'a', 'b', '-'];   // bài: câu a hai lần, câu b, về a, rồi nghỉ lấy hơi
+let vung = VUNG.b01, nhipToi = 0, kenh = null, tai = 0;
+function danh(ten, f, t, v) { const s = C.createBufferSource(), g = C.createGain(); s.buffer = mau(ten, f); g.gain.value = v * (TO[ten] || .1) * (.92 + Math.random() * .16); s.connect(g); g.connect(kenh); s.start(t); }
+const cao = i => vung.goc * Math.pow(2, (THANG[i % 5] + 12 * Math.floor(i / 5)) / 12), nua = k => vung.goc * Math.pow(2, k / 12);
+function motPhach(t) {
+  const i = nhip % 32, o = Math.floor(nhip / 32), cau = BAI[o % BAI.length], buoi = i >> 3, k = i % 8, hop = HOP[cau === 'b' ? 'b' : 'a'][buoi], ca = Math.floor(o / BAI.length) % 2 ? vung.thay : vung.ca;
+  const n = cau === '-' ? '.' : vung[cau === 'a' ? 'ai' : 'bi'].replace(/ /g, '')[i]; if (n !== '.') danh(ca, cao(+n), t, k % 4 ? .85 : 1);
+  if (k % 2 === 0 || cau === '-') danh(vung.dem, nua(hop[RAI[k]]), t + .006, cau === '-' ? .5 : .32);                   // đệm rải hợp âm trưởng, nhẹ hơn đàn chính
+  if (cau === '-' && k === 4) danh(vung.thay, nua(hop[2] + 12), t, .5);
+  for (const [ten, f, mach] of vung.go) if (mach[k] !== '.') danh(ten, f, t, mach[k] === 'x' ? 1 : .6);
+  nhip++;
+}
+function doiVung(m) {                                    // sang ao khác: nhạc cũ nhỏ dần, nhạc vùng mới vào
+  const v = VUNG[m] || VUNG.b01; if (v === vung && kenh) return; vung = v; nhip = 0; if (!C) return; const t = C.currentTime; if (kenh) { const k = kenh; k.gain.setTargetAtTime(0, t, .35); setTimeout(() => k.disconnect(), 5500); } kenh = C.createGain(); kenh.gain.setValueAtTime(0, t); kenh.gain.linearRampToValueAtTime(v.to, t + 1.4); kenh.connect(nhacG); nhipToi = t + .6;
+  const lam = []; for (const [ten, f] of v.go) lam.push([ten, f]); for (let i = 0; i < 9; i++) lam.push([v.ca, cao(i)]); for (const h of HOP.a) for (const k of h) lam.push([v.dem, nua(k)]); for (let i = 0; i < 9; i++) lam.push([v.thay, cao(i)]); const lan = ++tai; const buoc = () => { if (lan !== tai || !lam.length) return; mau(...lam.shift()); setTimeout(buoc, 45); }; buoc();   // dựng sẵn từng tiếng một, rải ra để hình không khựng
+}
+function nhac() {
+  if (C && on && C.state === 'running' && !document.hidden) { const t = C.currentTime; if (!kenh) { const v = vung; vung = null; doiVung(Object.keys(VUNG).find(k => VUNG[k] === v)); } if (nhipToi < t - .3) nhipToi = t + .06; while (nhipToi < t + .22) { motPhach(nhipToi); nhipToi += 30 / vung.nhip * (nhip % 2 ? 1.06 : .94); } }
+  hen = setTimeout(nhac, 90);
+}
+window.Am = { vung(m) { if (C) doiVung(m); else vung = VUNG[m] || VUNG.b01; }, mo() { mo(); if (C && !hen) nhac(); }, keu, get on() { return on; }, doi() { on = !on; try { localStorage.setItem('aonha.tieng', on ? '1' : '0'); } catch (e) {} mo(); if (C) tong.gain.setTargetAtTime(on ? .55 : 0, C.currentTime, .05); return on; } };
 })();

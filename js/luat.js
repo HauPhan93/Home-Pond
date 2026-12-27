@@ -1,6 +1,7 @@
 /* Ao Nhà - luật chơi. Không đụng tới màn hình: chạy được trong trình duyệt và trong Node (cho máy tự chơi thử). */
 (function (root) {
 'use strict';
+const Dich = typeof window !== 'undefined' && window.Dich || (s => s);   // chữ theo ngôn ngữ đang chọn; máy chơi thử thì giữ tiếng Việt
 const H = 900, MAT = 318, DAY = 800;            // chiều cao, mép nước, đáy ao
 const CO = ['bot', 'giong', 'lon'];             // cá bột -> cá giống -> cá lớn
 const CAN_LON = [65, 160];                      // điểm lớn cần để lên cỡ
@@ -152,15 +153,18 @@ const SAO = [[500, 16, .8], [600, 20, .8], [600, 18, .8], [1300, 42, .8], [500, 
   [1200, 28, .75], [3500, 48, .8], [1200, 34, .6], [1200, 70, .55], [2000, 78, .5], [5000, 90, .8], [8000, 92, .65], [10000, 92, .55], [12000, 92, .45], [10000, 80, .7]];
 const kyCa = g => Math.round(g.ca.reduce((s, f) => s + CAN[f.loai] * KY_CO[f.co], 0) * 10) / 10;
 /* cá dư sau khi qua màn đem bán theo ký lấy tiền đồng, để dành mua ao mới; ao chỉ đổi cảnh, không đổi luật */
-const GIA_KY = 20000;
+const GIA_KY = 8000;
 const AO = {
   b01: { ten: 'Ao Nhà', gia: 0, sp: 'Ao sau nhà, bụi tre và chòi lá.' },
   b06: { ten: 'Ao Đình', gia: 1e6, sp: 'Mái đình cổ, lá đa rơi lả tả xuống nước.' },
   b07: { ten: 'Ao Vùng Cao', gia: 1.5e6, sp: 'Ruộng bậc thang trong sương, máng tre chảy róc rách.' },
   b08: { ten: 'Đìa Miền Tây', gia: 2e6, sp: 'Cầu tre, bông điên điển đong đưa trong nắng chiều.' },
+  b12: { ten: 'Ao Tây Nguyên', gia: 2.5e6, sp: 'Ao dưới chân thác lớn, bên nhà rông mái cao và dàn cồng chiêng.' },
   b09: { ten: 'Đầm Phá', gia: 3e6, sp: 'Nhà sàn, vó cất cá, cò bay ngang trời.' },
+  b13: { ten: 'Ao Tháp Chăm', gia: 4e6, sp: 'Tháp gạch đỏ, đồi cát vàng, hoa giấy và gốm Chăm lúc chiều về.' },
   b10: { ten: 'Ao Hội Làng', gia: 5e6, sp: 'Cờ hội phất phới, cánh sen trôi, đèn sáng khi đêm về.' },
-  b11: { ten: 'Ao Cung Đình', gia: 8888888, sp: 'Điện ngói vàng, cầu đá trắng, sen trắng và rồng đá dưới đáy hồ.' },
+  b14: { ten: 'Ao Phố Hội', gia: 6.5e6, sp: 'Nhà cổ tường vàng, chùa Cầu, đèn lồng sáng rực khi đêm về.' },
+  b11: { ten: 'Ao Cung Đình Huế', gia: 68688688, sp: 'Điện ngói vàng, Kỳ Đài, cầu đá trắng. Vua cùng các quan văn, quan võ dạo quanh hồ.' },
 };
 const kyDu = g => Math.max(0, Math.round((kyCa(g) - SAO[kepMan(g.man) - 1][1]) * 10) / 10);
 function chamSao(g) {
@@ -168,6 +172,16 @@ function chamSao(g) {
   return [{ ma: 'quai', co: g.dem.duoiLuot, can: quai, dat: g.dem.duoiLuot >= quai }, { ma: 'tien', co: g.tien, can: tien, dat: g.tien >= tien }, { ma: 'ky', co: nang, can: ky, dat: nang >= ky }];
 }
 
+/* mỗi màn luôn có cá vàng và cá bống tượng, thêm 6 loài xào lại mỗi lần chơi. Loài màn cần và loài vừa mở thì chắc chắn có; mỗi loại tiền có ít nhất một loài để màn nào cũng nuôi lên được */
+const NHOM = 6;
+function chonNhom(g) {
+  const co = LOAI.filter(l => l !== 'C00' && l !== 'C15' && g.man > (CA[l].sau || 0)), nhom = co.filter(l => CA[l].sau === g.man - 1 || g.m.nv && g.m.nv.ma === l);
+  const boc = ds => { if (ds.length) nhom.push(ds[Math.floor(g.r() * ds.length)]); };
+  for (const t of new Set(co.map(l => CA[l].tien))) if (!nhom.some(l => CA[l].tien === t)) boc(co.filter(l => CA[l].tien === t));
+  while (nhom.length < Math.min(NHOM, co.length)) boc(co.filter(l => !nhom.includes(l)));
+  return xepGia(nhom);
+}
+const xepGia = ds => ds.sort((a, b) => CA[a].gia - CA[b].gia);
 function taoVan(W, seed, chon) {
   chon = chon || {};
   const man = kepMan(chon.man || 1), m = MAN[man - 1];
@@ -185,9 +199,10 @@ function taoVan(W, seed, chon) {
   g.congX = CONG; g.congY = 742;
   g.dot = xepDot(g);
   [...new Set(chon.doi || [])].filter(m => BAN[m]).slice(0, SO_DOI).forEach((m, i) => themBan(g, m, i));
+  g.nhom = chonNhom(g);
   themCa(g, 'C00', 60); themCa(g, 'C00', 30);
   g.ca[0].co = 1; g.ca[0].lon = 90; g.ca[1].co = 1; g.ca[1].lon = 20;
-  for (let i = 0; i < (m.ca || 0); i++) themCa(g, i % 3 === 2 ? 'C05' : 'C00', 5 + i * 4);
+  for (let i = 0; i < (m.ca || 0); i++) themCa(g, i % 3 === 2 ? g.nhom[0] : 'C00', 5 + i * 4);
   g.sk.length = 0;
   moKhoa(g);
   return g;
@@ -238,13 +253,10 @@ function moKhoa(g) {
   const n = Math.max(soLon(g), g.dinh || 0); g.dinh = n;
   const mo = k => { if (!g.mo[k]) { g.mo[k] = 1; bao(g, 'mo', { ma: k }); } };
   mo('C00');
-  if (n >= 1) mo('C05');
-  if (n >= 2) { mo('C06'); mo('moi'); }
-  if (n >= 3) mo('C02');
-  if (n >= 4) mo('C01');
-  if (n >= 5) mo('C03');
+  const moc = g.nhom.length > 5 ? [1, 2, 2, 3, 4, 5] : [1, 2, 3, 4, 5];   // càng nhiều cá lớn thì càng mở loài đắt hơn
+  g.nhom.forEach((l, i) => { if (n >= (moc[i] || 5)) mo(l); });
+  if (n >= 2) mo('moi');
   if (n >= 7) mo('C15');
-  for (const [l, can] of [['C19', 2], ['C18', 3], ['C10', 4], ['C17', 4], ['C24', 5], ['C21', 6]]) if (g.man > CA[l].sau && n >= can) mo(l);   // cứ qua 3 màn lại có thêm một loài
   if (n >= 3 || g.lanKhach >= 1) mo('tia');
 }
 const dangLuot = g => !!(g.bao || g.quai.some(k => !k.lac));   // không tính quái lạc trong mưa
@@ -253,7 +265,7 @@ const dangDanh = g => !!(g.quai.length || g.bao);
 function viec(g) {
   const v = g.m.nv; if (!v) return null;
   const co = v.kieu === 'lon' ? soLon(g) : v.kieu === 'loai' ? g.ca.filter(f => laLoai(f, v.ma) && f.co === 2).length : v.kieu === 'kc' ? g.dem.kc : LOAI.filter(l => coLon(g, l)).length;
-  return { co: Math.min(co, v.can), can: v.can, xong: co >= v.can, ten: { lon: 'cá lớn', loai: v.ma && CA[v.ma].ten.toLowerCase() + ' lớn', kc: 'vàng thỏi', du: 'loài lớn' }[v.kieu] };
+  return { co: Math.min(co, v.can), can: v.can, xong: co >= v.can, ten: { lon: Dich('cá lớn'), loai: v.ma && CA[v.ma].ten.toLowerCase() + Dich(' lớn'), kc: Dich('vàng thỏi'), du: Dich('loài lớn') }[v.kieu] };
 }
 /* tình hình màn chơi: còn bao nhiêu giây, qua được mấy lượt quái, được mấy sao */
 function muc(g) {
@@ -336,7 +348,7 @@ function moHop(g, x, y, r) {
 }
 /* cá con ra đời ngay trong ao: thường là cá vàng, có khi là rô phi hay chép đỏ nếu đã mở */
 function sinhCa(g, x, y) {
-  const khac = ['C05', 'C06'].filter(m => g.mo[m]), ma = khac.length && g.r() < .3 ? khac[Math.floor(g.r() * khac.length)] : 'C00', f = themCa(g, ma, 30);
+  const khac = g.nhom.slice(0, 2).filter(m => g.mo[m]), ma = khac.length && g.r() < .3 ? khac[Math.floor(g.r() * khac.length)] : 'C00', f = themCa(g, ma, 30);
   g.sk.pop(); f.x = x; f.y = y; f.vy = 0; f.cho = .5; g.dem.deCa++; return f;
 }
 /* chạm vào trứng: giục trứng mau nở, không thả cám nhầm */
@@ -752,6 +764,7 @@ function moGoi(chu) {
     if (d && d.quai && d.dot) { const doi = m => m === 'D03' ? 'Q08' : m; d.quai.forEach(k => { k.loai = doi(k.loai); }); d.dot = d.dot.map(l => l.map(doi)); if (d.bao) d.bao.loai = d.bao.loai.map(doi); }   // ván cũ còn rắn nước thì đổi thành bạch tuộc
     if (!d || d.luuBan !== BAN_LUU || d.pha !== 'choi' || !(d.W > 0)) return null;
     const g = Object.assign(taoVan(d.W, 1, { man: d.man }), d), noi = f => { f.toi = g.cho[f.toi] || null; };
+    if (!d.nhom) { const cu = Object.keys(d.mo).filter(l => CA[l] && l !== 'C00' && l !== 'C15'); for (const l of g.nhom) if (cu.length < NHOM && !cu.includes(l)) cu.push(l); g.nhom = xepGia(cu); }   // ván lưu từ bản trước: loài nào đang bán thì vẫn bán
     g.ca.forEach(noi); g.quai.forEach(k => k.bung.forEach(m => noi(m.ca)));
     g.trung.forEach(e => { e.cho = g.cho[e.cho]; e.cho.trung = e; });
     return g;
