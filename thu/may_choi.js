@@ -11,18 +11,18 @@ function choi(kieu, W, seed, man, doi) {
     tb += dt; tn += dt; tm += dt;
     const ks = g.quai.filter(q => q.tt !== 'di' && L.duoiNuoc(q)), tre = ks.find(q => q.loai === 'Q02' && q.tt === 'met'), k = ks.filter(q => q !== tre).sort((a, b) => b.bung.length - a.bung.length)[0] || tre;
     if (kieu === 'nhinThoi') continue;
-    const vung = kieu === 'vung'; if (g.hop.length) L.moHop(g, g.hop[0].x, g.hop[0].y);
-    if (tn > (vung ? 1.1 : .45)) { tn = 0; if (g.bot.length) { const b = g.bot[0]; L.nhat(g, b.x, b.y, 30); } }     // tay người: hai lần nhặt mỗi giây
-    if (k && tb > (vung ? .55 : .28) && (k.tt !== 'met' || k.loai === 'Q01')) { tb = 0; L.chamKhach(g, k.x, k.y); }
-    if (tm < (vung ? 1.2 : .7)) continue; tm = 0;
+    const vung = kieu === 'vung', vua = kieu === 'vua'; if (g.hop.length) L.moHop(g, g.hop[0].x, g.hop[0].y);
+    if (tn > (vung ? 1.1 : vua ? .75 : .45)) { tn = 0; if (g.bot.length) { const b = g.bot[0]; L.nhat(g, b.x, b.y, 30); } }     // tay người: hai lần nhặt mỗi giây
+    if (k && tb > (vung ? .55 : vua ? .4 : .28) && (k.tt !== 'met' || k.loai === 'Q01')) { tb = 0; L.chamKhach(g, k.x, k.y); }
+    if (tm < (vung ? 1.2 : vua ? .95 : .7)) continue; tm = 0;
     if (kieu === 'dodam') { for (let i = 0; i < 3; i++) if (g.tien > 30) L.thaMoi(g, 200 + g.r() * (W - 400), 340); if (g.tien > 160) L.mua(g, 'C00'); continue; }
     if (tre) { if (Math.abs(tre.x - g.congX) < 270) L.moCong(g); else if (g.cam.length < 2) L.thaMoi(g, Math.max(tre.x - 220, g.congX), 560); }
-    if (vung && g.r() < .3) { L.thaMoi(g, 150 + g.r() * (W - 300), 400); continue; }
+    if ((vung && g.r() < .3) || (vua && g.r() < .13)) { L.thaMoi(g, 150 + g.r() * (W - 300), 400); continue; }
     if (g.trong < (vung ? 45 : 60) && g.cong <= 0) L.moCong(g);
     if (g.trong < (vung ? 45 : 62) && g.cong > 0 && g.tien > L.giaChoi(g) + 60 && kieu !== 'khongChoi') L.quet(g, W / 2, 600);
     const san = f => f.loai === 'C15' && f.co === 2, doi = g.ca.filter(f => !san(f) && f.doi > (f.co === 2 ? 45 : 28)).sort((a, b) => b.doi - a.doi);
     if (doi.length > g.cam.filter(c => c.y < 700).length) { const f = doi[0]; L.thaMoi(g, f.x, f.loai === 'C01' ? 600 : f.y - 40); }
-    if (!vung && kieu !== 'khongThuoc' && g.ca.length >= 8) { for (const k of ['tien', 'no']) if (!g.thuoc[k] && g.tien > L.giaThuoc(g, k) * 3) L.uong(g, k); }
+    if (!vung && !vua && kieu !== 'khongThuoc' && g.ca.length >= 8) { for (const k of ['tien', 'no']) if (!g.thuoc[k] && g.tien > L.giaThuoc(g, k) * 3) L.uong(g, k); }
     if (g.tien < 60) continue;
     const vang = g.ca.filter(f => f.loai === 'C00' || f.loai === 'C09').length, du = 45;
     const m = (ma, giu) => { const p = L.gia(g, ma); if (p !== null && g.mo[ma] && g.tien >= p + (giu || du)) return L.mua(g, ma); };
@@ -38,7 +38,7 @@ function choi(kieu, W, seed, man, doi) {
     }
     if (kieu !== 'chiVang') {
       let xong = false;
-      for (const [c, n] of [['C02', 1], ['C01', 1], ['C03', 1], ['C15', kieu === 'khongSan' ? 0 : kieu === 'nhieuSan' ? 4 : 1], ['C02', 3], ['C01', 3], ['C03', 4], ['C06', 4], ['C01', 5], ['C03', 9]]) if (g.mo[c] && co(c) < n && g.ca.length < (vung ? 16 : 28)) { m(c); xong = true; break; }
+      for (const [c, n] of [['C02', 1], ['C01', 1], ['C19', 1], ['C18', 1], ['C10', 1], ['C17', 1], ['C03', 1], ['C24', 1], ['C21', 1], ['C15', kieu === 'khongSan' ? 0 : kieu === 'nhieuSan' ? 4 : 1], ['C02', 3], ['C01', 3], ['C10', 2], ['C24', 3], ['C21', 3], ['C03', 4], ['C06', 4], ['C01', 5], ['C03', 9]]) if (g.mo[c] && co(c) < n && g.ca.length < (vung ? 16 : vua ? 22 : 28)) { m(c); xong = true; break; }
       if (xong) continue;
     }
     if (kieu !== 'khongSung') m('moi', 200) || m('tia', 200); else m('moi', 200);
@@ -46,8 +46,8 @@ function choi(kieu, W, seed, man, doi) {
   return { pha: g.pha, t: g.t, so: L.soLon(g), tien: g.tien, ky: L.kyCa(g), quai: g.dem.duoiLuot / g.dot.reduce((s, l) => s + l.length, 0), trong: g.trong, dem: g.dem, ls: lichSu, tl, sao: g.sao || 0, dai: g.dai };
 }
 const CHAY = [];
-for (const kieu of ['dungY', 'vung', 'chiVang', 'khongSung', 'khongDoi', 'khongSan', 'khongChoi', 'dodam', 'nhinThoi']) CHAY.push([1200, kieu, 1], [1950, kieu, 1]);
-for (let man = 2; man <= L.MAN.length; man++) CHAY.push([1200, 'dungY', man], [1950, 'vung', man], [1600, 'khongSung', man]);
+for (const kieu of ['dungY', 'vua', 'vung', 'chiVang', 'khongSung', 'khongDoi', 'khongSan', 'khongChoi', 'dodam', 'nhinThoi']) CHAY.push([1200, kieu, 1], [1950, kieu, 1]);
+for (let man = 2; man <= L.MAN.length; man++) CHAY.push([1200, 'dungY', man], [1600, 'vua', man], [1950, 'vung', man], [1600, 'khongSung', man]);
 for (const d of Object.keys(L.BAN)) CHAY.push([1600, 'dungY', 1, [d]]);
 for (const [W, kieu, man, doi] of CHAY) {
   const r = []; for (let i = 1; i <= N; i++) r.push(choi(kieu, W, i * 77, man, doi));
