@@ -38,12 +38,12 @@ function choi(kieu, W, seed, man, doi) {
     }
     if (kieu !== 'chiVang') {
       let xong = false;
-      for (const [c, n] of [['C02', 1], ['C01', 1], ['C03', 1], ['C15', kieu === 'khongSan' ? 0 : kieu === 'nhieuSan' ? 4 : 1], ['C02', 3], ['C01', 3], ['C03', 4]]) if (g.mo[c] && co(c) < n && g.ca.length < (vung ? 14 : 18)) { m(c); xong = true; break; }
+      for (const [c, n] of [['C02', 1], ['C01', 1], ['C03', 1], ['C15', kieu === 'khongSan' ? 0 : kieu === 'nhieuSan' ? 4 : 1], ['C02', 3], ['C01', 3], ['C03', 4], ['C06', 4], ['C01', 5], ['C03', 9]]) if (g.mo[c] && co(c) < n && g.ca.length < (vung ? 16 : 28)) { m(c); xong = true; break; }
       if (xong) continue;
     }
     if (kieu !== 'khongSung') m('moi', 200) || m('tia', 200); else m('moi', 200);
   }
-  return { pha: g.pha, t: g.t, so: L.soLon(g), tien: g.tien, trong: g.trong, dem: g.dem, ls: lichSu, tl, sao: g.sao || 0, dai: g.dai };
+  return { pha: g.pha, t: g.t, so: L.soLon(g), tien: g.tien, ky: L.kyCa(g), quai: g.dem.duoiLuot / g.dot.reduce((s, l) => s + l.length, 0), trong: g.trong, dem: g.dem, ls: lichSu, tl, sao: g.sao || 0, dai: g.dai };
 }
 const CHAY = [];
 for (const kieu of ['dungY', 'vung', 'chiVang', 'khongSung', 'khongDoi', 'khongSan', 'khongChoi', 'dodam', 'nhinThoi']) CHAY.push([1200, kieu, 1], [1950, kieu, 1]);
@@ -53,6 +53,6 @@ for (const [W, kieu, man, doi] of CHAY) {
   const r = []; for (let i = 1; i <= N; i++) r.push(choi(kieu, W, i * 77, man, doi));
   const tb = f => (r.reduce((a, b) => a + f(b), 0) / N).toFixed(1), th = r.filter(x => x.pha === 'thang');
   const ts = th.map(x => x.t / 60).sort((a, b) => a - b);
-  console.log(W, 'màn', man, kieu.padEnd(10), doi ? doi.join() : '', 'sao', tb(x => x.sao), 'thắng', th.length + '/' + N, 'thua', r.filter(x => x.pha === 'thua').length, '| phút', ts.length ? `${ts[0].toFixed(1)} - ${ts[ts.length >> 1].toFixed(1)} - ${ts[ts.length - 1].toFixed(1)}` : '-', '| cá lớn', tb(x => x.so), 'tiền', tb(x => x.tien), 'nước', tb(x => x.trong), 'mất cá', tb(x => x.dem.mat), 'chết đói', tb(x => x.dem.doi), 'quét', tb(x => x.dem.quet), 'quà', tb(x => x.dem.qua), 'cá mồi', tb(x => x.dem.moi), 'nhặt', tb(x => x.dem.nhat), 'rồng', tb(x => x.dem.rong || 0), 'cứu', tb(x => x.dem.cuu), 'trứng hỏng', tb(x => x.dem.hong), 'thừa', tb(x => x.dem.thua), 'xu vỡ', tb(x => x.dem.vo));
+  console.log(W, 'màn', man, kieu.padEnd(10), doi ? doi.join() : '', 'sao', tb(x => x.sao), 'thắng', th.length + '/' + N, 'thua', r.filter(x => x.pha === 'thua').length, '| phút', ts.length ? `${ts[0].toFixed(1)} - ${ts[ts.length >> 1].toFixed(1)} - ${ts[ts.length - 1].toFixed(1)}` : '-', '| cá lớn', tb(x => x.so), 'tiền', tb(x => x.tien), 'ký', tb(x => x.ky), 'đuổi', tb(x => x.quai * 100) + '%', 'nước', tb(x => x.trong), 'mất cá', tb(x => x.dem.mat), 'chết đói', tb(x => x.dem.doi), 'quét', tb(x => x.dem.quet), 'quà', tb(x => x.dem.qua), 'cá mồi', tb(x => x.dem.moi), 'nhặt', tb(x => x.dem.nhat), 'rồng', tb(x => x.dem.rong || 0), 'cứu', tb(x => x.dem.cuu), 'trứng hỏng', tb(x => x.dem.hong), 'thừa', tb(x => x.dem.thua), 'xu vỡ', tb(x => x.dem.vo));
   if (kieu === 'dungY' || kieu === 'vung' || kieu === 'chiVang') console.log('   mốc cá lớn (giây):', JSON.stringify(r[0].ls), 'xu/cá/súng mỗi 2 phút:', r[0].tl.join(' '));
 }

@@ -11,9 +11,18 @@ attribute vec3 a; attribute vec3 n;                    // a: x (đuôi -.5, đ�
 uniform vec2 khung; uniform vec3 cho;                  // cỡ ao; chỗ đứng x, y và bề dài cá
 uniform vec4 boi;                                      // pha vẫy, độ vẫy, độ cong khi quẹo, độ phồng khi nhai
 uniform float lop; uniform vec2 goc;                                      // góc quay đầu, góc chúi
+uniform vec4 vung[6]; uniform vec4 khop[6]; uniform vec4 than;   // khớp: vùng bị kéo theo; chỗ xoay và góc. than: giãn ngang, giãn dọc, lượn, có khớp hay không
 varying vec2 uv; varying vec3 huong; varying vec2 noi;
 void main() {
   vec3 p = a; vec3 m = n; uv = a.xy + .5;
+  if (than.w > .5) {
+    for (int i = 0; i < 6; i++) {
+      float w = khop[i].z * (1. - smoothstep(.5, 1.1, length((uv - vung[i].xy) / vung[i].zw))), e = cos(w), f = sin(w); vec2 g = khop[i].xy - .5, r = p.xy - g;
+      p.xy = g + vec2(r.x * e - r.y * f, r.x * f + r.y * e); if (khop[i].z != 0. || khop[i].w != 0.) p.x += khop[i].w * (1. - smoothstep(.5, 1.1, length((uv - vung[i].xy) / vung[i].zw)));
+    }
+    p.y += sin(boi.x - (.5 - a.x) * 6.) * than.z * (.5 - a.x);
+    p.x *= than.x; p.y = .5 - (.5 - p.y) * than.y;
+  }
   float s = clamp(.5 - a.x, 0., 1.), k = 5.2;          // s: 0 ở mõm, 1 ở chót đuôi
   float bien = boi.y * (.1 + 1.15 * s * s), pha = boi.x - s * k;
   p.z += sin(pha) * bien + boi.z * s * s;
@@ -32,7 +41,7 @@ void main() {
 }`;
 const MAU = `
 precision mediump float;
-uniform sampler2D hinh; uniform vec4 sac; uniform vec2 xa; uniform float gio;   // sac: màu phủ và độ phủ; xa: độ mờ vì ở xa, độ trong nước
+uniform sampler2D hinh; uniform vec4 sac; uniform vec2 xa; uniform float gio; uniform float mo;   // mo: độ trong suốt; sac: màu phủ và độ phủ; xa: độ mờ vì ở xa, độ trong nước
 varying vec2 uv; varying vec3 huong; varying vec2 noi;
 void main() {
   vec4 t = texture2D(hinh, uv); if (t.a < .01) discard;
@@ -45,14 +54,14 @@ void main() {
   vec3 c = t.rgb * sang + t.a * (vec3(.30, .34, .22) * vanh + vec3(.42, .46, .30) * nang * .55);
   c = mix(c, sac.rgb * t.a, sac.a);
   c = mix(c, vec3(.30, .53, .45) * t.a, xa.x);
-  gl_FragColor = vec4(c, t.a);
+  gl_FragColor = vec4(c, t.a) * mo;
 }`;
 
 function dungMay() {
   cv = document.createElement('canvas');
   // máy thu hồi bộ vẽ khi chuyển ứng dụng: tạm vẽ kiểu cũ, có lại thì dựng lại hết
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); khoi = {}; });
-  cv.addEventListener('webglcontextrestored', () => { try { caiMay(); for (const t in anh) dungKhoi(t, anh[t]); } catch (e) { hong = true; } });
+  cv.addEventListener('webglcontextrestored', () => { try { caiMay(); for (const t in anh) dungKhoi(t, ...anh[t]); } catch (e) { hong = true; } });
   const o = { alpha: true, premultipliedAlpha: true, antialias: true, depth: true, stencil: false, preserveDrawingBuffer: false };
   gl = cv.getContext('webgl2', o) || cv.getContext('webgl', o); if (!gl) return false;
   caiMay(); return true;
@@ -61,19 +70,19 @@ function caiMay() {
   const dich = (loai, ma) => { const s = gl.createShader(loai); gl.shaderSource(s, ma); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
   P = gl.createProgram(); gl.attachShader(P, dich(gl.VERTEX_SHADER, DINH)); gl.attachShader(P, dich(gl.FRAGMENT_SHADER, MAU));
   gl.bindAttribLocation(P, 0, 'a'); gl.bindAttribLocation(P, 1, 'n'); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(P));
-  for (const u of ['khung', 'cho', 'boi', 'goc', 'hinh', 'sac', 'xa', 'gio', 'lop']) U[u] = gl.getUniformLocation(P, u);
+  for (const u of ['khung', 'cho', 'boi', 'goc', 'hinh', 'sac', 'xa', 'gio', 'lop', 'mo', 'vung', 'khop', 'than']) U[u] = gl.getUniformLocation(P, u);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1);
 }
 
 /* độ dày tại mỗi điểm: càng sâu trong thân càng dày; đuôi và vây thì mỏng dần */
-function doDay(im) {
+function doDay(im, deu) {
   const k = document.createElement('canvas'); k.width = k.height = DO; const x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, DO, DO);
   const d = x.getImageData(0, 0, DO, DO).data, v = new Float32Array(DO * DO), o = (i, j) => i < 0 || j < 0 || i >= DO || j >= DO ? 0 : v[j * DO + i];
   for (let i = 0; i < v.length; i++) v[i] = d[i * 4 + 3] > 110 ? 1e3 : 0;
   for (let j = 0; j < DO; j++) for (let i = 0; i < DO; i++) if (v[j * DO + i]) v[j * DO + i] = Math.min(v[j * DO + i], o(i - 1, j) + 1, o(i, j - 1) + 1, o(i - 1, j - 1) + 1.41, o(i + 1, j - 1) + 1.41);
   for (let j = DO - 1; j >= 0; j--) for (let i = DO - 1; i >= 0; i--) if (v[j * DO + i]) v[j * DO + i] = Math.min(v[j * DO + i], o(i + 1, j) + 1, o(i, j + 1) + 1, o(i + 1, j + 1) + 1.41, o(i - 1, j + 1) + 1.41);
-  let day = 1; for (let j = 0; j < DO; j++) for (let i = DO >> 1; i < DO; i++) day = Math.max(day, v[j * DO + i]); day -= 2;   // chỗ dày nhất ở nửa đầu; lùi vào 2 điểm để hai nửa thân khép kín ở mép
-  let z = v.map((q, i) => { const u = (i % DO) / DO, t = Math.min(1, Math.max(0, q - 2) / day), em = Math.min(1, Math.max(0, (u - .2) / .34)); return Math.sqrt(1 - (1 - t) * (1 - t)) * (.1 + .9 * em * em * (3 - 2 * em)); });
+  let day = 1; for (let j = 0; j < DO; j++) for (let i = deu ? 0 : DO >> 1; i < DO; i++) day = Math.max(day, v[j * DO + i]); day -= 2;   // chỗ dày nhất ở nửa đầu; lùi vào 2 điểm để hai nửa thân khép kín ở mép
+  let z = v.map((q, i) => { const u = (i % DO) / DO, t = Math.min(1, Math.max(0, q - 2) / day), em = deu ? 1 : Math.min(1, Math.max(0, (u - .2) / .34)); return Math.sqrt(1 - (1 - t) * (1 - t)) * (.1 + .9 * em * em * (3 - 2 * em)); });
   for (let l = 0; l < 3; l++) z = z.map((q, i) => { const a = i % DO, b = (i / DO) | 0, g = (p, r) => p < 0 || r < 0 || p >= DO || r >= DO ? 0 : z[r * DO + p]; return (q * 2 + g(a - 1, b) + g(a + 1, b) + g(a, b - 1) + g(a, b + 1)) / 6; });   // vuốt cho êm
   z = z.map((q, i) => q * Math.min(1, Math.max(0, v[i] - 1) / 3));
   const day2 = Math.min(.2, day / DO * .68);
@@ -81,12 +90,13 @@ function doDay(im) {
     return day2 * ((g(i, j) * (1 - f) + g(i + 1, j) * f) * (1 - h) + (g(i, j + 1) * (1 - f) + g(i + 1, j + 1) * f) * h); };
 }
 
-function dungKhoi(ten, im) {
+/* deu: thân dày đều, không thuôn về phía đuôi như cá (ếch, trai, rô-bốt...) */
+function dungKhoi(ten, im, deu) {
   if (hong || !im || !im.width) return;
   try {
     if (!gl && !dungMay()) { hong = true; return; }
-    anh[ten] = im; if (gl.isContextLost()) return;
-    const z = doDay(im), dinh = [], tam = [], e = 1 / N;
+    anh[ten] = [im, deu]; if (gl.isContextLost()) return;
+    const z = doDay(im, deu), dinh = [], tam = [], e = 1 / N;
     const k = document.createElement('canvas'); k.width = k.height = 512; const x = k.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, 512, 512);
     const d = x.getImageData(0, 0, 512, 512).data, co = new Uint8Array(N * N);                 // chỉ giữ ô có hình
     for (let j = 0; j < 512; j += 2) for (let i = 0; i < 512; i += 2) if (d[(j * 512 + i) * 4 + 3] > 4) co[((j * N / 512) | 0) * N + ((i * N / 512) | 0)] = 1;
@@ -112,12 +122,18 @@ function moKhung(rong, cao, pxRong, pxCao, gio) {
   W = rong; H = cao; gl.viewport(0, 0, pxRong, pxCao); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(P); lop = 0;
   gl.uniform2f(U.khung, W, H); gl.uniform1i(U.hinh, 0); gl.uniform1f(U.gio, gio % 1000);
 }
-/* q: x, y, co, quay, chui, pha, bien, cong, nhai, xa, trong, sac */
+/* q: x, y, co, quay, chui, pha, bien, cong, nhai, xa, trong, sac, mo; con có khớp thì thêm khop, nx, ny, luon */
+const VUNG = new Float32Array(24), GOC = new Float32Array(24);
 function ve(ten, q) {
   const k = khoi[ten]; if (!k) return; const s = q.sac || [0, 0, 0, 0];
   gl.bindBuffer(gl.ARRAY_BUFFER, k.v); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, k.i); gl.bindTexture(gl.TEXTURE_2D, k.t);
   gl.uniform1f(U.lop, lop = Math.min(60, lop + 1)); gl.uniform3f(U.cho, q.x, q.y, q.co); gl.uniform4f(U.boi, q.pha, q.bien, q.cong || 0, q.nhai || 0); gl.uniform2f(U.goc, q.quay, q.chui || 0);
+  if (q.khop) {
+    for (let i = 0; i < 6; i++) { const j = q.khop[i], o = i * 4; if (j) { VUNG[o] = j[0]; VUNG[o + 1] = j[1]; VUNG[o + 2] = j[2]; VUNG[o + 3] = j[3]; GOC[o] = j[4]; GOC[o + 1] = j[5]; GOC[o + 2] = j[6]; GOC[o + 3] = j[7] || 0; } else { VUNG[o] = VUNG[o + 1] = 9; VUNG[o + 2] = VUNG[o + 3] = 1; GOC[o + 2] = GOC[o + 3] = 0; } }
+    gl.uniform4fv(U.vung, VUNG); gl.uniform4fv(U.khop, GOC); gl.uniform4f(U.than, q.nx, q.ny, q.luon, 1);
+  } else gl.uniform4f(U.than, 1, 1, 0, 0);
+  gl.uniform1f(U.mo, q.mo === undefined ? 1 : q.mo);
   gl.uniform4f(U.sac, s[0], s[1], s[2], s[3]); gl.uniform2f(U.xa, q.xa || 0, q.trong === undefined ? 1 : q.trong);
   gl.drawElements(gl.TRIANGLES, k.n, gl.UNSIGNED_SHORT, 0);
 }
