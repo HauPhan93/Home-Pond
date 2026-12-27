@@ -39,7 +39,10 @@ function giauCanh() { clearTimeout(henCanh); $('canh').hidden = true; khung.clas
 const sachTen = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 14);
 let ten_ = sachTen(luu.doc('ten', '')), hoiXong = null;
 const tenAo = () => ten_ ? Dich`Ao nhà của ${ten_}` : Dich('Ao Nhà');
-function hienTen() { $('tCua').textContent = Dich`của ${ten_}`; $('tCua').hidden = !ten_; document.title = tenAo(); Ve.datTen(ten_ ? tenAo() : ''); }
+/* màn hình đầu có hai bước: người mới đặt tên rồi Thả cá, người đã chơi thì Chơi tiếp hoặc Chơi lại; bấm xong mới hiện hai phần chơi và Tiệm ao */
+const choiCu = !!(ten_ || luu.doc('daHoi', 0)); let sanSang = false, buocHai = false;
+function hienDau() { $('nChoi').hidden = buocHai; $('nTen').hidden = !sanSang || buocHai || !!ten_; $('nLai').hidden = !sanSang || buocHai || !choiCu; $('mHang').hidden = !buocHai; }
+function hienTen() { hienDau(); $('tCua').textContent = Dich`của ${ten_}`; $('tCua').hidden = !ten_; document.title = tenAo(); Ve.datTen(ten_ ? tenAo() : ''); }
 function xemTen() { const t = sachTen($('oTen').value); $('xemTen').textContent = t ? Dich`Ao nhà của ${t}` : ''; }
 function hoiTen(xong) { hoiXong = xong; $('oTen').value = ten_; xemTen(); $('hoiTen').hidden = false; $('oTen').focus(); }
 function dongTen() { $('oTen').blur(); $('hoiTen').hidden = true; luu.ghi('daHoi', 1); hienTen(); co(); setTimeout(co, 350); const f = hoiXong; hoiXong = null; if (f) f(); }
@@ -288,15 +291,19 @@ function lap(t) {
   if (!nghi || khung_ % 6 === 0) Ve.ve(g, nghi ? 0 : dt); if (nghi) khung_++;
 }
 /* cửa cho ao riêng (nuoi.js) dùng chung ví tiền, ao đã mua và bảng thông báo */
-window.Choi = { hoiTen, tamNghi, get ten() { return ten_; }, tiengNut: () => tiengNut(), luu, VND, bang, diem, co, moTiem, moChon, get W() { return W; }, get s() { return s; }, get vi() { return vi; }, set vi(v) { vi = Math.max(0, Math.round(v)); luu.ghi('vi', vi); }, get aoCo() { return aoCo; }, get aoNay() { return aoNay; }, set aoNay(m) { aoNay = m; luu.ghi('aoNay', m); },
+window.Choi = { hoiTen, veNha: () => veNha(), tamNghi, get ten() { return ten_; }, tiengNut: () => tiengNut(), luu, VND, bang, diem, co, moTiem, moChon, get W() { return W; }, get s() { return s; }, get vi() { return vi; }, set vi(v) { vi = Math.max(0, Math.round(v)); luu.ghi('vi', vi); }, get aoCo() { return aoCo; }, get aoNay() { return aoNay; }, set aoNay(m) { aoNay = m; luu.ghi('aoNay', m); },
   roiMan() { luuVan(); g = null; nghi = true; giauCanh(); $('hud').hidden = true; return true; } };   // ván đang chơi dở vẫn được lưu
 const tiengNut = () => { $('nTieng').textContent = Am.on ? Dich('Tiếng: bật') : Dich('Tiếng: tắt'); };
 $('nTieng').onclick = () => { Am.doi(); tiengNut(); }; tiengNut();
 $('nNghi').onclick = tamNghi; document.addEventListener('visibilitychange', () => { if (document.hidden) tamNghi(); });
 addEventListener('resize', co); addEventListener('orientationchange', () => setTimeout(co, 250)); co();
+/* về màn hình chọn hai kiểu chơi, bấm được từ mọi chỗ; ván đang chơi dở được lưu lại */
+function veNha() { window.Choi.roiMan(); if (window.Nuoi && Nuoi.mo) return Nuoi.dong(); for (const m of ['tiem', 'phu', 'nang', 'dsMan', 'chon']) $(m).hidden = true; Ve.xoaHet(); $('mo').hidden = false; sangHai(); }
 const vaoAo = () => { $('mo').hidden = true; if (!moVanCu()) moChon(); };
-$('nChoi').onclick = () => { Am.mo(); if (!ten_ && !luu.doc('daHoi', 0)) hoiTen(vaoAo); else vaoAo(); };   // lần đầu hỏi tên, lần sau vào thẳng
+const sangHai = () => { buocHai = true; hienDau(); };
+$('nChoi').onclick = () => { Am.mo(); Am.keu('nhat'); if (!ten_ && !luu.doc('daHoi', 0)) hoiTen(sangHai); else sangHai(); };   // chưa đặt tên thì hỏi một lần
+$('nTen').onclick = () => hoiTen(); $('nGiu').onclick = () => { Am.keu('nhat'); vaoAo(); };
 hienTen(); if (aoNay !== 'b01') Ve.datAo(aoNay); setTimeout(() => { new Image().src = 'hinh/u10.webp'; }, 3000);   // tải sẵn bản đồ ao để mở Tiệm là thấy ngay
-Ve.nap(() => { $('nChoi').disabled = false; $('nChoi').firstChild.textContent = Dich('Thả cá'); requestAnimationFrame(lap); }, p => { $('nChoi').firstChild.textContent = Dich('Đào ao ') + Math.round(p * 100) + '%'; });
+Ve.nap(() => { $('nChoi').disabled = false; $('nChoi').firstChild.textContent = choiCu ? Dich('Chơi tiếp') : Dich('Thả cá'); sanSang = true; hienDau(); requestAnimationFrame(lap); }, p => { $('nChoi').firstChild.textContent = Dich('Đào ao ') + Math.round(p * 100) + '%'; });
 try { if (/^https?:$/.test(location.protocol)) { navigator.serviceWorker.register('sw.js').catch(() => {}); navigator.serviceWorker.ready.then(r => setTimeout(() => r.active.postMessage('luuHet'), 4000)); } } catch (e) {}
 })();

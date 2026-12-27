@@ -133,10 +133,12 @@ const CANH = {
 let maAo = 'b01', DEN = CANH.b01.den;
 const nen = () => A[maAo] && A[maAo].width ? A[maAo] : A.b01;
 /* đổi ao: hình ao mới tải xong thì mới đổi cảnh; tải không được thì giữ cảnh cũ */
+let lanAo = 0;                                           // bấm đổi ao thật nhanh thì chỉ lần bấm cuối được đổi cảnh, hình tải chậm về sau bỏ qua
 function datAo(ma, xong) {
+  const lan = ++lanAo;
   if (!CANH[ma]) ma = 'b01';
   if (ma === 'b11' && !A.n01) { A.n01 = new Image(); A.n01.src = hinh('n01'); }
-  const doi = () => { const duoc = !!A[ma].width; if (duoc) { if (window.Am) Am.vung(ma); maAo = ma; DEN = CANH[ma].den; } else delete A[ma]; if (xong) xong(duoc); };
+  const doi = () => { const duoc = !!A[ma].width; if (duoc) { if (lan === lanAo) { if (window.Am) Am.vung(ma); maAo = ma; DEN = CANH[ma].den; } } else delete A[ma]; if (xong) xong(duoc); };
   if (A[ma] && A[ma].width) return doi();
   const im = A[ma] || new Image(); im.addEventListener('load', doi); im.addEventListener('error', doi); if (!A[ma]) { A[ma] = im; im.src = hinh(ma); }
 }
@@ -291,7 +293,7 @@ function veMep(dt) {                                     // mép nước: dải 
 }
 /* bảng gỗ mang tên chủ ao, cắm trên bờ cỏ giữa bụi tre và chòi lá */
 function veBien() {
-  const co = 27; c.font = `800 ${co}px Barlow, sans-serif`; const w = Math.max(150, c.measureText(tenAo).width + 38), x = Math.max(w / 2 + 20, Math.min(NX(CANH[maAo].bien[0]), W - 150 - w / 2)), y = Math.max(202, CANH[maAo].bien[1]);   // dưới hàng ô cá
+  const co = 27; c.font = `800 ${co}px Barlow, sans-serif`; const w = Math.max(150, c.measureText(tenAo).width + 38), x = Math.max(w / 2 + 20, Math.min(NX(CANH[maAo].bien[0]), W - (W < 1600 ? 462 : 150) - w / 2)), y = Math.max(202, CANH[maAo].bien[1]);   // dưới hàng ô cá; màn hẹp thì đứng bên trái bụi sen để khỏi đè lên nhau
   c.fillStyle = '#5b3517'; vuong(x - w * .34 - 6, y + 36, 12, 40, 3); vuong(x + w * .34 - 6, y + 36, 12, 40, 3);
   vuong(x - w / 2 - 5, y - 5, w + 10, 54, 12); c.fillStyle = '#c08a4c'; vuong(x - w / 2, y, w, 44, 9);
   c.strokeStyle = 'rgba(91,53,23,.35)'; c.lineWidth = 3; for (const d of [13, 31]) { c.beginPath(); c.moveTo(x - w / 2 + 12, y + d); c.lineTo(x + w / 2 - 12, y + d + 2); c.stroke(); }
@@ -299,12 +301,18 @@ function veBien() {
   c.strokeStyle = '#5d8a35'; c.lineWidth = 3; c.lineCap = 'round';   // cỏ mọc quanh chân bảng
   for (const s of [-1, 1]) for (let i = -3; i <= 3; i++) { const a = x + s * w * .34 + i * 5; c.beginPath(); c.moveTo(a, y + 78); c.quadraticCurveTo(a + i, y + 70, a + i * 2.4 + Math.sin(T * 1.3 + i) * 1.5, y + 62 + Math.abs(i) * 2); c.stroke(); }
 }
+/* lá sen nhỏ nổi trên mặt nước, che đầu những cuống vẽ cụt ở mép nước; cắt từ lá sen lớn trong b03, bỏ phần cuống dính dưới lá */
+let laSen = null;
+function veLa(x, rong, lat) {
+  if (!laSen) { const im = A.b03, k = im.width / 1600; laSen = document.createElement('canvas'); laSen.width = 324 * k; laSen.height = 146 * k; const q = laSen.getContext('2d'); q.scale(k, k); q.translate(-134, -58); q.beginPath(); [[134, 58], [458, 58], [458, 158], [428, 184], [388, 201], [334, 192], [292, 203], [250, 196], [226, 163], [204, 153], [166, 154], [136, 122]].forEach((p, i) => i ? q.lineTo(p[0], p[1]) : q.moveTo(p[0], p[1])); q.clip(); q.drawImage(im, 0, 0, 1600, im.height / k); }
+  const cao = rong * .29, d = 60; c.save(); c.translate(x, nuoc(x) - 11); c.rotate((nuoc(x + d) - nuoc(x - d)) / d / 2 * .6 + Math.sin(T * .7 + x) * .012); if (lat) c.scale(-1, 1); c.drawImage(laSen, -rong / 2, -cao / 2, rong, cao); c.restore();
+}
 function cuong(ben, dt) {
-  const im = A.b03, w = im.width, h = im.height, sx = ben ? w * .72 : 0, sw = w * .28, dx = ben ? W - 1600 * .28 - 75 : 0, n = 12, y0 = 212, dy0 = 195;
+  const im = A.b03, w = im.width, h = im.height, sx = ben ? w * .72 : 0, sw = w * .28, dx = ben ? W - 1600 * .28 - 75 : 0, n = 60, y0 = 212, dy0 = 195;
   const s0 = (y0 - dy0) / H * h, vung = h - s0; c.save();
-  for (let i = 0; i < n; i++) { const u = i / n, lech = Math.sin(T * .8 + u * 2.6 + ben) * 7 * Math.sin(u * PI); c.globalAlpha = i === 0 ? .85 : 1;
+  for (let i = 0; i < n; i++) { const u = i / n, lech = Math.sin(T * .8 + u * 2.6 + ben) * 7 * Math.sin(u * PI); c.globalAlpha = i < 5 ? .85 : 1;
     const hh = vung / n, y = y0 + u * (vung / h * H); if (y > H) break; c.drawImage(im, sx, s0 + i * hh, sw, Math.min(hh + 1, h - s0 - i * hh), dx + lech, y, 1600 * .28, hh / h * H + 1); }
-  c.restore();
+  c.restore(); if (ben) { veLa(dx + 166, 168, 1); veLa(dx + 305, 206); } else veLa(84, 150, 1);
 }
 function ve(g, dt) {
   T += dt; rung = Math.max(0, rung - dt * 28);

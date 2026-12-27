@@ -29,7 +29,7 @@ const CA = {
   C21: { ten: 'Cá hô',         gia: 650, tang: [500, 740], co: [98, 140, 214], v: 46, tien: 'f06', nhip: 26, sau: 18, sp: 'Nhả ngọc đỏ nhanh hơn cá trắm, to nhất ao' },
   C15: { ten: 'Cá bống tượng', gia: 800, tang: [540, 760], co: [92, 130, 196], v: 60, tien: 'f14', san: 1, sp: 'Lớn lên ăn cá nhỏ, đẻ vàng thỏi' },
   // không bán: cá vàng nuôi đủ lâu thì tự hoá thành. Tính sao và nhiệm vụ như cá vàng
-  C09: { ten: 'Cá chép rồng', tang: [400, 700], co: [150, 170, 206], v: 78, tien: 'f09', nhip: 14, hoa: 'C00', sp: 'Nhả xu vàng' },
+  C09: { ten: 'Cá chép rồng', tang: [400, 700], co: [150, 170, 206], v: 78, tien: 'f09', nhip: 14, tra: .7, hoa: 'C00', sp: 'Nhả xu vàng' },
 };
 const HOA_RONG = 300;                           // cá vàng sống đủ bấy nhiêu giây (5 phút) và đã lớn thì hoá rồng
 const LOAI = Object.keys(CA).filter(l => !CA[l].hoa);   // các loài mua được
@@ -523,7 +523,8 @@ function buocCa(g, f, i, dt) {
   } else f.toi = null;
   if (yen && k.nhip) {
     f.ngoc -= dt * raTien(g, f) * (f.loai === 'C02' && g.ca.filter(o => o.loai === 'C02' && o.co === 2).length >= 3 ? 1.6 : 1);
-    if (f.ngoc <= 0) { f.ngoc = k.nhip; g.bot.push({ id: g.id++, x: f.x, y: f.y, anh: k.tien, gia: TIEN[k.tien], t: 0, noi: 0 }); bao(g, 'ngoc', { x: f.x, y: f.y, ma: k.tien }); }
+    if (f.ngoc <= 0) { f.ngoc = k.nhip; g.bot.push({ id: g.id++, x: f.x, y: f.y, anh: k.tien, gia: Math.round(TIEN[k.tien] * (k.tra || 1)), t: 0, noi: 0 });   // tra: cá rồng chỉ trả bấy nhiêu phần của đồng xu
+      bao(g, 'ngoc', { x: f.x, y: f.y, ma: k.tien }); }
   }
   if (!muc && f.cho <= 0) { f.dx = 110 + g.r() * (g.W - g.le - 150); f.dy = k.tang[0] + g.r() * (k.tang[1] - k.tang[0]); f.cho = 2.5 + g.r() * 4; if (!f.toi) toc *= .8; }
   if (hut && kc(f, hut) < 430 && f.y > 560) { f.vx += (hut.x + hut.huong * MIENG.Q02[0] - f.x) * 1.5 * dt; f.vy += (hut.y - f.y) * 1.5 * dt; }
