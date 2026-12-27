@@ -21,26 +21,29 @@
   <canvas id="ao" aria-label="Ao cá"></canvas>
   <div id="hud" hidden>
     <div id="tien"><img src="hinh/f09.webp" alt=""><b id="soTien">0</b></div>
-    <div id="nutTren"><button id="nTieng" aria-label="Tiếng"></button><button id="nNghi" aria-label="Tạm nghỉ">Nghỉ</button></div>
+    <button id="nNghi" aria-label="Tạm nghỉ"><i></i><i></i></button>
     <div id="hang"></div>
     <div id="muc"></div>
     <div id="nuoc"><span>Nước</span><i><u id="mNuoc"></u></i></div>
-    <div id="moi"></div>
+    <div id="troi"><i></i><span></span></div>
+    <div id="khay"><div id="moi"></div><button id="nNang" aria-label="Nâng cấp"><u></u><span>Nâng cấp</span><em hidden></em></button></div>
     <div id="nhac" aria-live="polite"></div>
     <div id="canh" role="alert" hidden><b>!</b></div>
   </div>
+  <div id="nang" hidden><div id="nBang"><h2>Nâng cấp</h2><button id="nDong" aria-label="Đóng">×</button><div id="nDs"></div></div></div>
   <div id="mo">
     <div id="ten"><span id="tDau">Ao Nhà</span><span id="tCua" hidden></span></div>
     <button class="nut" id="nChoi" disabled><span>Đang đào ao</span></button>
     <button id="nTen">Đặt tên cho ao</button>
   </div>
+  <div id="dsMan" hidden><h2>Chọn màn chơi</h2><div id="oMan"></div></div>
   <div id="chon" hidden>
-    <div id="cDau"><button id="cLui" aria-label="Màn trước">‹</button><h2 id="cMan"></h2><button id="cToi" aria-label="Màn sau">›</button></div>
+    <div id="cDau"><button id="cLui" aria-label="Về bảng chọn màn">‹</button><h2 id="cMan"></h2></div>
     <p id="cMo"></p>
     <div id="cBan"></div>
     <button class="nut" id="cVao"></button>
   </div>
-  <div id="phu" hidden><div id="bang"><h2 id="bTen"></h2><div id="bNoi"></div><div id="bNut"></div></div></div>
+  <div id="phu" hidden><div id="bang"><h2 id="bTen"></h2><div id="bNoi"></div><button id="nTieng" hidden></button><div id="bNut"></div></div></div>
 </div>
 <div id="hoiTen" hidden>
   <form id="fTen">
@@ -52,6 +55,7 @@
 </div>
 <script src="js/luat.js"></script>
 <script src="js/am.js"></script>
+<script src="js/ca3d.js"></script>
 <script src="js/ve.js"></script>
 <script src="js/choi.js"></script>
 </body>

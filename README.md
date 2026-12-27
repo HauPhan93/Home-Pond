@@ -4,8 +4,23 @@ Game nuôi cá trong ao quê Việt Nam, chạy trên trình duyệt iPad, đi�
 
 ## Cách chơi
 - Chạm xuống nước để thả thức ăn. Cá bột lớn thành cá giống rồi cá lớn.
-- Trước mỗi màn, chọn 3 trong 8 đồng đội (không tốn tiền).
-- Màn 1 dài 20 phút, mỗi màn sau thêm 3 phút. Màn nào cũng có 5 lượt quái, lượt cuối có Trê Cụ. Màn sau mỗi lượt đông quái hơn và trộn nhiều loại, cùng nhảy vào ao.
+- Có 20 màn, mỗi màn một nét chơi riêng (mưa, đêm, nước xiết, cống kẹt, nhiệm vụ nuôi cá...), khai báo trong `MAN` ở `js/luat.js`. Màn 1 dài 20 phút, mỗi màn sau thêm 1 phút. Màn nào cũng có 5 lượt quái, lượt cuối có Trê Cụ, màn sau đông và khoẻ hơn.
+- Ngày 3 phút rồi đêm 3 phút; nắng 2 phút rồi mưa 2 phút. Nắng ban ngày làm cá đói nhanh gấp 1,25; mưa thì có thể có quái lạc vào ao. Mặt nước là một hàng cột nước nối nhau (`dapNuoc`, `nuoc` trong `js/ve.js`): giọt mưa hay cá rơi xuống đâu thì gợn sóng ở đó.
+- Màn 4, 8, 12, 16, 20 có trùm rô-bốt trộm cá (hình `hinh/R01.webp`). Nó gom 3 con cá rồi bay lên, bắn đủ mạnh lúc đó thì nó làm rơi hết cá.
+- Quái phải chạm nước thì súng mới bắn trúng.
+- Trước mỗi màn, chọn 3 trong 10 đồng đội, chia bốn chủng, không tốn tiền:
+
+| Chủng | Đồng đội |
+|---|---|
+| Tấn công | Cá cờ đâm quái, Ba ba húc quái nhả cá |
+| Nhặt tiền | Vịt cỏ vớt tiền trên mặt nước, Ếch cốm thè lưỡi bắt tiền dưới nước |
+| Làm sạch ao | Trai sông lọc nước, Cua đồng gắp thức ăn thừa |
+| Sinh lộc | Cá vàng Mẹ đẻ cá con, Ốc bươu đen đẻ hộp quà, Dộp nhả tiền ngẫu nhiên, Tôm càng xanh thả thức ăn |
+
+- Cả ao ăn chung một món, nâng dần năm bậc: Thức ăn cá, Sơ ri, Rau cải, Sa-bô-chê, Hủ tăng trọng (`AN` trong `js/luat.js`). Riêng cá bống tượng lớn chỉ ăn cá con.
+- Hai lọ thuốc hỗ trợ (`THUOC`): Thuốc no lâu (90 giây, cá lâu đói gấp đôi) và Thuốc mau ra tiền (60 giây, ra tiền nhanh gấp rưỡi). Ao đông cá thì tốn nhiều thuốc hơn.
+- Cá vàng nuôi đủ 7 phút (`HOA_RONG`) và đã lớn thì hoá thành cá chép hoá rồng (`hinh/C09_lon.webp`), nhả xu vàng.
+
 - Mỗi loài cá ra một loại tiền, cá càng đắt tiền càng quý:
 
 | Cá | Giá mua | Ra tiền |
@@ -19,23 +34,24 @@ Game nuôi cá trong ao quê Việt Nam, chạy trên trình duyệt iPad, đi�
 | Cá bống tượng | 800 | kim cương 300 |
 
 - Cá đói thì hiện số đếm ngược: cá bột 15 giây, cá giống 20 giây, cá lớn 25 giây. Hết giờ mà chưa ăn thì cá chết, ăn kịp một miếng là sống.
-- Cá bống tượng lúc nhỏ ăn cám, lớn lên chỉ ăn cá bột và cá giống. Mỗi con cá ăn được đổi ra một viên kim cương.
-- Súng nước có 5 bậc: sức bắn 1, 2, 3,5, 6, 10. Từ bậc 3 tia nước bắn lan sang quái đứng gần. Quái lượt sau trâu hơn, nhanh hơn và bắt được nhiều cá hơn.
+- Cá bống tượng lúc nhỏ ăn như cá khác, lớn lên chỉ ăn cá bột và cá giống. Mỗi con cá ăn được đổi ra một viên kim cương.
+- Súng nước có 5 bậc: sức bắn 1, 2, 3,5, 6, 10; giá nâng 750, 1750, 3750, 7000 xu. Từ bậc 3 tia nước bắn lan sang quái đứng gần. Quái lượt sau trâu hơn, nhanh hơn và bắt được nhiều cá hơn.
 - Thức ăn thừa thối làm nước đục. Chạm vào cống để thay nước.
 - Khách háu ăn tới thì chạm liên tục vào nó để phun nước, cứu cá trong 8 giây.
 - Đuổi được quái thì quái rơi quà là xu và ngọc. Lượt sau và màn sau thì quà lớn hơn (`QUA` trong `js/luat.js`).
 - Chạm vào trứng để giục nở. Chạm gần tiền thì luôn nhặt tiền trước.
 - Quái sắp tới thì hiện bảng dấu chấm than và màn hình giật, không cho biết là quái nào. Máy đặt chế độ giảm chuyển động thì không giật.
 - Lần đầu chơi, game hỏi tên để đổi thành "Ao nhà của ...". Tên chỉ lưu trên máy của người chơi.
-- Nước đục (dưới 70) làm cá mau đói hơn, tối đa 1,6 lần, và ra tiền chậm hơn, tối đa còn một nửa. Cống thay nước miễn phí nhưng phải chờ; chổi quét dùng ngay, 15 xu một nhát.
+- Nước đục (dưới 70) làm cá mau đói hơn, tối đa 1,6 lần, và ra tiền chậm hơn, tối đa còn một nửa. Cống thay nước miễn phí nhưng phải chờ; chổi quét dùng ngay, 100 xu một nhát.
 - Game tự lưu ván đang chơi mỗi 5 giây và khi rời trang, chỉ trên máy của người chơi. Mở lại thì được chơi tiếp.
-- Qua màn khi giữ ao đủ giờ và đuổi hết 5 lượt quái. Thêm một sao nếu có 8 cá lớn, thêm một sao nữa nếu đủ 7 loài cá lớn. Thua khi ao không còn con cá nào.
+- Qua màn khi giữ ao đủ giờ, đuổi hết 5 lượt quái và xong nhiệm vụ của màn (nếu có; hết giờ vẫn được làm tiếp). Thêm một sao nếu có 8 cá lớn, thêm một sao nữa nếu đủ 7 loài cá lớn. Thua khi ao không còn con cá nào.
 
 ## Mã nguồn
 | File | Việc |
 |---|---|
 | `js/luat.js` | Luật chơi, giá, độ khó |
-| `js/ve.js` | Vẽ ao, uốn thân cá, hiệu ứng |
+| `js/ca3d.js` | Thổi phồng hình cá thành khối, quay đầu, vẫy đuôi (WebGL) |
+| `js/ve.js` | Vẽ ao, dáng bơi, chiều sâu, hiệu ứng |
 | `js/am.js` | Nhạc và tiếng động tạo bằng code |
 | `js/choi.js` | Tay chạm, giao diện, lời nhắc |
 | `thu/may_choi.js` | Máy tự chơi để chỉnh độ khó: `node thu/may_choi.js 40` |
