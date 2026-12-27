@@ -149,7 +149,7 @@ function dungMoi() {                                   // cột nút bên phải
   const nut = (k, lop, anh, chu, gia, ten, bam) => { const b = document.createElement('button'); b.className = lop; b.dataset.k = k; b.setAttribute('aria-label', ten); b.innerHTML = `<img src="hinh/${anh}.webp" alt=""><span${chu.length > 9 ? ' class="dai"' : ''}>${chu}</span><b>${gia}</b>` + (k === 'moi' ? '<em hidden></em>' : ''); b.onclick = () => { Am.mo(); if (!nghi) bam(); }; h.append(b); return b; };
   const chon = k => () => { moi = k; dungMoi(); capNhat(); nhac(k === 'moi' ? Dich`${an.ten}: con nào cũng ăn được, mỗi lần ${an.gia} xu` : Dich`Chổi quét: chạm xuống nước để quét, mỗi nhát ${L.giaChoi(g)} xu`, 2.2); };
   nut('moi', 'an' + (moi === 'moi' ? ' chon' : ''), an.anh, Dich('Cho ăn'), an.gia, an.ten, chon('moi')).setAttribute('aria-pressed', moi === 'moi');
-  for (const k in L.THUOC) { const d = L.THUOC[k]; nut(k, 'thuoc ' + k, d.anh, d.nut, L.giaThuoc(g, k), d.ten, () => { if (!L.uong(g, k) && !g.thuoc[k]) nhac(Dich`${d.ten}: ${d.sp} trong ${d.giay} giây, giá ${L.giaThuoc(g, k)} xu`, 3); xuLy(); capNhat(); }); }
+  for (const k in L.THUOC) { const d = L.THUOC[k]; nut(k, 'thuoc ' + k, d.anh, d.nut, L.giaThuoc(g, k), d.ten, () => { if (!L.uong(g, k) && !g.thuoc[k]) nhac(Dich`${d.ten}: ${d.sp}, giá ${L.giaThuoc(g, k)} xu`, 3); xuLy(); capNhat(); }); }
   nut('choi', 'cong' + (moi === 'choi' ? ' chon' : ''), L.CHOI.anh, Dich('Quét'), L.giaChoi(g), L.CHOI.ten, chon('choi')).setAttribute('aria-pressed', moi === 'choi');
 }
 /* ---------- bảng nâng cấp: ao đứng yên trong lúc xem ---------- */
@@ -178,7 +178,7 @@ function xuLy() {
       case 'mo': if (HANG.includes(e.ma)) { const b = document.querySelector(`#hang [data-ma=${e.ma}]`); if (!b) theMoi(e.ma); else { b.classList.remove('moMoi'); void b.offsetWidth; b.classList.add('moMoi'); } if (e.ma !== 'C00') nhac(Dich('Mới: ') + ten(e.ma) + '. ' + mota(e.ma), 4); } else if (e.ma === 'moi') mot('nang', Dich('Có thể nâng thức ăn rồi. Bấm nút Nâng cấp ở bên phải.'), 5); else if (e.ma === 'tia') mot('nangSung', Dich('Súng nước nâng được rồi. Bấm Nâng cấp để quái mau chạy.'), 5); break;
       case 'mua': if (L.AN[e.ma]) dungMoi(); break;
       case 'hoaRong': mot('hoaRong', Dich('Cá vàng nuôi đủ 5 phút đã hoá rồng! Từ giờ nó nhả xu vàng.'), 6, 1); break;
-      case 'thuoc': nhac(Dich`${L.THUOC[e.ma].ten}: ${L.THUOC[e.ma].sp} trong ${L.THUOC[e.ma].giay} giây.`, 3); break;
+      case 'thuoc': nhac(Dich`${L.THUOC[e.ma].ten}: ${L.THUOC[e.ma].sp}.`, 3); break;
       case 'conThuoc': nhac(Dich`${L.THUOC[e.ma].ten} còn tác dụng ${Math.ceil(g.thuoc[e.ma])} giây nữa.`, 2); break;
       case 'deHop': mot('deHop', Dich('Ốc bươu đẻ hộp quà! Chạm vào hộp để mở.'), 5, 1); break;
       case 'deCa': mot('deCa', Dich('Cá vàng Mẹ vừa đẻ cá con. Nhớ cho cá bé ăn nhé.'), 5); break;
