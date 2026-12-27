@@ -124,7 +124,7 @@ const so = n => n.toLocaleString(Dich.vung);
 function dieuKien(g) {
   const m = L.muc(g), v = m.viec, [q, t, k] = m.cham;
   const qua = [{ chu: Dich`Giữ ao đủ ${Dich.so(g.dai / 60)} phút`, dat: m.con <= 0 }, { chu: Dich`Qua ${m.luot} lượt quái`, dat: m.qua >= m.luot }];
-  if (v) qua.push({ ma: 'nv', chu: `${{ lon: Dich('Nuôi'), loai: Dich('Nuôi'), kc: Dich('Nhặt'), du: Dich('Nuôi đủ') }[g.m.nv.kieu]} ${v.can} ${v.ten}`, nho: `${v.co}/${v.can} ${v.ten}`, dat: v.xong });
+  if (v) qua.push({ ma: 'nv', chu: `${{ lon: Dich('Nuôi'), loai: Dich('Nuôi'), kc: Dich('Nhặt'), du: Dich('Nuôi đủ') }[g.m.nv.kieu]} ${v.can} ${v.ten}`, nho: `${v.co}/${v.can} ${v.gon || v.ten}`, dat: v.xong });
   return { qua, sao: [{ ma: 'quai', nho: Dich`${q.co}/${q.can} quái`, chu: Dich`Đuổi được ${q.can} con quái`, ngan: Dich`${q.co}/${q.can} quái`, dat: q.dat }, { ma: 'tien', nho: Dich`${so(t.can)} xu`, chu: Dich`Còn lại ${so(t.can)} xu`, ngan: Dich`${so(t.co)}/${so(t.can)} xu`, dat: t.dat }, { ma: 'ky', nho: Dich`${Math.floor(k.co)}/${k.can} ký`, chu: Dich`Cân cá đủ ${k.can} ký`, ngan: Dich`${so(k.co)}/${k.can} ký`, dat: k.dat }] };
 }
 let thuViec = luu.doc('thuViec', 0);
@@ -288,7 +288,7 @@ function lap(t) {
   if (!nghi || khung_ % 6 === 0) Ve.ve(g, nghi ? 0 : dt); if (nghi) khung_++;
 }
 /* cửa cho ao riêng (nuoi.js) dùng chung ví tiền, ao đã mua và bảng thông báo */
-window.Choi = { hoiTen, get ten() { return ten_; }, tiengNut: () => tiengNut(), luu, VND, bang, diem, co, moTiem, moChon, get W() { return W; }, get s() { return s; }, get vi() { return vi; }, set vi(v) { vi = Math.max(0, Math.round(v)); luu.ghi('vi', vi); }, get aoCo() { return aoCo; }, get aoNay() { return aoNay; }, set aoNay(m) { aoNay = m; luu.ghi('aoNay', m); },
+window.Choi = { hoiTen, tamNghi, get ten() { return ten_; }, tiengNut: () => tiengNut(), luu, VND, bang, diem, co, moTiem, moChon, get W() { return W; }, get s() { return s; }, get vi() { return vi; }, set vi(v) { vi = Math.max(0, Math.round(v)); luu.ghi('vi', vi); }, get aoCo() { return aoCo; }, get aoNay() { return aoNay; }, set aoNay(m) { aoNay = m; luu.ghi('aoNay', m); },
   roiMan() { luuVan(); g = null; nghi = true; giauCanh(); $('hud').hidden = true; return true; } };   // ván đang chơi dở vẫn được lưu
 const tiengNut = () => { $('nTieng').textContent = Am.on ? Dich('Tiếng: bật') : Dich('Tiếng: tắt'); };
 $('nTieng').onclick = () => { Am.doi(); tiengNut(); }; tiengNut();

@@ -8,7 +8,7 @@ function chay(o) {
   for (let i = 0; i < 3; i++) N.themCa(n, 'b01', 'C00', r, now);
   const buoc = 24 / (o.lan || 2) * N.GIO;
   while (now - t0 < (o.ngay || 150) * N.NGAY && ke < thuTu.length) {
-    for (const e of N.troi(n, now, r)) if (e.loai === 'de') dem.de += e.so; N.choAn(n, now); const key = N.ngayKey(now), ngay = (now - t0) / N.NGAY;
+    for (const e of N.troi(n, now, r)) if (e.loai === 'de') dem.de += e.so; N.choAn(n, now); N.quetAo(n, now); const key = N.ngayKey(now), ngay = (now - t0) / N.NGAY;
     if (o.tien) vi += o.tien / (o.lan || 2);
     for (const ao of co) { const ds = N.dan(n, ao).filter(f => f.h === N.ME && f.lon >= 1 ? false : o.som ? N.banDuoc(f) : f.lon >= 1).filter(f => !o.canh || N.phanTram(f.l, key) >= 5 || N.dan(n, ao).length >= N.SUC && N.phanTram(f.l, key) >= -5); for (const f of ds) { vi += N.giaCa(f, key); dem.ban++; if (f.h) dem.hiem++; } N.layRa(n, ao, ds.map(f => f.id)); }
     while (ke < thuTu.length && vi >= L.AO[thuTu[ke]].gia) { vi -= L.AO[thuTu[ke]].gia; co.push(thuTu[ke]); moc[thuTu[ke]] = Math.round(ngay * 10) / 10; ke++; }

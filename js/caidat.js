@@ -5,7 +5,9 @@ const K = window.Choi, $ = i => document.getElementById(i); let dem = 0;
 function hien() { $('kTen').textContent = K.ten || Dich('Chưa đặt tên'); $('kTieng').textContent = Am.on ? Dich('Đang bật') : Dich('Đang tắt'); $('kTieng').classList.toggle('co', Am.on); for (const b of document.querySelectorAll('[data-tieng]')) b.classList.toggle('co', b.dataset.tieng === Dich.ma); }
 function dong() { clearInterval(dem); $('caiDat').hidden = true; }
 function mo() { Am.keu('nhat'); hien(); $('kBang').hidden = false; $('kChac').hidden = true; $('caiDat').hidden = false; }
-$('nCai').onclick = mo; $('kDong').onclick = () => { Am.keu('nhat'); dong(); }; $('caiDat').onclick = e => { if (e.target === $('caiDat')) dong(); };
+/* nút bánh răng luôn ở bên trái, màn nào cũng có; đang chơi thì tạm nghỉ trước */
+for (const m of ['mo', 'dsMan', 'chon', 'hud', 'nuoi', 'tDau']) { const b = document.createElement('button'); b.className = 'nutCai'; b.setAttribute('aria-label', Dich('Cài đặt')); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#8a5a24" stroke="#4a2a12" stroke-width="1.1" stroke-linejoin="round" d="M10.2 1.8h3.6l.5 2.7 1.9.8 2.3-1.6 2.5 2.6-1.6 2.2.8 1.9 2.7.5v3.6l-2.7.5-.8 1.9 1.6 2.3-2.5 2.5-2.3-1.6-1.9.8-.5 2.7h-3.6l-.5-2.7-1.9-.8L5.5 21.700 3 19.200l1.600-2.300-.8-1.900-2.700-.5v-3.600l2.700-.5.8-1.900L3 6.300l2.500-2.600 2.300 1.600 1.900-.8z"/><circle cx="12" cy="12.700" r="3.900" fill="#fff4d8" stroke="#4a2a12" stroke-width="1.100"/></svg>'; b.onclick = () => { if (m === 'hud') K.tamNghi(); mo(); }; $(m).prepend(b); }
+$('kDong').onclick = () => { Am.keu('nhat'); dong(); }; $('caiDat').onclick = e => { if (e.target === $('caiDat')) dong(); };
 $('kDoi').onclick = () => K.hoiTen(hien);
 $('kTieng').onclick = () => { Am.doi(); K.tiengNut(); hien(); };
 $('kMa').onclick = () => { dong(); Nuoi.moLuu(); };

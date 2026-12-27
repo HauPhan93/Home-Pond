@@ -29,7 +29,7 @@ const CA = {
   C21: { ten: 'Cá hô',         gia: 650, tang: [500, 740], co: [98, 140, 214], v: 46, tien: 'f06', nhip: 26, sau: 18, sp: 'Nhả ngọc đỏ nhanh hơn cá trắm, to nhất ao' },
   C15: { ten: 'Cá bống tượng', gia: 800, tang: [540, 760], co: [92, 130, 196], v: 60, tien: 'f14', san: 1, sp: 'Lớn lên ăn cá nhỏ, đẻ vàng thỏi' },
   // không bán: cá vàng nuôi đủ lâu thì tự hoá thành. Tính sao và nhiệm vụ như cá vàng
-  C09: { ten: 'Cá chép hoá rồng', tang: [400, 700], co: [150, 170, 206], v: 78, tien: 'f09', nhip: 14, hoa: 'C00', sp: 'Nhả xu vàng' },
+  C09: { ten: 'Cá chép rồng', tang: [400, 700], co: [150, 170, 206], v: 78, tien: 'f09', nhip: 14, hoa: 'C00', sp: 'Nhả xu vàng' },
 };
 const HOA_RONG = 300;                           // cá vàng sống đủ bấy nhiêu giây (5 phút) và đã lớn thì hoá rồng
 const LOAI = Object.keys(CA).filter(l => !CA[l].hoa);   // các loài mua được
@@ -265,7 +265,7 @@ const dangDanh = g => !!(g.quai.length || g.bao);
 function viec(g) {
   const v = g.m.nv; if (!v) return null;
   const co = v.kieu === 'lon' ? soLon(g) : v.kieu === 'loai' ? g.ca.filter(f => laLoai(f, v.ma) && f.co === 2).length : v.kieu === 'kc' ? g.dem.kc : LOAI.filter(l => coLon(g, l)).length;
-  return { co: Math.min(co, v.can), can: v.can, xong: co >= v.can, ten: { lon: Dich('cá lớn'), loai: v.ma && CA[v.ma].ten.toLowerCase() + Dich(' lớn'), kc: Dich('vàng thỏi'), du: Dich('loài lớn') }[v.kieu] };
+  return { co: Math.min(co, v.can), can: v.can, xong: co >= v.can, ten: { lon: Dich('cá lớn'), loai: v.ma && CA[v.ma].ten.toLowerCase() + Dich(' lớn'), kc: Dich('vàng thỏi'), du: Dich('loài lớn') }[v.kieu], gon: v.kieu === 'loai' ? Dich`${CA[v.ma].ten.toLowerCase()} lớn` : '' };
 }
 /* tình hình màn chơi: còn bao nhiêu giây, qua được mấy lượt quái, được mấy sao */
 function muc(g) {

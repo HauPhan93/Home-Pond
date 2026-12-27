@@ -39,25 +39,34 @@
     <div id="rNo"><span id="rNoChu"></span><i><u id="rNoThanh"></u></i></div>
     <div id="rKhay">
       <button id="rAn"><img src="hinh/f01.webp" alt=""><span>Cho ăn</span></button>
+      <button id="rQuet"><img src="hinh/f15.webp" alt=""><span>Quét ao</span><s><u></u></s></button>
       <button id="rMua"><img src="hinh/C00_giong.webp" alt=""><span>Mua cá</span></button>
-      <button id="rHet" hidden><img src="hinh/f09.webp" alt=""><span>Bán hết</span><em></em></button>
+      <button id="rXem"><img src="hinh/C01_lon.webp" alt=""><span>Xem cá</span><em hidden></em></button>
       <button id="rGia"><img src="hinh/f08.webp" alt=""><span>Giá cá</span></button>
       <button id="rTiem"><img src="hinh/b05.webp" alt=""><span>Tiệm ao</span></button>
-      <button id="rCai"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#8a5a24" stroke="#4a2a12" stroke-width="1.1" stroke-linejoin="round" d="M10.2 1.8h3.6l.5 2.7 1.9.8 2.3-1.6 2.5 2.6-1.6 2.2.8 1.9 2.7.5v3.6l-2.7.5-.8 1.9 1.6 2.3-2.5 2.5-2.3-1.6-1.9.8-.5 2.7h-3.6l-.5-2.7-1.9-.8L5.5 21.700 3 19.200l1.600-2.300-.8-1.900-2.700-.5v-3.600l2.700-.5.8-1.900L3 6.300l2.500-2.600 2.300 1.600 1.900-.8z"/><circle cx="12" cy="12.700" r="3.900" fill="#fff4d8" stroke="#4a2a12" stroke-width="1.100"/></svg><span>Cài đặt</span></button>
+      <button id="rBan"><img src="hinh/E06.webp" alt=""><span>Đồng đội</span></button>
     </div>
     <div id="rThe" hidden>
       <button id="eDong" aria-label="Đóng">×</button>
-      <canvas id="eHinh" width="360" height="240"></canvas>
+      <canvas id="eHinh" width="864" height="400"></canvas>
       <h3 id="eTen"></h3>
       <p id="eTuoi"></p><p id="eKy"></p>
       <div id="eLon"><u></u><s></s></div><p id="eCon"></p>
       <p id="eGia"></p>
       <div id="eNut"><button id="eBan">Bán</button><button id="eTha">Thả đi</button></div>
+      <div id="eHoi" hidden><p id="eMat"></p><div><button id="eThat">Thả đi</button><button id="eGiu">Giữ lại</button></div></div>
     </div>
     <div id="rBang" hidden><div>
       <button id="bDong" aria-label="Đóng">×</button>
-      <div id="bDau"><h2 id="bTua"></h2><div id="bSo"><button data-so="1">1 con</button><button data-so="5">5 con</button><button data-so="10">10 con</button></div></div>
+      <div id="bDau"><h2 id="bTua"></h2><button id="bHet" hidden></button></div>
       <p id="bLoi"></p><div id="bDs"></div>
+    </div></div>
+    <div id="rChon" hidden><div>
+      <button id="qDong" aria-label="Đóng">×</button>
+      <canvas id="qHinh" width="864" height="400"></canvas>
+      <h3 id="qTen"></h3><p id="qGia"></p>
+      <div id="qSo"><button id="qBot" aria-label="Bớt một con">−</button><b id="qCon"></b><button id="qThem" aria-label="Thêm một con">+</button></div>
+      <button id="qMua"></button>
     </div></div>
     <div id="rNhac" aria-live="polite"></div>
     <button id="rHoan" hidden>Hoàn tác</button>
@@ -66,9 +75,7 @@
   <div id="mo">
     <div id="ten"><img src="hinh/logo.webp" alt="Ao Nhà" width="1240" height="598"><span id="tCua" hidden></span></div>
     <button class="nut" id="nChoi" disabled><span>Đang đào ao</span></button>
-    <button id="nCai">Cài đặt</button>
-    <button id="nTiem" class="tiem">Tiệm ao</button>
-    <button id="nNuoi" class="vaoNuoi">Ao nhà mình<em hidden></em></button>
+    <div id="mHang"><button id="nNuoi" class="vaoNuoi">Ao nhà mình<em hidden></em></button><button id="nTiem" class="tiem">Tiệm ao</button></div>
   </div>
   <div id="dsMan" hidden><div><h2>Chọn màn chơi</h2><button id="dNuoi" class="vaoNuoi">Ao nhà mình<em hidden></em></button><button class="tiem">Tiệm ao</button></div><div id="oMan"></div></div>
   <div id="chon" hidden>
@@ -86,6 +93,7 @@
     <div class="kHang"><span>Chơi lại từ đầu</span><button id="kXoa">Xoá hết</button></div>
     <p>Game tự lưu, bạn không cần làm gì.</p>
   </div><div id="kChac" hidden><h2>Xoá hết, chơi lại từ đầu?</h2><p id="kMat"></p><div><button id="kGiu">Giữ lại</button><button id="kDung"></button></div></div></div>
+  <div id="huongDan" hidden><div><button id="gDong" aria-label="Đóng">×</button><div id="gDau"><h2>Hướng dẫn</h2><button data-trang="man">Chơi màn</button><button data-trang="nuoi">Ao nhà mình</button></div><div id="gDs"></div></div></div>
   <div id="phu" hidden><div id="bang"><h2 id="bTen"></h2><div id="bNoi"></div><button id="nTieng" hidden></button><button id="bTiem" class="tiem" hidden>Tiệm ao</button><div id="bNut"></div></div></div>
   <div id="tiem" hidden>
     <div id="tDau"><div id="tVi"><small>Tiền bán cá</small><b id="soVi"></b></div><p id="tGiai"></p><button id="tDong" aria-label="Đóng tiệm">×</button></div>
@@ -122,5 +130,6 @@
 <script src="js/choi.js"></script>
 <script src="js/nuoi.js"></script>
 <script src="js/caidat.js"></script>
+<script src="js/huongdan.js"></script>
 </body>
 </html>

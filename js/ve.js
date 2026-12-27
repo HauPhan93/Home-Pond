@@ -87,7 +87,7 @@ function suKien(e) {
     case 'tha2': them(4, e.x, e.y, { v: 50, k: 'sao', r: 6, s: .6 }); break;
     case 'luoi': luoi.push({ x: e.x, y: e.y, x2: e.x2, y2: e.y2, t: 0 }); break;
     case 'moHop': them(26, e.x, e.y, { v: 190, k: 'sao', r: 11, s: 1 }); chu.push({ x: e.x, y: e.y - 60, s: { tien: Dich('Có tiền!'), nuoc: Dich('Nước trong hơn!'), an: Dich('Bữa ăn miễn phí!'), ca: Dich('Có cá con!') }[e.co], t: 0, m: '#ffe27a', lau: 1 }); break;
-    case 'hoaRong': them(34, e.x, e.y, { v: 220, k: 'sao', r: 14, s: 1.5 }); them(14, e.x, e.y, { v: 130, r: 13, s: 1.2 }); tia.push({ cot: 1, x: e.x, y: Math.max(L.MAT + 60, e.y - 40), t: 0 }); chu.push({ x: e.x, y: e.y - 90, s: Dich('Cá chép hoá rồng!'), t: 0, m: '#ffe27a', lau: 1 }); break;
+    case 'hoaRong': them(34, e.x, e.y, { v: 220, k: 'sao', r: 14, s: 1.5 }); them(14, e.x, e.y, { v: 130, r: 13, s: 1.2 }); tia.push({ cot: 1, x: e.x, y: Math.max(L.MAT + 60, e.y - 40), t: 0 }); chu.push({ x: e.x, y: e.y - 90, s: Dich('Cá chép rồng!'), t: 0, m: '#ffe27a', lau: 1 }); break;
     case 'thuoc': for (let i = 0; i < 26; i++) them(1, W * (.08 + i * .031), L.MAT + 30 + Math.random() * 300, { v: 50, len: -60, k: e.ma === 'tien' ? 'sao' : undefined, r: 11, s: 1.6 }); break;
     case 'robotRoi': them(30, e.x, e.y, { v: 230, k: 'sao', r: 13, s: 1.1 }); chu.push({ x: e.x, y: e.y - 60, s: Dich('Rơi hết cá rồi!'), t: 0, m: '#ffe27a', lau: 1 }); rung = 12; break;
     case 'phanThan': them(22, e.x, e.y, { v: 170, k: 'sao', r: 10, s: 1 }); them(10, e.x, e.y, { v: 120, r: 9 }); chu.push({ x: e.x, y: e.y - 70, s: Dich('Phân thân!'), t: 0, m: '#bff6ff', lau: 1 }); break;
@@ -100,7 +100,7 @@ function suKien(e) {
 const anhAn = g => L.AN.moi[g.anLv.moi].anh;
 /* cá ở ao riêng: hình nạp khi cần, cá hiếm dựng thêm bản riêng một lần rồi dùng lại; chưa dựng xong thì tạm vẽ hình thường */
 let khoiMoi = 0;
-function napCa(t) { if (A[t]) return A[t].width ? t : ''; const im = A[t] = new Image(); im.onload = () => Ca3D.dungKhoi(t, im); im.src = hinh(t); return ''; }
+function napCa(t) { if (A[t]) return A[t].width ? t : ''; const im = A[t] = new Image(); im.onload = () => Ca3D.dungKhoi(t, im); im.onerror = () => setTimeout(() => { if (A[t] === im) delete A[t]; }, 2000); im.src = hinh(t); return ''; }   // mạng chập chờn làm hụt hình thì lát sau tải lại
 function hinhRieng(l, lon, h, m) {
   const N = window.LuatNuoi, co = lon >= N.LO, hd = co ? h : 0; if (hd === N.RIENG) { const q = napCa(l + '_quy'); if (q) return q; }
   const t = napCa(l + (co || l === 'C09' ? '_lon' : l === 'C00' ? lon < .15 ? '_bot' : '_giong' : '_con')); if (!t || !CaHiem.can(hd)) return t;

@@ -6,36 +6,38 @@ const SUC = 40, BAN_TU = .7, LO = 1 / 3, HOP = 1.2, DE = 2;   // mỗi ao mấy 
 /* 20 loài, mua được ngay từ đầu. von: tiền cá con, ngay: số ngày lớn đủ, ky: ký chuẩn, lech: chênh ký hên xui, gia: giá chuẩn một ký, rieng: tên dạng quý chỉ loài đó có.
    Loài chỉ có ở ao riêng thì khai thêm ten, tang (tầng nước hay bơi), co (cỡ hình lúc bột, giống, lớn), v (tốc độ); loài khác lấy ở CA của luat.js. Thứ tự này được lưu trong máy người chơi: chỉ thêm vào cuối, đừng đổi chỗ */
 const CA = {
-  C00: { von: 4000,  ngay: 2.5, ky: 1,   lech: .1,  gia: 19000, rieng: 'Mào hồng ngọc' },
-  C05: { von: 4500,  ngay: 3,   ky: 1.5, lech: .15, gia: 15000, rieng: 'Vằn hoàng kim' },
-  C19: { von: 5000,  ngay: 3,   ky: 2,   lech: .1,  gia: 12000, rieng: 'Đuôi trăng rằm' },
-  C02: { von: 6500,  ngay: 3.5, ky: 4,   lech: .25, gia: 7500,  rieng: 'Vảy cánh sen' },
-  C06: { von: 7000,  ngay: 3.5, ky: 3,   lech: .15, gia: 10000, rieng: 'Vây lửa' },
-  C18: { von: 7500,  ngay: 4,   ky: 3.5, lech: .15, gia: 10000, rieng: 'Bảy sắc cầu vồng' },
-  C01: { von: 10000, ngay: 4.5, ky: 5,   lech: .25, gia: 8500,  rieng: 'Vảy tiền vàng' },
-  C10: { von: 12000, ngay: 4,   ky: 4.5, lech: .15, gia: 9000,  rieng: 'Đốm sao đêm' },
-  C17: { von: 14500, ngay: 5,   ky: 5.5, lech: .2,  gia: 9500,  rieng: 'Da beo' },
-  C03: { von: 15000, ngay: 5.5, ky: 8,   lech: .3,  gia: 7500,  rieng: 'Ngọc bích' },
-  C24: { von: 20000, ngay: 5.5, ky: 6,   lech: .2,  gia: 10500, rieng: 'Mây phát tài' },
-  C21: { von: 25000, ngay: 6.5, ky: 9,   lech: .3,  gia: 9000,  rieng: 'Vảy bạch kim' },
-  C15: { von: 42000, ngay: 7,   ky: 6,   lech: .15, gia: 17500, rieng: 'Cẩm thạch' },
-  C09: { von: 35000, ngay: 6.5, ky: 5,   lech: .2,  gia: 18500, rieng: 'Rồng ngũ sắc' },
-  C25: { von: 18000, ngay: 4.5, ky: 3,   lech: .2,  gia: 17000, rieng: 'Cực quang', ten: 'Cá hồi vân', tang: [400, 640], co: [84, 116, 180], v: 84 },
-  C26: { von: 26000, ngay: 6,   ky: 8,   lech: .3,  gia: 9500,  rieng: 'Áo thổ cẩm', ten: 'Cá lăng đuôi đỏ', tang: [600, 775], co: [90, 128, 204], v: 56 },
-  C27: { von: 15000, ngay: 4,   ky: 1.5, lech: .15, gia: 29000, rieng: 'Ngọc trai hồng', ten: 'Cá dìa', tang: [440, 700], co: [84, 112, 168], v: 66 },
-  C28: { von: 38000, ngay: 6.5, ky: 4,   lech: .25, gia: 24000, rieng: 'Hoa mai vàng', ten: 'Cá chình bông', tang: [620, 780], co: [92, 132, 212], v: 52 },
-  C29: { von: 24000, ngay: 5,   ky: 5,   lech: .2,  gia: 12500, rieng: 'Mặt trời đỏ', ten: 'Cá koi', tang: [390, 660], co: [88, 120, 180], v: 68 },
-  C30: { von: 32000, ngay: 6,   ky: 3.5, lech: .15, gia: 24000, rieng: 'Áo long bào', ten: 'Cá anh vũ', tang: [520, 760], co: [88, 120, 182], v: 62 },
+  C00: { von: 4000,  ngay: 1, ky: 1,   lech: .1,  gia: 10000, rieng: 'Mào hồng ngọc' },
+  C05: { von: 4500,  ngay: 1.5,   ky: 1.5, lech: .15, gia: 9000, rieng: 'Vằn hoàng kim' },
+  C19: { von: 5000,  ngay: 1.5,   ky: 2,   lech: .1,  gia: 7000, rieng: 'Đuôi trăng rằm' },
+  C02: { von: 6500,  ngay: 2, ky: 4,   lech: .25, gia: 5000,  rieng: 'Vảy cánh sen' },
+  C06: { von: 7000,  ngay: 2, ky: 3,   lech: .15, gia: 6500, rieng: 'Vây lửa' },
+  C18: { von: 7500,  ngay: 2.5,   ky: 3.5, lech: .15, gia: 7000, rieng: 'Bảy sắc cầu vồng' },
+  C01: { von: 10000, ngay: 3, ky: 5,   lech: .25, gia: 6500,  rieng: 'Vảy tiền vàng' },
+  C10: { von: 12000, ngay: 2.5,   ky: 4.5, lech: .15, gia: 6500,  rieng: 'Đốm sao đêm' },
+  C17: { von: 14500, ngay: 4,   ky: 5.5, lech: .2,  gia: 8000,  rieng: 'Da beo' },
+  C03: { von: 15000, ngay: 4.5, ky: 8,   lech: .3,  gia: 6500,  rieng: 'Ngọc bích' },
+  C24: { von: 20000, ngay: 4.5, ky: 6,   lech: .2,  gia: 9000, rieng: 'Mây phát tài' },
+  C21: { von: 25000, ngay: 5.5, ky: 9,   lech: .3,  gia: 8000,  rieng: 'Vảy bạch kim' },
+  C15: { von: 42000, ngay: 6,   ky: 6,   lech: .15, gia: 16000, rieng: 'Cẩm thạch' },
+  C09: { von: 35000, ngay: 5.5, ky: 5,   lech: .2,  gia: 16500, rieng: 'Rồng ngũ sắc' },
+  C25: { von: 18000, ngay: 3, ky: 3,   lech: .2,  gia: 13500, rieng: 'Cực quang', ten: 'Cá hồi vân', tang: [400, 640], co: [84, 116, 180], v: 84 },
+  C26: { von: 26000, ngay: 5,   ky: 8,   lech: .3,  gia: 8500,  rieng: 'Áo thổ cẩm', ten: 'Cá lăng đuôi đỏ', tang: [600, 775], co: [90, 128, 204], v: 56 },
+  C27: { von: 15000, ngay: 2.5,   ky: 1.5, lech: .15, gia: 22000, rieng: 'Ngọc trai hồng', ten: 'Cá dìa', tang: [440, 700], co: [84, 112, 168], v: 66 },
+  C28: { von: 38000, ngay: 5.5, ky: 4,   lech: .25, gia: 22000, rieng: 'Hoa mai vàng', ten: 'Cá chình bông', tang: [620, 780], co: [92, 132, 212], v: 52 },
+  C29: { von: 24000, ngay: 4,   ky: 5,   lech: .2,  gia: 11000, rieng: 'Mặt trời đỏ', ten: 'Cá koi', tang: [390, 660], co: [88, 120, 180], v: 68 },
+  C30: { von: 32000, ngay: 5,   ky: 3.5, lech: .15, gia: 21500, rieng: 'Áo long bào', ten: 'Cá anh vũ', tang: [520, 760], co: [88, 120, 182], v: 62 },
 };
 const LOAI = Object.keys(CA);
 // cá hiếm: tỉ lệ (cộng lại đúng 10%), giá gấp mấy, ký gấp mấy; RIENG là dạng quý riêng của từng loài, khó gặp nhất. Số thứ tự được lưu trong máy người chơi, đừng đổi
 const HIEM = [null, { ten: 'Màu lạ', ti: .025, gia: 2, ky: 1 }, { ten: 'Vây đẹp', ti: .02, gia: 2, ky: 1 }, { ten: 'Đuôi to', ti: .02, gia: 2, ky: 1 }, { ten: 'Khổng lồ', ti: .015, gia: 1, ky: 1.3 }, { ten: 'Cá mẹ', ti: .012, gia: 1, ky: 1 }, { ten: '', ti: .008, gia: 5, ky: 1 }], ME = 5, RIENG = 6;
 const MAX_KY = 1.5;                                      // hên cỡ nào cũng không quá bấy nhiêu lần ký chuẩn
 const SO_MAU = 5, TRUNG_MAU = { C00: 0, C01: 0, C03: 1, C02: 3, C10: 3, C17: 3, C19: 2, C18: 4, C09: 1, C27: 4, C29: 3, C30: 4 };   // màu lạ: 0 vàng kim, 1 lục ngọc, 2 tím hồng, 3 trắng ngọc, 4 lam ngọc; bỏ màu giống màu gốc
+const DO = 24 * GIO, SACH = .1;                           // quét xong thì bấy lâu ao mới dơ hẳn; ao sạch hẳn cá lớn nhanh thêm bấy nhiêu, ao dơ thì lớn như thường
+const SO_BAN = 6;                                        // mỗi ao thả tối đa mấy đồng đội
 const VUNG = { b01: 'C00', b06: 'C06', b07: 'C25', b08: 'C21', b12: 'C26', b09: 'C27', b13: 'C28', b10: 'C01', b14: 'C29', b11: 'C30' };   // loài hợp vùng của mỗi ao
 
 const kep = (v, a, b) => v < a ? a : v > b ? b : v;
-const tao = now => ({ ao: {}, lan: now, no: 0, id: 1, tang: 0 });
+const tao = now => ({ ao: {}, lan: now, no: 0, id: 1, tang: 0, quet: now, ban: {} });   // ban: đồng đội thả cho đẹp ở mỗi ao, không ảnh hưởng gì tới cá
 const dan = (n, ao) => n.ao[ao] || (n.ao[ao] = []);
 function themCa(n, ao, l, r, now) {
   const k = CA[l]; let x = r(), h = 0; for (let i = 1; i < HIEM.length; i++) { if (x < HIEM[i].ti) { h = i; break; } x -= HIEM[i].ti; }
@@ -43,13 +45,16 @@ function themCa(n, ao, l, r, now) {
   const f = { id: n.id++, l, h, m, cai: h === ME || r() < .5 ? 1 : 0, k: Math.min(MAX_KY, (1 + (r() + r() - 1) * k.lech) * (h ? HIEM[h].ky : 1)), lon: 0, de: 0, s: now };
   dan(n, ao).push(f); return f;
 }
+/* độ sạch chung cho mọi ao: vừa quét là 1, giảm đều về 0; sachTb là độ sạch trung bình trong khoảng a tới b */
+const sach = (n, now) => kep(1 - (now - n.quet) / DO, 0, 1), quetAo = (n, now) => { n.quet = now; };
+const don = t => t <= 0 ? t : t < DO ? t - t * t / 2 / DO : DO / 2, sachTb = (n, a, b) => b > a ? (don(b - n.quet) - don(a - n.quet)) / (b - a) : 0;
 /* cho thời gian trôi tới now. Chỉ khoảng còn no mới tính lớn */
 function troi(n, now, r) {
   const sk = [];
-  if (now < n.lan) { n.lan = now; n.no = Math.min(n.no, now + NO); return sk; }   // đồng hồ máy bị vặn lui
-  const d = Math.max(0, Math.min(now, n.no) - n.lan) / NGAY; n.lan = now; if (!d) return sk;
+  if (now < n.lan) { n.lan = now; n.no = Math.min(n.no, now + NO); n.quet = Math.min(n.quet, now); return sk; }   // đồng hồ máy bị vặn lui
+  const het = Math.min(now, n.no), d = Math.max(0, het - n.lan) / NGAY, nhanh = 1 + SACH * sachTb(n, n.lan, het); n.lan = now; if (!d) return sk;
   for (const ao in n.ao) for (const f of n.ao[ao].slice()) {
-    const cu = f.lon; f.lon = Math.min(1, cu + d / CA[f.l].ngay * (VUNG[ao] === f.l ? HOP : 1));
+    const cu = f.lon; f.lon = Math.min(1, cu + d / CA[f.l].ngay * (VUNG[ao] === f.l ? HOP : 1) * nhanh);
     if (f.h && cu < LO && f.lon >= LO) sk.push({ loai: 'lo', ao, f });
     if (cu < 1 && f.lon >= 1) sk.push({ loai: 'du', ao, f });
     if (f.h === ME && cu >= 1) { f.de = Math.min(DE, f.de + d); const cho = SUC - n.ao[ao].length; if (f.de >= DE && cho > 0) { f.de = 0; const so = Math.min(cho, r() < .5 ? 1 : 2); for (let i = 0; i < so; i++) themCa(n, ao, f.l, r, now); sk.push({ loai: 'de', ao, f, so }); } }   // ao đầy thì đợi có chỗ mới đẻ
@@ -86,12 +91,12 @@ function moCa(s, id) {
   return [f.k, f.lon, f.de, f.s].every(Number.isFinite) ? Object.assign(f, { k: kep(f.k, .5, MAX_KY), lon: kep(f.lon, 0, 1), de: kep(f.de, 0, DE) }) : null;
 }
 const DAI = 19;
-const dongGoi = n => { const ao = {}; for (const a in n.ao) if (n.ao[a].length) ao[a] = n.ao[a].map(dongCa).join(''); return { v: 1, ao, lan: n.lan, no: n.no, tang: n.tang }; };
+const dongGoi = n => { const ao = {}; for (const a in n.ao) if (n.ao[a].length) ao[a] = n.ao[a].map(dongCa).join(''); return { v: 1, ao, lan: n.lan, no: n.no, tang: n.tang, quet: n.quet, ban: n.ban }; };
 function moGoi(o, now) {
-  if (!o || typeof o !== 'object' || o.v !== 1 || !o.ao) return null; const n = tao(now); n.tang = o.tang ? 1 : 0; n.lan = Number.isFinite(o.lan) ? Math.min(o.lan, now) : now; n.no = Number.isFinite(o.no) ? Math.min(o.no, now + NO) : 0;
+  if (!o || typeof o !== 'object' || o.v !== 1 || !o.ao) return null; const n = tao(now); n.tang = o.tang ? 1 : 0; n.lan = Number.isFinite(o.lan) ? Math.min(o.lan, now) : now; n.no = Number.isFinite(o.no) ? Math.min(o.no, now + NO) : 0; n.quet = Number.isFinite(o.quet) ? Math.min(o.quet, now) : now; for (const a in o.ban || {}) if (VUNG[a] && Array.isArray(o.ban[a])) n.ban[a] = [...new Set(o.ban[a])].filter(m => /^E\d\d$/.test(m)).slice(0, SO_BAN);
   for (const a in o.ao) if (VUNG[a] && typeof o.ao[a] === 'string') { const ds = dan(n, a); for (let i = 0; i + DAI <= o.ao[a].length && ds.length < SUC; i += DAI) { const f = moCa(o.ao[a].slice(i, i + DAI), n.id); if (f) { n.id++; ds.push(f); } } }
   return n;
 }
 const tenHiem = f => { const h = lo(f); return !h ? '' : h === RIENG ? CA[f.l].rieng : HIEM[h].ten; };
-root.LuatNuoi = { CA, LOAI, HIEM, ME, RIENG, tenHiem, VUNG, SUC, NO, NGAY, GIO, BAN_TU, LO, HOP, tao, dan, themCa, troi, choAn, conNo, ngayKey, datHang, phanTram, giaKy, ky, lo, giaCa, banDuoc, conNgay, mua, layRa, duKy, dongGoi, moGoi };
+root.LuatNuoi = { CA, LOAI, HIEM, ME, RIENG, tenHiem, VUNG, SUC, NO, NGAY, GIO, BAN_TU, LO, HOP, tao, dan, themCa, troi, choAn, quetAo, sach, SO_BAN, conNo, ngayKey, datHang, phanTram, giaKy, ky, lo, giaCa, banDuoc, conNgay, mua, layRa, duKy, dongGoi, moGoi };
 })(typeof module !== 'undefined' && module.exports ? module.exports : window);

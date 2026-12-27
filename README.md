@@ -45,7 +45,7 @@ Game nuôi cá trong ao quê Việt Nam, chạy trên trình duyệt iPad, đi�
 
 - Cả ao ăn chung một món, nâng dần năm bậc: Thức ăn cá, Sơ ri, Rau cải, Sa-bô-chê, Hủ tăng trọng (`AN` trong `js/luat.js`). Riêng cá bống tượng lớn chỉ ăn cá con.
 - Hai lọ thuốc hỗ trợ (`THUOC`): Thuốc no lâu (90 giây, cá lâu đói gấp đôi) và Thuốc mau ra tiền (60 giây, ra tiền nhanh gấp rưỡi). Ao đông cá thì tốn nhiều thuốc hơn.
-- Cá vàng nuôi đủ 5 phút (`HOA_RONG`) và đã lớn thì hoá thành cá chép hoá rồng (`hinh/C09_lon.webp`), nhả xu vàng.
+- Cá vàng nuôi đủ 5 phút (`HOA_RONG`) và đã lớn thì hoá thành cá chép rồng (`hinh/C09_lon.webp`), nhả xu vàng.
 
 - Mỗi loài cá ra một loại tiền, cá càng đắt tiền càng quý. Cứ qua 3 màn lại có thêm một loài (`sau` trong `CA`), điều kiện qua màn không đổi.
 - Mỗi màn bán cá vàng, cá bống tượng và 6 loài khác (`NHOM`, `chonNhom`), xào lại mỗi lần chơi. Loài màn đó cần và loài vừa mở thì chắc chắn có, và mỗi loại tiền có ít nhất một loài:
@@ -89,34 +89,38 @@ Ao nuôi riêng, lâu dài, không liên quan tới 20 màn. Luật ở `js/luat
 - Lớn 70% là bán được, 100% là đủ ký. Số ký mỗi con hên xui quanh mức của loài, không quá 1,5 lần.
 - Giá mỗi ký đổi lúc 0 giờ, trong khoảng 20% lên xuống; mỗi ngày có một loài đắt hàng, giá tăng 40%. Cùng ngày thì ai cũng thấy giá giống nhau.
 - Cá hiếm 10%, lớn được một phần ba thì lộ ra: màu lạ 2,5%, vây đẹp 2%, đuôi to 2%, khổng lồ 1,5%, cá mẹ biết đẻ 1,2%, dạng quý của loài 0,8% (giá gấp 5).
-- Chạm cá để xem thẻ: Bán, Thả đi, dấu × để tắt. Bán hoặc thả xong có vài giây để Hoàn tác. Bán hết chỉ bán cá đủ ký và chừa cá hiếm.
+- Mua cá: chạm vào cá rồi bấm − + để chọn số lượng (giữ tay thì chạy nhanh), không quá chỗ trống và số tiền đang có.
+- Quét ao: miễn phí, quét một lần sạch mọi ao. Ao dơ dần trong 24 giờ (`DO`); sạch hẳn thì cá lớn nhanh thêm 10% (`SACH`), dơ thì lớn như thường.
+- Đồng đội: mỗi ao chọn tối đa 6 bạn (`SO_BAN`) đi dạo cho đẹp, miễn phí, chưa giúp gì cho cá. Chạm vào thì bạn ấy nhúc nhích.
+- Xem cá: bảng gom hết cá trong ao, con sắp bán được đứng trước, chạm vào ô là mở thẻ con đó. Nút Bán hết nằm trong bảng này; số trên nút Xem cá là số con đã đủ ký.
+- Chạm cá để xem thẻ: Bán, Thả đi, dấu × để tắt. Thả đi thì hỏi lại một lần. Bán hoặc thả xong có vài giây để Hoàn tác. Bán hết chỉ bán cá đủ ký và chừa cá hiếm.
 - Mọi thứ tự lưu trên máy của người chơi, không có nút lưu.
 
 | Loài | Cá con | Lớn | Nặng | Giá mỗi ký | Ao hợp | Dạng quý |
 |---|---|---|---|---|---|---|
-| Cá vàng | 4.000đ | 2,5 ngày | 1 ký | 19.000đ | Ao Nhà | Mào hồng ngọc |
-| Cá rô phi | 4.500đ | 3 ngày | 1,5 ký | 15.000đ |  | Vằn hoàng kim |
-| Cá lia thia | 5.000đ | 3 ngày | 2 ký | 12.000đ |  | Đuôi trăng rằm |
-| Cá mè | 6.500đ | 3,5 ngày | 4 ký | 7.500đ |  | Vảy cánh sen |
-| Cá chép đỏ | 7.000đ | 3,5 ngày | 3 ký | 10.000đ | Ao Đình | Vây lửa |
-| Cá sặc gấm | 7.500đ | 4 ngày | 3,5 ký | 10.000đ |  | Bảy sắc cầu vồng |
-| Cá chép | 10.000đ | 4,5 ngày | 5 ký | 8.500đ | Ao Hội Làng | Vảy tiền vàng |
-| Cá thát lát | 12.000đ | 4 ngày | 4,5 ký | 9.000đ |  | Đốm sao đêm |
-| Cá măng rổ | 14.500đ | 5 ngày | 5,5 ký | 9.500đ |  | Da beo |
-| Cá trắm | 15.000đ | 5,5 ngày | 8 ký | 7.500đ |  | Ngọc bích |
-| Cá dìa | 15.000đ | 4 ngày | 1,5 ký | 29.000đ | Đầm Phá | Ngọc trai hồng |
-| Cá hồi vân | 18.000đ | 4,5 ngày | 3 ký | 17.000đ | Ao Vùng Cao | Cực quang |
-| Cá tai tượng | 20.000đ | 5,5 ngày | 6 ký | 10.500đ |  | Mây phát tài |
-| Cá koi | 24.000đ | 5 ngày | 5 ký | 12.500đ | Ao Phố Hội | Mặt trời đỏ |
-| Cá hô | 25.000đ | 6,5 ngày | 9 ký | 9.000đ | Đìa Miền Tây | Vảy bạch kim |
-| Cá lăng đuôi đỏ | 26.000đ | 6 ngày | 8 ký | 9.500đ | Ao Tây Nguyên | Áo thổ cẩm |
-| Cá anh vũ | 32.000đ | 6 ngày | 3,5 ký | 24.000đ | Ao Cung Đình Huế | Áo long bào |
-| Cá chép hoá rồng | 35.000đ | 6,5 ngày | 5 ký | 18.500đ |  | Rồng ngũ sắc |
-| Cá chình bông | 38.000đ | 6,5 ngày | 4 ký | 24.000đ | Ao Tháp Chăm | Hoa mai vàng |
-| Cá bống tượng | 42.000đ | 7 ngày | 6 ký | 17.500đ |  | Cẩm thạch |
+| Cá vàng | 4.000đ | 1 ngày | 1 ký | 10.000đ | Ao Nhà | Mào hồng ngọc |
+| Cá rô phi | 4.500đ | 1,5 ngày | 1,5 ký | 9.000đ |  | Vằn hoàng kim |
+| Cá lia thia | 5.000đ | 1,5 ngày | 2 ký | 7.000đ |  | Đuôi trăng rằm |
+| Cá mè | 6.500đ | 2 ngày | 4 ký | 5.000đ |  | Vảy cánh sen |
+| Cá chép đỏ | 7.000đ | 2 ngày | 3 ký | 6.500đ | Ao Đình | Vây lửa |
+| Cá sặc gấm | 7.500đ | 2,5 ngày | 3,5 ký | 7.000đ |  | Bảy sắc cầu vồng |
+| Cá chép | 10.000đ | 3 ngày | 5 ký | 6.500đ | Ao Hội Làng | Vảy tiền vàng |
+| Cá thát lát | 12.000đ | 2,5 ngày | 4,5 ký | 6.500đ |  | Đốm sao đêm |
+| Cá măng rổ | 14.500đ | 4 ngày | 5,5 ký | 8.000đ |  | Da beo |
+| Cá trắm | 15.000đ | 4,5 ngày | 8 ký | 6.500đ |  | Ngọc bích |
+| Cá dìa | 15.000đ | 2,5 ngày | 1,5 ký | 22.000đ | Đầm Phá | Ngọc trai hồng |
+| Cá hồi vân | 18.000đ | 3 ngày | 3 ký | 13.500đ | Ao Vùng Cao | Cực quang |
+| Cá tai tượng | 20.000đ | 4,5 ngày | 6 ký | 9.000đ |  | Mây phát tài |
+| Cá koi | 24.000đ | 4 ngày | 5 ký | 11.000đ | Ao Phố Hội | Mặt trời đỏ |
+| Cá hô | 25.000đ | 5,5 ngày | 9 ký | 8.000đ | Đìa Miền Tây | Vảy bạch kim |
+| Cá lăng đuôi đỏ | 26.000đ | 5 ngày | 8 ký | 8.500đ | Ao Tây Nguyên | Áo thổ cẩm |
+| Cá anh vũ | 32.000đ | 5 ngày | 3,5 ký | 21.500đ | Ao Cung Đình Huế | Áo long bào |
+| Cá chép rồng | 35.000đ | 5,5 ngày | 5 ký | 16.500đ |  | Rồng ngũ sắc |
+| Cá chình bông | 38.000đ | 5,5 ngày | 4 ký | 22.000đ | Ao Tháp Chăm | Hoa mai vàng |
+| Cá bống tượng | 42.000đ | 6 ngày | 6 ký | 16.000đ |  | Cẩm thạch |
 
 ## Cài đặt
-Nút Cài đặt nằm ở màn hình đầu và trong ao nhà mình (`js/caidat.js`).
+Nút Cài đặt (hình bánh răng) nằm bên trái ở mọi màn hình (`js/caidat.js`). Đang chơi mà bấm thì ván tạm nghỉ và được lưu.
 
 - Đổi tên ao, bật tắt nhạc và tiếng.
 - Ngôn ngữ: tiếng Việt (mặc định) hoặc tiếng Anh. Đổi xong game mở lại, dữ liệu giữ nguyên.
@@ -140,6 +144,7 @@ Mở game có mạng một lần, chờ khoảng một phút, máy sẽ lưu đ�
 | `js/luatnuoi.js` | Luật ao nuôi riêng: loài, giá, cá hiếm, lớn theo giờ thật |
 | `js/nuoi.js` | Màn hình ao nuôi riêng |
 | `js/caidat.js` | Bảng Cài đặt |
+| `js/huongdan.js` | Bảng Hướng dẫn (nút ? góc phải trên) |
 | `js/tieng.js` | Bản tiếng Anh |
 | `sw.js` | Lưu sẵn file để chơi khi mất mạng |
 | `js/cahiem.js` | Dựng hình cá hiếm (đổi màu, vây dài, đuôi to) từ hình cá thường |
