@@ -4,8 +4,9 @@
 const Dich = typeof window !== 'undefined' && window.Dich || (s => s);   // chữ theo ngôn ngữ đang chọn; máy chơi thử thì giữ tiếng Việt
 const H = 900, MAT = 318, DAY = 800;            // chiều cao, mép nước, đáy ao
 const CO = ['bot', 'giong', 'lon'];             // cá bột -> cá giống -> cá lớn
-const CAN_LON = [65, 160];                      // điểm lớn cần để lên cỡ
-const KY = { bot: 3, giong: 2.3, lon: 1.35 };   // tốc độ đói
+const CAN_LON = [65, 160], CHIA = [1 / 3, 2 / 3];   // điểm lớn cần để lên cỡ; cỡ cá bột, cá giống chiếm mấy phần thời gian lớn
+// tốc độ đói: cá bột no xong 29 giây thì báo đói (95 / 29), cá giống và cá lớn giữ đúng tỉ lệ cũ: 38 và 64 giây
+const KY = { bot: 95 / 29, giong: 95 / 29 * 2.3 / 3, lon: 95 / 29 * 1.35 / 3 };
 
 const DOI = 95;                                 // từ mức này cá báo đói và bắt đầu đếm ngược
 const HAN = { bot: 15, giong: 20, lon: 25 };    // số giây còn lại để cho ăn, quá hạn thì cá chết
@@ -116,14 +117,15 @@ const QUAI = {                                  // o: số giây ở lại; nho:
   R01: { ten: 'Rô-bốt trộm cá', mau: 560, v: 175, cua: 'mat' },   // trùm của màn 4, 8, 12, 16, 20: gom 3 con cá rồi bay lên tẩu thoát
 };
 const NHO = ['D01', 'D04', 'Q05', 'Q08'], THUONG = [...NHO, 'Q01', 'Q04', 'Q07', 'Q09', 'Q10'];   // quái nhẹ cho lượt đầu và màn đầu; quái thường của mọi màn
+// lon: ăn món này thì mấy giây từ cá bột thành cá lớn. Cá đã ăn và chưa báo đói thì lớn đều theo giây, nắng mưa hay nước đục cũng vậy
 // cả ao ăn chung một món, nâng dần năm bậc. Bậc cao: no lâu, mau lớn, cá ra tiền nhanh thêm 5% mỗi bậc
 const AN = {
   moi: [
-    { ten: 'Thức ăn cá',    anh: 'f01', bo: 26, gia: 4, nang: 0 },
-    { ten: 'Sơ ri',         anh: 'f18', bo: 34, gia: 5, nang: 180 },
-    { ten: 'Rau cải',       anh: 'f20', bo: 44, gia: 6, nang: 400 },
-    { ten: 'Sa-bô-chê',     anh: 'f13', bo: 56, gia: 7, nang: 750 },
-    { ten: 'Hủ tăng trọng', anh: 'f22', bo: 74, gia: 9, nang: 1300 },
+    { ten: 'Thức ăn cá',    anh: 'f01', bo: 26, lon: 90, gia: 4, nang: 0 },
+    { ten: 'Sơ ri',         anh: 'f18', bo: 34, lon: 75, gia: 5, nang: 180 },
+    { ten: 'Rau cải',       anh: 'f20', bo: 44, lon: 60, gia: 6, nang: 400 },
+    { ten: 'Sa-bô-chê',     anh: 'f13', bo: 56, lon: 50, gia: 7, nang: 750 },
+    { ten: 'Hủ tăng trọng', anh: 'f22', bo: 74, lon: 40, gia: 9, nang: 1300 },
   ],
 };
 const NGON = .05;
@@ -480,6 +482,7 @@ function buocCa(g, f, i, dt) {
   if (conSong(f, g) <= 0) { g.ca.splice(i, 1); g.dem.mat++; g.dem.doi++; bao(g, 'chetDoi', { x: f.x, y: f.y, ten: k.ten, ca: f }); return; }
   f.tuoi = (f.tuoi || 0) + dt;
   if (f.loai === 'C00' && f.co === 2 && f.tuoi >= HOA_RONG) { f.loai = 'C09'; f.toi = null; f.ngoc = 6; f.lo = 1.4; f.doi = Math.min(f.doi, 40); g.dem.rong = (g.dem.rong || 0) + 1; bao(g, 'hoaRong', { x: f.x, y: f.y }); return; }
+  if (f.co < 2 && f.ngon !== undefined && f.doi <= DOI && (f.lon += CAN_LON[f.co] * dt / (AN.moi[f.ngon].lon * CHIA[f.co])) >= CAN_LON[f.co]) { f.lon = 0; f.co++; f.lo = 1; if (k.san && f.co === 2) f.doi = 62; bao(g, 'lon', { x: f.x, y: f.y, co: f.co, ma: f.loai }); }
   let toc = k.v, muc = null;
   // sợ khách
   if (kh && !(kh.te > 0) && kc(f, kh) < (conSong(f, g) < 12 && g.cam.length ? 130 : NE.xa) && (f.co < 2 || kh.loai !== 'Q02')) {   // sắp chết đói mà có thức ăn thì liều đi ăn
@@ -507,10 +510,9 @@ function buocCa(g, f, i, dt) {
       f.dx = muc.x; f.dy = muc.y; toc *= 1.9 + Math.min(1, f.doi / 120);
       if (gan < co * .36) {
         const bo = AN.moi[muc.lv].bo; f.ngon = muc.lv;
-        f.lon += f.co === 0 ? bo * 1.3 : bo; f.doi = Math.max(0, Math.min(f.doi - bo - 6, 70));   // đang nguy thì một miếng là cứu được
+        f.doi = Math.max(0, Math.min(f.doi - bo - 6, 70));   // đang nguy thì một miếng là cứu được
         f.nhai = .45;
         g.cam.splice(g.cam.indexOf(muc), 1); g.dem.an++; bao(g, 'an', { x: f.x, y: f.y });
-        if (f.co < 2 && f.lon >= CAN_LON[f.co]) { f.lon = 0; f.co++; f.lo = 1; if (k.san && f.co === 2) f.doi = 62; bao(g, 'lon', { x: f.x, y: f.y, co: f.co, ma: f.loai }); }
       }
     }
   }
