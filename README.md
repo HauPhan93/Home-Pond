@@ -5,8 +5,13 @@ Game nuôi cá trong ao quê Việt Nam, chạy trên trình duyệt iPad, đi�
 ## Cách chơi
 - Chạm xuống nước để thả thức ăn. Cá bột lớn thành cá giống rồi cá lớn.
 - Cá vàng lớn đẻ trứng vàng lên cuống sen. Trứng nở ra xu, nước càng trong xu càng quý.
+- Cá đói thì hiện số đếm ngược: cá bột 15 giây, cá giống 20 giây, cá lớn 25 giây. Hết giờ mà chưa ăn thì cá chết, ăn kịp một miếng là sống.
+- Cá bống tượng lúc nhỏ ăn cám, lớn lên chỉ ăn cá bột và cá giống. Mỗi con cá ăn được đổi ra một viên kim cương.
+- Giá tiền: xu đồng 8, xu bạc 15, xu vàng 24, ngọc trắng 55, ngọc xanh 75, ngọc đỏ 100, kim cương 300.
 - Thức ăn thừa thối làm nước đục. Chạm vào cống để thay nước.
 - Khách háu ăn tới thì chạm liên tục vào nó để phun nước, cứu cá trong 8 giây.
+- Đuổi được khách thì khách rơi quà là xu và ngọc. Ghé càng muộn, màn càng cao thì quà càng lớn (`QUA` và `g.man` trong `js/luat.js`).
+- Chạm vào trứng để giục nở. Chạm gần tiền thì luôn nhặt tiền trước.
 - Thắng khi có 8 cá lớn, đủ chép, mè, trắm, rồi tiễn được Trê Cụ ra cống.
 
 ## Mã nguồn

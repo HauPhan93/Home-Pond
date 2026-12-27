@@ -23,7 +23,7 @@ function mot(k, chu, giay, gap) { if (daNhac[k]) return; daNhac[k] = 1; nhac(chu
 function chayNhac(dt) { nhacT -= dt; const n = $('nhac'); if (nhacT <= 0) { const q = hangDoi.shift(); if (q) { n.textContent = q.chu; n.className = 'co' + (q.gap ? ' gap' : ''); nhacT = q.giay; } else n.className = ''; } }
 
 /* ---------- giao diện ---------- */
-const HANG = ['C00', 'C01', 'C02', 'C03', 'E03', 'E17', 'E01', 'E18', 'cam', 'tia'];
+const HANG = ['C00', 'C01', 'C02', 'C03', 'C15', 'E03', 'E17', 'E01', 'E18', 'cam', 'tia'];
 function dungHang() {
   const h = $('hang'); h.textContent = '';
   for (const m of HANG) if (g.mo[m]) theMoi(m);
@@ -54,7 +54,7 @@ function bang(tieude, noi, nut) { $('bTen').textContent = tieude; $('bNoi').text
 function tamNghi() { if (nghi || !g) return; nghi = true; bang('Nghỉ tay', 'Cá đang chờ bạn. Mục tiêu: 8 cá lớn, có đủ chép, mè, trắm, rồi tiễn Trê Cụ ra cống.', [['Chơi tiếp', () => { nghi = false; }], ['Làm ao mới', vanMoi]]); }
 
 /* ---------- sự kiện từ luật ---------- */
-const TIENG = { baoKhach: 'bao', baoTrum: 'bao', hong: 'thoi', hangXom: 'mua', dongVien: 'trung', chamBau: 'trung', boDi: 'thua', matCa: 'thua', tha: 'cong', tien: 'cong', chuaCong: 'het' };
+const TIENG = { baoKhach: 'bao', baoTrum: 'bao', hong: 'thoi', hangXom: 'mua', dongVien: 'trung', chamBau: 'trung', chetDoi: 'thua', san: 'nuot', giuc: 'de', qua: 'ngoc', doi: 'het', matCa: 'thua', tha: 'cong', tien: 'cong', chuaCong: 'het' };
 function xuLy() {
   for (const e of g.sk) {
     Ve.suKien(e); if (e.loai === 'tha') Am.keu('vo'); else Am.keu(TIENG[e.loai] || e.loai);
@@ -62,6 +62,12 @@ function xuLy() {
       case 'mo': if (e.ma === 'rau') dungMoi(); else if (HANG.includes(e.ma) && !document.querySelector(`[data-ma=${e.ma}]`)) { theMoi(e.ma); if (e.ma !== 'C00') nhac('Mới: ' + ten(e.ma) + '. ' + mota(e.ma), 4); } break;
       case 'mua': if (e.ma === 'cam') dungMoi(); break;
       case 'an': mot('an', 'Cá ăn no sẽ lớn. Chỉ cá vàng lớn mới đẻ trứng vàng.', 5); break;
+      case 'doi': if (e.san) mot('doiSan', 'Cá bống tượng đói! Mua cá vàng bột thả xuống cho nó ăn.', 5, 1); else mot('doi' + (e.ma === 'C03'), e.ma === 'C03' ? 'Cá trắm đói! Thả rau cỏ trước khi số đếm về 0, không thì cá chết.' : 'Cá đói rồi! Cho ăn trước khi số đếm về 0, không thì cá chết.', 5, 1); break;
+      case 'qua': mot('qua', 'Đuổi được khách thì có quà! Chạm nhặt xu và ngọc nhé.', 4, 1); break;
+      case 'giuc': mot('giuc', 'Đây là trứng, chưa phải xu. Chạm để giục trứng nở nhanh hơn.', 4); break;
+      case 'san': mot('san', 'Cá bống tượng vừa ăn một con cá nhỏ. Chờ chút, nó sẽ đẻ kim cương!', 5); break;
+      case 'ngoc': if (e.ma === 'f14') mot('kc', 'Kim cương 300 xu! Chạm nhặt ngay kẻo vỡ.', 4, 1); break;
+      case 'chetDoi': nhac(e.ten + ' chết đói rồi. Thấy số đếm là phải cho ăn ngay nhé.', 3.5, 1); break;
       case 'de': mot('de', 'Trứng bám ở cuống sen. Nước càng trong, xu càng quý.', 5); break;
       case 'no': mot('no', 'Chạm vào bọt để nhặt xu trước khi bọt vỡ.', 5); break;
       case 'thoi': mot('thoi', 'Thức ăn thừa thối làm nước đục. Thả vừa đủ thôi.', 5); break;
@@ -74,8 +80,8 @@ function xuLy() {
       case 'chat': nhac('Ao chật rồi, tối đa 22 con.', 2.5); break;
       case 'chuaCong': nhac('Cống vừa mở, chờ ' + Math.ceil(g.cong) + ' giây nữa.', 2); break;
       case 'matCa': nhac('Mất một con cá rồi. Lần sau phun sớm hơn nhé.', 3); break;
-      case 'thang': { const t = Math.round(g.t), cu = luu.doc('nhanh', 0), moiKL = !cu || t < cu; if (moiKL) luu.ghi('nhanh', t); const p = x => Math.floor(x / 60) + ' phút ' + (x % 60) + ' giây'; setTimeout(() => { nghi = true; bang('Ao Nhà đầy cá!', `Trê Cụ no bụng, bơi về sông. Bạn nuôi được ${L.soLon(g)} cá lớn, cứu ${g.dem.cuu} con, trong ${p(t)}. ` + (moiKL ? 'Kỷ lục mới!' : 'Nhanh nhất: ' + p(cu) + '.'), [['Chơi lại', vanMoi]]); }, 900); break; }
-      case 'thua': setTimeout(() => { nghi = true; bang('Ao vắng quá', 'Hết cá vàng rồi. Thử thả ít cám hơn, và nhớ mở cống khi nước đục.', [['Thử lại', vanMoi]]); }, 900); break;
+      case 'thang': { const t = Math.round(g.t), cu = luu.doc('nhanh', 0), moiKL = !cu || t < cu; if (moiKL) luu.ghi('nhanh', t); const p = x => Math.floor(x / 60) + ' phút ' + (x % 60) + ' giây'; setTimeout(() => { nghi = true; bang('Ao Nhà đầy cá!', `Trê Cụ no bụng, bơi về sông. Bạn nuôi được ${L.soLon(g)} cá lớn, cứu ${g.dem.cuu} con, kiếm ${g.dem.nhat} xu, trong ${p(t)}. ` + (moiKL ? 'Kỷ lục mới!' : 'Nhanh nhất: ' + p(cu) + '.'), [['Chơi lại', vanMoi]]); }, 900); break; }
+      case 'thua': setTimeout(() => { nghi = true; bang('Ao vắng quá', 'Hết cá vàng rồi. ' + (g.dem.doi ? `Có ${g.dem.doi} con chết đói. Thấy số đếm trên đầu cá thì cho ăn ngay.` : 'Thử thả ít cám hơn, và nhớ mở cống khi nước đục.'), [['Thử lại', vanMoi]]); }, 900); break;
     }
   }
   g.sk.length = 0;
@@ -86,13 +92,15 @@ const keo = {};
 function diem(e) { const r = ao.getBoundingClientRect(); if (xoay) return [(e.clientY - r.top) / r.height * g.W, (r.right - e.clientX) / r.width * 900]; return [(e.clientX - r.left) / r.width * g.W, (e.clientY - r.top) / r.height * 900]; }
 ao.addEventListener('pointerdown', e => {
   if (nghi || !g) return; e.preventDefault(); Am.mo(); const [x, y] = diem(e); keo[e.pointerId] = 1;
-  if (L.nhat(g, x, y, 60)) return;
+  const tay = Math.max(85, 38 / s);                    // vùng chạm luôn to bằng đầu ngón tay, kể cả trên điện thoại
+  if (L.nhat(g, x, y, tay)) return;                    // tiền luôn được ưu tiên trước mọi thứ khác
+  if (!(g.khach && Math.hypot(g.khach.x - x, g.khach.y - y) < 120) && L.giucTrung(g, x, y, Math.max(56, 28 / s))) return;
   if (g.khach && g.khach.loai === 'Q02' && g.khach.tt === 'met' && Math.hypot(x - g.congX, y - g.congY) < 105) { L.moCong(g); return; }
   if (L.chamKhach(g, x, y)) return;
   if (Math.hypot(x - g.congX, y - g.congY) < 100) { L.moCong(g); return; }
   if (y > 215) L.thaMoi(g, x, Math.min(y, 640), moi);
 });
-ao.addEventListener('pointermove', e => { if (!nghi && g && keo[e.pointerId]) { const [x, y] = diem(e); L.nhat(g, x, y, 52); } });
+ao.addEventListener('pointermove', e => { if (!nghi && g && keo[e.pointerId]) { const [x, y] = diem(e); L.nhat(g, x, y, Math.max(70, 32 / s)); } });
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => delete keo[e.pointerId]);
 for (const t of ['gesturestart', 'dblclick', 'contextmenu', 'touchmove']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
 

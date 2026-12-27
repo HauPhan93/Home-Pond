@@ -21,7 +21,7 @@ button:focus-visible{outline:calc(var(--u)*5) solid #ffd75e;outline-offset:2px}
 #nutTren{position:absolute;left:calc(var(--l) + var(--u)*18);top:calc(var(--u)*90);display:flex;gap:calc(var(--u)*8)}
 #nutTren button{height:calc(var(--u)*64);min-width:calc(var(--u)*106);padding:0 calc(var(--u)*14);background:var(--kem);border:calc(var(--u)*4) solid #7a4a1f;border-radius:calc(var(--u)*18);font-weight:800;font-size:calc(var(--u)*24)}
 #hang{position:absolute;right:calc(var(--p) + var(--u)*12);top:calc(var(--u)*8);display:flex;gap:calc(var(--u)*3)}
-.the{position:relative;width:calc(var(--u)*88);height:calc(var(--u)*122);background:url(../hinh/u03.webp) center/100% 100%;animation:hien .45s cubic-bezier(.3,1.5,.6,1)}
+.the{position:relative;width:calc(var(--u)*81);height:calc(var(--u)*114);background:url(../hinh/u03.webp) center/100% 100%;animation:hien .45s cubic-bezier(.3,1.5,.6,1)}
 @keyframes hien{from{transform:translateY(-120%) rotate(-8deg)}}
 .the img{position:absolute;left:12%;top:10%;width:76%;height:50%;object-fit:contain}
 .the b{position:absolute;left:0;right:0;bottom:14%;text-align:center;font-weight:800;font-size:calc(var(--u)*25);line-height:1}
