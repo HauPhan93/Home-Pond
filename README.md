@@ -38,7 +38,7 @@ Game nuôi cá trong ao quê Việt Nam, chạy trên trình duyệt iPad, đi�
 
 | Chủng | Đồng đội |
 |---|---|
-| Tấn công | Cá cờ đâm quái, Ba ba húc quái nhả cá, Tôm càng xanh phân thân đánh quái (rảnh thì thả thức ăn), Cua đồng nhảy lên cạp quái (rảnh thì gắp thức ăn thừa), Lươn chích điện cho quái đứng im 2,5 giây, đàn 6 con Cá lìm kìm chia nhau đâm nhiều quái |
+| Tấn công | Cá cờ đâm quái, Ba ba húc quái nhả cá, Tôm càng xanh phân thân đánh quái (rảnh thì thả thức ăn), Cua đồng nhảy lên cạp quái (rảnh thì gắp thức ăn thừa), Lươn chích điện cho quái đứng im 2,5 giây rồi hồi sức 5 giây, đàn 6 con Cá lìm kìm chia nhau đâm nhiều quái |
 | Nhặt tiền | Vịt cỏ vớt tiền trên mặt nước, Ếch cốm thè lưỡi bắt tiền dưới nước |
 | Chăm ao | Trai sông lọc nước, Chuồn chuồn thả thức ăn cho cá đói |
 | Sinh lộc | Cá vàng Mẹ đẻ cá con, Ốc bươu đen đẻ hộp quà, Dộp nhả tiền ngẫu nhiên |
