@@ -24,9 +24,17 @@ const CON = {
   E18: { nghi: .16, ve(d, t, l) { const m = .03 + .035 * sin(t * 1.5 + 1); return { k: [[.5, .22, .66, .4, .04, .56, -m - l * .24], [.55, .86, .62, .24, .04, .56, l * .05]], ny: tho(t, .014) - l * .04, dy: -l * 4 }; } },
   // ---- quái ----
   // thân giữ vững, chỉ đầu, chân, càng cử động. d.da: đang lấy đà, d.lao: đang lao tới, l: vừa bắt được cá
-  D03: { nghi: .26, ve(d, t, l) { const b = t * 1.7; return { k: [
-    [.72, .22, .4, .34, .55, .62, sin(b) * .035 - d.da * .24 + d.lao * .2, d.lao * .1 - d.da * .07], [.86, .3, .2, .14, .7, .3, l * sin(t * 20) * .1],
-    [.1, .82, .24, .18, .34, .84, sin(b + 1) * .1]], ny: tho(t, .008), chui: d.doc * .25 }; } },
+  // bạch tuộc ngồi chum vẽ thành ba lớp: đầu, chum, xúc tu. Chum luôn cứng và tròn, chỉ con bạch tuộc trong chum xoay và cử động.
+  // xoay người thì thụt đầu vào chum rồi ló ra hướng kia; lấy đà thì thụt đầu vào chum, lao tới thì nhổm lên quăng hai xúc tu trước ra
+  Q08: { nghi: .24, sat: .8, ve(d, t, l) { const b = t * 1.8; return { k: [
+    [.86, .57, .2, .28, .76, .4, sin(b) * .06 + d.da * .2 - d.lao * .72 - l * .22, d.lao * .03], [.8, .69, .11, .12, .77, .57, sin(b + 1.3) * .12 + d.da * .15 - d.lao * .3 - l * .25],
+    [.15, .41, .16, .22, .28, .42, sin(b + 2.4) * .09 + d.lao * .18], [.49, .53, .07, .13, .49, .42, sin(b + 3.6) * .1]], dau: [[.46, .22, .34, .3, .48, .46, sin(b * .7) * .035 + d.lao * .07 + l * sin(t * 18) * .03]],
+    nhom: sin(b * .7 + 1) * 1.5 + d.da * 13 - d.lao * 9 - l * 4 + Math.pow(Math.abs(d.uon || 0), 1.5) * 46, chui: d.doc * .1 - d.da * .06 + d.lao * .08 }; } },
+  Q04: { nghi: .22, ve(d, t, l) { const b = d.buoc, k = .08 + .34 * d.di; return { k: [
+    [.13, .78, .07, .14, .18, .65, sin(b) * k], [.27, .8, .07, .14, .29, .64, sin(b + 2.1) * k], [.46, .8, .07, .14, .44, .63, sin(b + 4.2) * k],
+    [.68, .74, .16, .17, .55, .6, sin(t * 1.7) * .06 + d.da * .25 - d.lao * .45 - l * .3], [.88, .71, .1, .16, .82, .57, sin(t * 1.7 + 1) * .08 + d.da * .3 - d.lao * .6 - l * .45, d.lao * .06], [.77, .45, .12, .09, .7, .53, sin(t * 1.2) * .06]], ny: tho(t, .008), dy: -Math.abs(sin(b)) * 3 * d.di }; } },
+  Q05: { nghi: .24, ve(d, t, l) { const b = d.buoc * .8 + t * 1.6; return { k: [
+    [.73, .14, .16, .15, .65, .28, sin(t * 2.6) * .16 - d.lao * .5 + d.da * .3], [.52, .93, .1, .07, .52, .88, sin(b * 2) * .3]], ny: tho(t, .02) + l * .06, nx: 1 - sin(t * 2.1) * .015 - l * .04, dy: sin(b) * 7, chui: d.doc * .2 - d.da * .14 + d.lao * .16 }; } },
   Q01: { nghi: .24, ve(d, t, l) { const b = t * 2.4 + d.buoc * .5; return { k: [
     [.32, .88, .13, .15, .37, .73, .06 + sin(b) * .22 + d.lao * .4], [.63, .88, .13, .15, .59, .73, -.06 - sin(b) * .22 + d.lao * .4], [.52, .14, .13, .13, .47, .24, sin(t * 2.7) * .22]], ny: 1 + l * .05, chui: d.doc * .2 - d.da * .16 + d.lao * .2 }; } },
   R01: { nghi: .14, ve(d, t, l) { return { k: [
@@ -35,14 +43,15 @@ const CON = {
 const nho = {};
 /* xoay người: một nhịp gọn, chậm ở hai đầu, nhanh ở giữa, không lố rồi lắc lại. uon: đang ở giữa nhịp xoay */
 const XOAY = .36;
-function quay(d, huong, dt, nghi) {
+function quay(d, huong, dt, nghi, sat = 1.12) {
   if (d.h === undefined) { d.h = huong; d.p = 1; }
   if (d.h !== huong) { d.h = huong; d.p = 1 - d.p; }
   d.p = Math.min(1, d.p + dt / XOAY); const e = d.p * d.p * (3 - 2 * d.p), s = d.h > 0 ? 1 - e : e; d.uon = sin(e * PI) * -d.h;
-  const sat = 1.12, k = Math.min(s, 1 - s) * 2, g = nghi + (sat - nghi) * k; return s < .5 ? g : PI - g;   // bỏ qua lúc quay đúng chính diện, vì nhìn thẳng thì thân mỏng dính
+  const k = Math.min(s, 1 - s) * 2, g = nghi + (sat - nghi) * k; return s < .5 ? g : PI - g;   // bỏ qua lúc quay đúng chính diện, vì nhìn thẳng thì thân mỏng dính
 }
-/* hàm của ba con quái cá: há ra lúc lao tới, khép lại lúc đã ngậm mồi */
-const HAM = { D01: [[.9, .64, .16, .11, .74, .55], [.88, .42, .22, .16, .7, .54]], Q09: [[.88, .73, .18, .13, .7, .62], [.9, .5, .16, .12, .74, .58]], Q02: [[.9, .62, .16, .14, .74, .54], [.92, .45, .14, .1, .76, .52]] };
+/* hàm của mấy con quái cá: há ra lúc lao tới, khép lại lúc đã ngậm mồi */
+const HAM = { D04: [[.9, .7, .1, .08, .8, .62], [.9, .57, .17, .12, .72, .54]], Q07: [[.76, .56, .11, .08, .64, .52], [.77, .45, .11, .08, .64, .5]], Q10: [[.86, .53, .2, .035, .67, .51], [.86, .475, .2, .035, .67, .5]],
+  D01: [[.9, .64, .16, .11, .74, .55], [.88, .42, .22, .16, .7, .54]], Q09: [[.88, .73, .18, .13, .7, .62], [.9, .5, .16, .12, .74, .58]], Q02: [[.9, .62, .16, .14, .74, .54], [.92, .45, .14, .1, .76, .52]] };
 function ham(loai, id, o, dt, dang) {
   const ma = 'h' + loai + id, d = nho[ma] || (nho[ma] = { da: 0, lao: 0, ha: 0 }), b = Math.min(dt, .05), em = k => 1 - Math.exp(-k * b), [duoi, tren] = HAM[loai];
   d.da += ((o.da > 0 ? 1 : 0) - d.da) * em(14); d.lao += ((o.lao > 0 ? 1 : 0) - d.lao) * em(18); const ha = o.lao > 0 || o.hut ? 1 : o.nuot > 0 ? .5 + .5 * sin(o.nuot * 26) : o.bung.length ? .45 : 0; d.ha += (ha - d.ha) * em(16);
@@ -61,9 +70,9 @@ function dang(loai, id, o, dt, T, lam, co) {
   d.v += (v - d.v) * em(6); d.di = kep(d.v / 110, 0, 1); d.buoc += b * d.v * .085; d.l += ((lam ? 1 : 0) - d.l) * em(lam ? 22 : 8);
   d.da = (d.da || 0) + ((o.da > 0 ? 1 : 0) - (d.da || 0)) * em(14); d.lao = (d.lao || 0) + ((o.lao > 0 ? 1 : 0) - (d.lao || 0)) * em(18);
   d.doc += (kep(Math.atan2(o.vy, Math.abs(o.vx) + 60), -.7, .7) * d.di - d.doc) * em(5);
-  const t = T + d.lech; d.quay = quay(d, o.huong, b, n.nghi + .05 * sin(t * .5));
+  const t = T + d.lech; d.quay = quay(d, o.huong, b, n.nghi + .05 * sin(t * .5), n.sat);
   const r = n.ve(d, t, d.l);
-  return { x: o.x, y: o.y + (r.dy || 0), co, quay: d.quay, chui: r.chui || 0, pha: t * 5 + d.buoc, bien: r.bien || 0, cong: d.uon * .1, khop: r.k, nx: (r.nx || 1) * (1 + d.lao * .05 - d.da * .05), ny: (r.ny || 1) * (1 + d.da * .04 - d.lao * .03), luon: r.luon || 0 };
+  return { x: o.x, y: o.y + (r.dy || 0), co, quay: d.quay, chui: r.chui || 0, pha: t * 5 + d.buoc, bien: r.bien || 0, cong: d.uon * .1, khop: r.k, dau: r.dau, nhom: r.nhom || 0, nx: (r.nx || 1) * (1 + d.lao * .05 - d.da * .05), ny: (r.ny || 1) * (1 + d.da * .04 - d.lao * .03), luon: r.luon || 0 };
 }
 window.Khop = { co: l => !!CON[l], dang, ham, diem, xoa() { for (const k in nho) delete nho[k]; } };
 })();

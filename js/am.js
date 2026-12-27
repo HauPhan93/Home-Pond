@@ -31,6 +31,7 @@ const T = {
   ngoc: t => [784, 988, 1318].forEach((f, i) => not(f, t + i * .06, .4, .1)),
   mua: t => { not(392, t, .1, .18, 'triangle'); not(587, t + .09, .2, .18, 'triangle'); },
   moHop: t => [523, 659, 784, 1047, 1318].forEach((f, i) => not(f, t + i * .05, .35, .13, 'triangle')),
+  chich: t => { for (let i = 0; i < 5; i++) not(90 + (i % 2) * 70, t + i * .06, .07, .13, 'sawtooth', 0, 60); xi(t, .3, .22, 3200, 1400); },
   luoi: t => not(900, t, .12, .16, 'sine', 0, 260),
   mo: t => [440, 587, 880].forEach((f, i) => not(f, t + i * .09, .3, .13, 'triangle')),
   het: t => not(200, t, .18, .16, 'triangle', 0, 140),

@@ -37,7 +37,7 @@ void main() {
   p = vec3(p.x * c - p.z * d, p.y, p.x * d + p.z * c); m = vec3(m.x * c - m.z * d, m.y, m.x * d + m.z * c);
   huong = m; float gan = 1. / (1. - p.z * .42);        // phần gần mắt thì to hơn
   vec2 q = cho.xy + p.xy * gan * cho.z; noi = q;
-  gl_Position = vec4(q.x / khung.x * 2. - 1., 1. - q.y / khung.y * 2., 1. - (lop + clamp(p.z * .7 + .5, 0., .99)) / 32., 1.);   // mỗi con một lớp sâu riêng, tối đa 60 con
+  gl_Position = vec4(q.x / khung.x * 2. - 1., 1. - q.y / khung.y * 2., 1. - (lop + clamp(p.z * .7 + .5, 0., .99)) / 64., 1.);   // mỗi con một lớp sâu riêng, tối đa 124 con
 }`;
 const MAU = `
 precision mediump float;
@@ -128,7 +128,7 @@ function ve(ten, q) {
   const k = khoi[ten]; if (!k) return; const s = q.sac || [0, 0, 0, 0];
   gl.bindBuffer(gl.ARRAY_BUFFER, k.v); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, k.i); gl.bindTexture(gl.TEXTURE_2D, k.t);
-  gl.uniform1f(U.lop, lop = Math.min(60, lop + 1)); gl.uniform3f(U.cho, q.x, q.y, q.co); gl.uniform4f(U.boi, q.pha, q.bien, q.cong || 0, q.nhai || 0); gl.uniform2f(U.goc, q.quay, q.chui || 0);
+  gl.uniform1f(U.lop, lop = Math.min(124, lop + 1)); gl.uniform3f(U.cho, q.x, q.y, q.co); gl.uniform4f(U.boi, q.pha, q.bien, q.cong || 0, q.nhai || 0); gl.uniform2f(U.goc, q.quay, q.chui || 0);
   if (q.khop) {
     for (let i = 0; i < 6; i++) { const j = q.khop[i], o = i * 4; if (j) { VUNG[o] = j[0]; VUNG[o + 1] = j[1]; VUNG[o + 2] = j[2]; VUNG[o + 3] = j[3]; GOC[o] = j[4]; GOC[o + 1] = j[5]; GOC[o + 2] = j[6]; GOC[o + 3] = j[7] || 0; } else { VUNG[o] = VUNG[o + 1] = 9; VUNG[o + 2] = VUNG[o + 3] = 1; GOC[o + 2] = GOC[o + 3] = 0; } }
     gl.uniform4fv(U.vung, VUNG); gl.uniform4fv(U.khop, GOC); gl.uniform4f(U.than, q.nx, q.ny, q.luon, 1);

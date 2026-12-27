@@ -56,7 +56,7 @@ function dungHang() {
   dungMoi(); dungMuc();
 }
 function theMoi(m) {
-  const b = document.createElement('button'); b.className = 'the'; b.dataset.ma = m; b.innerHTML = '<img alt=""><b></b>' + (L.CA[m] ? `<img class="ra" src="hinh/${L.CA[m].tien}.webp" alt="">` : ''); const h = $('hang'), sau = [...h.children].find(x => HANG.indexOf(x.dataset.ma) > HANG.indexOf(m)); h.insertBefore(b, sau || null);
+  const b = document.createElement('button'); b.className = 'the'; b.dataset.ma = m; b.innerHTML = '<img alt=""><b></b>' + (L.CA[m] ? `<img class="ra" src="${Ve.hinh(L.CA[m].tien)}" alt="">` : ''); const h = $('hang'), sau = [...h.children].find(x => HANG.indexOf(x.dataset.ma) > HANG.indexOf(m)); h.insertBefore(b, sau || null);
   b.addEventListener('click', () => { Am.mo(); if (nghi) return; if (!L.mua(g, m)) { const t = $('tien'); t.classList.remove('thieu'); void t.offsetWidth; t.classList.add('thieu'); nhac(ten(m) + ': ' + mota(m), 2.5); } });
 }
 const bacKe = m => m === 'tia' ? L.TIA[g.tiaLv + 1] : L.AN[m][g.anLv[m] + 1];
@@ -87,7 +87,7 @@ const so = n => n.toLocaleString('vi-VN');
 /* điều kiện của màn: phần đầu phải xong mới qua màn, phần sau mỗi thứ một sao. ngan: số đang có, cho bảng; nho: chữ cho danh sách bên trái */
 function dieuKien(g) {
   const m = L.muc(g), v = m.viec, [q, t, k] = m.cham;
-  const qua = [{ chu: `Giữ ao đủ ${g.dai / 60} phút`, dat: m.con <= 0 }, { chu: `Qua ${m.luot} lượt quái`, dat: m.qua >= m.luot }];
+  const qua = [{ chu: `Giữ ao đủ ${String(g.dai / 60).replace('.', ',')} phút`, dat: m.con <= 0 }, { chu: `Qua ${m.luot} lượt quái`, dat: m.qua >= m.luot }];
   if (v) qua.push({ ma: 'nv', chu: `${{ lon: 'Nuôi', loai: 'Nuôi', kc: 'Nhặt', du: 'Nuôi đủ' }[g.m.nv.kieu]} ${v.can} ${v.ten}`, nho: `${v.co}/${v.can} ${v.ten}`, dat: v.xong });
   return { qua, sao: [{ ma: 'quai', nho: `${q.co}/${q.can} quái`, chu: `Đuổi được ${q.can} con quái`, ngan: `${q.co}/${q.can} quái`, dat: q.dat }, { ma: 'tien', nho: `${so(t.can)} xu`, chu: `Còn lại ${so(t.can)} xu`, ngan: `${so(t.co)}/${so(t.can)} xu`, dat: t.dat }, { ma: 'ky', nho: `${Math.floor(k.co)}/${k.can} ký`, chu: `Cân cá đủ ${k.can} ký`, ngan: `${so(k.co)}/${k.can} ký`, dat: k.dat }] };
 }
@@ -127,18 +127,20 @@ function bang(tieude, noi, nut, coTieng, them) { $('nTieng').hidden = !coTieng; 
 function tamNghi() { if (nghi || !g) return; nghi = true; giauCanh(); luuVan(); bang('Nghỉ tay', `Màn ${g.man}, ${g.m.ten}. Ván này được tự lưu.`, [['Chơi tiếp', () => { nghi = false; }], ['Màn khác', moChon]], 1, bangViec()); }
 
 /* ---------- sự kiện từ luật ---------- */
-const TIENG = { baoKhach: 'bao', gap: 'an', huc: 'trung', hong: 'thoi', hangXom: 'mua', dongVien: 'trung', chamBau: 'trung', chetDoi: 'thua', san: 'nuot', giuc: 'de', qua: 'ngoc', nuocTrong: 'het', duc: 'thoi', doi: 'het', matCa: 'thua', tha: 'cong', deCa: 'lon', deHop: 'de', nhaTien: 'no', phanThan: 'lon', congKet: 'het', robotChay: 'bao', robotRoi: 'lon', robotThoat: 'thua', troi: 'mo', hoaRong: 'lon', thuoc: 'mua', conThuoc: 'het', tien: 'cong', chuaCong: 'het' };
+const TIENG = { cap: 'trung', tha2: 'moi', baoKhach: 'bao', gap: 'an', huc: 'trung', hong: 'thoi', hangXom: 'mua', dongVien: 'trung', chamBau: 'trung', chetDoi: 'thua', san: 'nuot', giuc: 'de', qua: 'ngoc', nuocTrong: 'het', duc: 'thoi', doi: 'het', matCa: 'thua', tha: 'cong', deCa: 'lon', deHop: 'de', nhaTien: 'no', phanThan: 'lon', congKet: 'het', robotChay: 'bao', robotRoi: 'lon', robotThoat: 'thua', troi: 'mo', hoaRong: 'lon', thuoc: 'mua', conThuoc: 'het', tien: 'cong', chuaCong: 'het' };
 function xuLy() {
   for (const e of g.sk) {
     Ve.suKien(e); if (e.loai === 'tha') Am.keu('vo'); else Am.keu(TIENG[e.loai] || e.loai);
     switch (e.loai) {
       case 'mo': if (HANG.includes(e.ma) && !document.querySelector(`[data-ma=${e.ma}]`)) { theMoi(e.ma); if (e.ma !== 'C00') nhac('Mới: ' + ten(e.ma) + '. ' + mota(e.ma), 4); } else if (e.ma === 'moi') mot('nang', 'Có thể nâng thức ăn rồi. Bấm nút Nâng cấp ở bên phải.', 5); else if (e.ma === 'tia') mot('nangSung', 'Súng nước nâng được rồi. Bấm Nâng cấp để quái mau chạy.', 5); break;
       case 'mua': if (L.AN[e.ma]) dungMoi(); break;
-      case 'hoaRong': mot('hoaRong', 'Cá vàng nuôi đủ 7 phút đã hoá rồng! Từ giờ nó nhả xu vàng.', 6, 1); break;
+      case 'hoaRong': mot('hoaRong', 'Cá vàng nuôi đủ 5 phút đã hoá rồng! Từ giờ nó nhả xu vàng.', 6, 1); break;
       case 'thuoc': nhac(`${L.THUOC[e.ma].ten}: ${L.THUOC[e.ma].sp} trong ${L.THUOC[e.ma].giay} giây.`, 3); break;
       case 'conThuoc': nhac(`${L.THUOC[e.ma].ten} còn tác dụng ${Math.ceil(g.thuoc[e.ma])} giây nữa.`, 2); break;
       case 'deHop': mot('deHop', 'Ốc bươu đẻ hộp quà! Chạm vào hộp để mở.', 5, 1); break;
       case 'deCa': mot('deCa', 'Cá vàng Mẹ vừa đẻ cá con. Nhớ cho cá bé ăn nhé.', 5); break;
+      case 'chich': mot('chich', 'Lươn chích điện! Quái đứng im 2,5 giây, phun nước lẹ lên.', 5); break;
+      case 'tha2': mot('tha2', 'Chuồn chuồn thả đồ ăn phụ bạn. Cá đông thì bạn vẫn phải cho ăn thêm.', 5); break;
       case 'nhaTien': mot('nhaTien', 'Dộp nhả tiền! Mỗi lần một loại khác nhau, có khi ra vàng thỏi.', 5); break;
       case 'congKet': nhac('Màn này cống bị kẹt, dùng chổi quét nhé.', 2.5); break;
       case 'an': mot('an', 'Cá ăn no sẽ lớn. Chỉ cá vàng lớn mới đẻ trứng vàng.', 5); break;
@@ -154,7 +156,7 @@ function xuLy() {
       case 'no': mot('no', 'Chạm vào bọt để nhặt xu trước khi bọt vỡ.', 5); break;
       case 'thoi': mot('thoi', 'Thức ăn thừa thối làm nước đục. Thả vừa đủ thôi.', 5); break;
       case 'baoKhach': canhBao(); break;
-      case 'vao': if (e.i) break; if (e.lac) { nhac('Mưa làm quái lạc vào ao! Phun nước đuổi nó.', 4, 1); break; } if (e.ma === 'R01') { nhac('Rô-bốt trộm cá! Phun nước liên tục cho nó hỏng máy.', 6, 1); break; } nhac(g.quai.length > 1 || g.dot[g.luot - 1].length > 1 ? 'Cả đàn quái nhảy vào ao! Phun con đang ngậm cá trước.' : { D01: 'Cá lóc! Chạm liên tục vào nó để phun nước.', D03: 'Rắn nước! Chạm liên tục vào nó để phun nước.', Q09: 'Răng Sún bơi rất nhanh! Chạm liên tục để phun nước.', Q01: 'Tí Tách! Phun nước cho nó mệt, rồi chạm vào nó 3 lần.', Q02: 'Trê Cụ! Phun cho cụ mệt, rải thức ăn dụ về cống, rồi mở cống.' }[e.ma], e.ma === 'Q02' ? 7 : 5, 1); break;
+      case 'vao': if (e.i) break; if (e.lac) { nhac('Mưa làm quái lạc vào ao! Phun nước đuổi nó.', 4, 1); break; } if (e.ma === 'R01') { nhac('Rô-bốt trộm cá! Phun nước liên tục cho nó hỏng máy.', 6, 1); break; } nhac(g.quai.length > 1 || g.dot[g.luot - 1].length > 1 ? 'Cả đàn quái nhảy vào ao! Phun con đang ngậm cá trước.' : { Q08: 'Bạch Tuộc Chum rớt xuống ao! Chạm liên tục vào nó để phun nước.', Q09: 'Răng Sún bơi rất nhanh! Chạm liên tục để phun nước.', Q10: 'Cá mõm dài phóng rất nhanh! Chạm liên tục để phun nước.', Q07: 'Cá mặt trăng bơi chậm mà lì đòn! Phun nước liên tục.', Q04: 'Cua Đá bò dưới đáy, mai cứng lắm! Phun nước liên tục.', Q01: 'Tí Tách! Phun nước cho nó mệt, rồi chạm vào nó 3 lần.', Q02: 'Trê Cụ! Phun cho cụ mệt, rải thức ăn dụ về cống, rồi mở cống.' }[e.ma] || L.DICH_TEN[e.ma] + '! Chạm liên tục vào nó để phun nước.', e.ma === 'Q02' ? 7 : 5, 1); break;
       case 'robotChay': nhac('Rô-bốt ôm cá bay lên! Bắn thật nhanh để nó làm rơi cá.', 5, 1); break;
       case 'robotRoi': nhac('Giỏi quá! Rô-bốt làm rơi hết cá rồi.', 3, 1); break;
       case 'robotThoat': nhac(`Rô-bốt cuỗm mất ${e.so} con cá. Nó sẽ quay lại đó!`, 4, 1); break;
@@ -218,10 +220,10 @@ function moChon() {                                    // bảng 20 màn
 function moBan() { nghi = true; $('dsMan').hidden = true; $('chon').hidden = false; $('hud').hidden = true; hienChon(); }
 function hienChon() {
   const du = doi.length === L.SO_DOI, m = L.MAN[man - 1];
-  $('cMan').textContent = `Màn ${man}: ${m.ten}`; $('cMo').textContent = `${m.sp} ${L.daiMan(man) / 60} phút, 5 lượt quái.`;
+  $('cMan').textContent = `Màn ${man}: ${m.ten}`; $('cMo').textContent = `${m.sp} ${L.daiMan(man) / 60} phút, ${L.soLuot(man)} lượt quái.`.replace('.5 phút', ',5 phút');
   $('cVao').disabled = !du; $('cVao').textContent = du ? 'Vào ao' : 'Chọn ' + (L.SO_DOI - doi.length) + ' bạn';
   if (!$('cBan').children.length) for (const c in L.CHUNG) {
-    const k = L.CHUNG[c], o = document.createElement('section'); o.className = c; o.style.setProperty('--m', k.mau); o.innerHTML = `<h3>${k.ten}</h3><div></div>`; $('cBan').append(o);
+    const k = L.CHUNG[c], o = document.createElement('section'); o.className = c; o.style.setProperty('--m', k.mau); o.style.setProperty('--n', Object.values(L.BAN).filter(x => x.chung === c).length); o.innerHTML = `<h3>${k.ten}</h3><div></div>`; $('cBan').append(o);
     for (const m in L.BAN) if (L.BAN[m].chung === c) {
       const b = document.createElement('button'); b.dataset.ma = m; b.innerHTML = `<img src="hinh/${m}.webp" alt=""><b>${L.BAN[m].ten}</b><span>${L.BAN[m].sp}</span>`;
       b.onclick = () => { Am.mo(); if (doi.includes(m)) doi = doi.filter(x => x !== m); else { if (doi.length >= L.SO_DOI) doi.shift(); doi.push(m); } Am.keu('nhat'); hienChon(); };   // chọn bạn thứ tư thì thay bạn chọn đầu tiên

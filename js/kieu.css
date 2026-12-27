@@ -138,16 +138,17 @@ button:focus-visible{outline:calc(var(--u)*5) solid #ffd75e;outline-offset:2px}
 #cDau h2{font-weight:800;font-size:calc(var(--u)*60);line-height:1}
 #cDau button{width:calc(var(--u)*84);height:calc(var(--u)*84);border-radius:50%;background:var(--kem);color:var(--muc);font-weight:800;font-size:calc(var(--u)*60);line-height:1}
 #cMo{font-size:calc(var(--u)*30);text-align:center}
-#cBan{display:grid;grid-template-columns:auto auto;gap:calc(var(--u)*12) calc(var(--u)*16)}
-#cBan .loc{order:1}
-#cBan .don{order:2}
+/* chủng tấn công đông nhất nằm riêng hàng trên, ba chủng kia chung hàng dưới; ô tự co theo bề ngang màn hình */
+#cBan{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:calc(var(--u)*12);width:min(100% - var(--u)*16,var(--u)*1560)}
+#cBan section{grid-column:span var(--n);min-width:0}
+#cBan .danh{grid-column:1/-1}
 #cBan section{border-radius:calc(var(--u)*26);background:color-mix(in srgb,var(--m) 60%,#0f2a25);padding:calc(var(--u)*8) calc(var(--u)*10) calc(var(--u)*12)}
 #cBan h3{font-weight:800;font-size:calc(var(--u)*32);text-align:center;line-height:1.25}
-#cBan section div{display:grid;grid-auto-flow:column;grid-auto-columns:calc(var(--u)*204);gap:calc(var(--u)*10)}
-#cBan button{position:relative;height:calc(var(--u)*236);padding:calc(var(--u)*6) calc(var(--u)*8);background:var(--kem);color:var(--muc);border:calc(var(--u)*6) solid var(--m);border-radius:calc(var(--u)*22);display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
-#cBan img{width:calc(var(--u)*108);height:calc(var(--u)*108);object-fit:contain}
-#cBan b{font-weight:800;font-size:calc(var(--u)*28);line-height:1.1;white-space:nowrap}
-#cBan span{font-size:calc(var(--u)*24);line-height:1.12;text-wrap:balance;text-align:center}
+#cBan section div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:calc(var(--u)*8)}
+#cBan button{position:relative;height:calc(var(--u)*236);padding:calc(var(--u)*5) calc(var(--u)*4);background:var(--kem);color:var(--muc);border:calc(var(--u)*6) solid var(--m);border-radius:calc(var(--u)*22);display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+#cBan img{width:calc(var(--u)*100);height:calc(var(--u)*92);object-fit:contain}
+#cBan b{font-weight:800;font-size:calc(var(--u)*24);letter-spacing:-.01em;line-height:1.1;white-space:nowrap}
+#cBan span{font-size:calc(var(--u)*23);line-height:1.1;text-wrap:balance;text-align:center}
 #cBan button.co{border-color:#ffc93c;background:#fff9c9;box-shadow:0 0 0 calc(var(--u)*5) #ffc93c}
 #cBan button.co::after{content:"✓";position:absolute;right:calc(var(--u)*6);top:calc(var(--u)*6);width:calc(var(--u)*46);height:calc(var(--u)*46);border-radius:50%;background:#3f9c5a;color:#fff;font:800 calc(var(--u)*32)/1.45 system-ui,sans-serif;text-align:center}
 /* bảng 20 màn */

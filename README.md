@@ -4,27 +4,29 @@ Game nuôi cá trong ao quê Việt Nam, chạy trên trình duyệt iPad, đi�
 
 ## Cách chơi
 - Chạm xuống nước để thả thức ăn. Cá bột lớn thành cá giống rồi cá lớn.
-- Có 20 màn, mỗi màn một nét chơi riêng (mưa, đêm, nước xiết, cống kẹt, nhiệm vụ nuôi cá...), khai báo trong `MAN` ở `js/luat.js`. Màn 1 dài 20 phút, mỗi màn sau thêm 1 phút. Màn nào cũng có 5 lượt quái, lượt cuối có Trê Cụ, màn sau đông và khoẻ hơn.
+- Có 20 màn, mỗi màn một nét chơi riêng (mưa, đêm, nước xiết, cống kẹt, nhiệm vụ nuôi cá...), khai báo trong `MAN` ở `js/luat.js`. Màn 1 tới 5 dài 8 phút, từ màn 6 mỗi màn thêm 1,5 phút (`DAI`, `THEM`). Màn thường có 3 lượt quái, lượt cuối có Trê Cụ; màn có rô-bốt có 5 lượt (`LUOT`). Quái tới càng trễ thì càng khoẻ (`bac`), màn sau đông hơn.
 - Ngày 3 phút rồi đêm 3 phút; nắng 2 phút rồi mưa 2 phút. Nắng ban ngày làm cá đói nhanh gấp 1,25; mưa thì có thể có quái lạc vào ao. Mặt nước là một hàng cột nước nối nhau (`dapNuoc`, `nuoc` trong `js/ve.js`): giọt mưa hay cá rơi xuống đâu thì gợn sóng ở đó.
 - Màn 4, 8, 12, 16, 20 có trùm rô-bốt trộm cá (hình `hinh/R01.webp`). Nó gom 3 con cá rồi bay lên, bắn đủ mạnh lúc đó thì nó làm rơi hết cá.
 - Chấm sao: mỗi điều kiện đạt lúc hết màn được một sao, qua màn thì ít nhất một sao. Ba điều kiện là số quái đuổi được, số tiền còn lại, số ký cá trong ao. Mức của từng màn nằm trong `SAO` ở `js/luat.js`, cân nặng từng loài ở `CAN`.
 - Trước khi vào màn có bảng ghi điều kiện qua màn và điều kiện lấy sao. Trong lúc chơi, danh sách nhỏ bên trái tự tick khi đủ và tự bỏ tick khi tụt xuống.
 - Ao nuôi tối đa 38 con (màn Ao nhỏ 13 con). Đông hơn 22 con (`DONG`) thì mỗi con ra tiền chậm lại.
-- Ban đêm có đèn bão ở đầu nhà rọi xuống ao và ánh trăng chiếu thành vệt trong nước.
+- Ban đêm, kể cả đêm mưa, có đèn bão ở đầu nhà rọi xuống ao và ánh trăng chiếu thành vệt trong nước.
+- Cá thấy quái thì tìm hướng trống mà né, nhưng luôn bơi chậm hơn quái rượt (`NE`, `duongNe`).
 - Quái rượt cá thì khựng lại lấy đà, lao tới rồi mới ngậm được (`VO` trong `js/luat.js`).
+- Quái thường có 9 loại: cá lóc, cá lau kiếng, Bông Gòn, Bạch Tuộc Chum, Tí Tách, Cua Đá, cá mặt trăng, Răng Sún, cá mõm dài. Mỗi ván bốc từ một túi trộn đều (`xepDot`) nên không lặp hoài một con. Màn sau thêm quái dần (`TANG`), nhiều nhất 5 con một lượt, tính cả trùm (`NHIEU`).
 - Quái phải chạm nước thì súng mới bắn trúng.
-- Trước mỗi màn, chọn 3 trong 10 đồng đội, chia bốn chủng, không tốn tiền:
+- Trước mỗi màn, chọn 3 trong 13 đồng đội, chia bốn chủng, không tốn tiền:
 
 | Chủng | Đồng đội |
 |---|---|
-| Tấn công | Cá cờ đâm quái, Ba ba húc quái nhả cá, Tôm càng xanh phân thân đánh quái (ao yên thì thả thức ăn) |
+| Tấn công | Cá cờ đâm quái, Ba ba húc quái nhả cá, Tôm càng xanh phân thân đánh quái (rảnh thì thả thức ăn), Cua đồng nhảy lên cạp quái (rảnh thì gắp thức ăn thừa), Lươn chích điện cho quái đứng im 2,5 giây, đàn 6 con Cá lìm kìm chia nhau đâm nhiều quái |
 | Nhặt tiền | Vịt cỏ vớt tiền trên mặt nước, Ếch cốm thè lưỡi bắt tiền dưới nước |
-| Làm sạch ao | Trai sông lọc nước, Cua đồng gắp thức ăn thừa |
+| Chăm ao | Trai sông lọc nước, Chuồn chuồn thả thức ăn cho cá đói |
 | Sinh lộc | Cá vàng Mẹ đẻ cá con, Ốc bươu đen đẻ hộp quà, Dộp nhả tiền ngẫu nhiên |
 
 - Cả ao ăn chung một món, nâng dần năm bậc: Thức ăn cá, Sơ ri, Rau cải, Sa-bô-chê, Hủ tăng trọng (`AN` trong `js/luat.js`). Riêng cá bống tượng lớn chỉ ăn cá con.
 - Hai lọ thuốc hỗ trợ (`THUOC`): Thuốc no lâu (90 giây, cá lâu đói gấp đôi) và Thuốc mau ra tiền (60 giây, ra tiền nhanh gấp rưỡi). Ao đông cá thì tốn nhiều thuốc hơn.
-- Cá vàng nuôi đủ 7 phút (`HOA_RONG`) và đã lớn thì hoá thành cá chép hoá rồng (`hinh/C09_lon.webp`), nhả xu vàng.
+- Cá vàng nuôi đủ 5 phút (`HOA_RONG`) và đã lớn thì hoá thành cá chép hoá rồng (`hinh/C09_lon.webp`), nhả xu vàng.
 
 - Mỗi loài cá ra một loại tiền, cá càng đắt tiền càng quý:
 
