@@ -70,12 +70,11 @@ const MUC = 8;   // số cá lớn để được sao thứ hai
 
 function taoVan(W, seed, chon) {
   chon = chon || {};
-  let s = (seed || 1) >>> 0;
   const g = {
-    W, H, MAT, DAY, man: Math.max(1, chon.man || 1), dai: daiMan(Math.max(1, chon.man || 1)), t: 0, tien: 200, trong: 92, ca: [], cam: [], trung: [], bot: [], ban: [],
+    s: (seed || 1) >>> 0, W, H, MAT, DAY, man: Math.max(1, chon.man || 1), dai: daiMan(Math.max(1, chon.man || 1)), t: 0, tien: 200, trong: 92, ca: [], cam: [], trung: [], bot: [], ban: [],
     quai: [], bao: null, lanKhach: 0, luot: 0, vang: 0, camLv: 0, tiaLv: 0, cong: 0, congMo: 0,
     pha: 'choi', mo: {}, sk: [], id: 1, dem: { an: 0, nhat: 0, vo: 0, hong: 0, mat: 0, doi: 0, moi: 0, qua: 0, quet: 0, duoi: 0, cuu: 0, thua: 0 },
-    r() { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; },
+    r() { const s = g.s = (g.s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; },
   };
   g.cho = [];
   for (let i = 0; i < 6; i++) {
@@ -439,6 +438,23 @@ function vaoKhach(g, ma, i) {
     vx: 0, vy: 0, huong: ma === 'Q02' ? 1 : -1, mau, max: mau, tt: 'san', t: 0, an: 0, bung: [], nghi: (ma === 'Q01' ? 3 : 1.5) + i * .8, dau: 0, cham: 0, metT: 0, hut: 0, chuKy: 0 });
   bao(g, 'vao', { ma, x: g.quai[g.quai.length - 1].x, i });
 }
+/* tự lưu: đổi ván đang chơi thành chữ và ngược lại. Đổi luật làm ván cũ không chạy được nữa thì tăng BAN_LUU */
+const BAN_LUU = 1;
+function dongGoi(g) {
+  const so = c => c ? g.cho.indexOf(c) : -1, ca = f => Object.assign({}, f, { toi: so(f.toi) });
+  return JSON.stringify(Object.assign({}, g, { luuBan: BAN_LUU, sk: [], ca: g.ca.map(ca),
+    cho: g.cho.map(c => Object.assign({}, c, { trung: null })), trung: g.trung.map(e => Object.assign({}, e, { cho: so(e.cho) })),
+    quai: g.quai.map(k => Object.assign({}, k, { bung: k.bung.map(m => ({ ca: ca(m.ca), t: m.t })) })) }));
+}
+function moGoi(chu) {
+  try {
+    const d = JSON.parse(chu); if (!d || d.luuBan !== BAN_LUU || d.pha !== 'choi' || !(d.W > 0)) return null;
+    const g = Object.assign(taoVan(d.W, 1, { man: d.man }), d), noi = f => { f.toi = g.cho[f.toi] || null; };
+    g.ca.forEach(noi); g.quai.forEach(k => k.bung.forEach(m => noi(m.ca)));
+    g.trung.forEach(e => { e.cho = g.cho[e.cho]; e.cho.trung = e; });
+    return g;
+  } catch (e) { return null; }
+}
 const DICH_TEN = {}; for (const m in QUAI) DICH_TEN[m] = QUAI[m].ten;
-root.Luat = { taoVan, dangDanh, SO_DOI, DAI, LUOT, QUAI, daiMan, timQuai,  buoc, thaMoi, mua, gia, moCong, nhat, quet, giucTrung, chamKhach, muc, bacNuoc, soLon, CA, BAN, CAM, BOT, RAU, CHOI, TIA, DICH_TEN, CUU, DOI, HAN, TIEN, conSong, MUC, H, MAT, DAY, CO };
+root.Luat = { taoVan, dongGoi, moGoi, dangDanh, SO_DOI, DAI, LUOT, QUAI, daiMan, timQuai,  buoc, thaMoi, mua, gia, moCong, nhat, quet, giucTrung, chamKhach, muc, bacNuoc, soLon, CA, BAN, CAM, BOT, RAU, CHOI, TIA, DICH_TEN, CUU, DOI, HAN, TIEN, conSong, MUC, H, MAT, DAY, CO };
 })(typeof module !== 'undefined' && module.exports ? module.exports : window);

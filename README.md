@@ -28,6 +28,7 @@ Game nuôi cá trong ao quê Việt Nam, chạy trên trình duyệt iPad, đi�
 - Quái sắp tới thì hiện bảng dấu chấm than và màn hình giật, không cho biết là quái nào. Máy đặt chế độ giảm chuyển động thì không giật.
 - Lần đầu chơi, game hỏi tên để đổi thành "Ao nhà của ...". Tên chỉ lưu trên máy của người chơi.
 - Nước đục (dưới 70) làm cá mau đói hơn, tối đa 1,6 lần, và ra tiền chậm hơn, tối đa còn một nửa. Cống thay nước miễn phí nhưng phải chờ; chổi quét dùng ngay, 15 xu một nhát.
+- Game tự lưu ván đang chơi mỗi 5 giây và khi rời trang, chỉ trên máy của người chơi. Mở lại thì được chơi tiếp.
 - Qua màn khi giữ ao đủ giờ và đuổi hết 5 lượt quái. Thêm một sao nếu có 8 cá lớn, thêm một sao nữa nếu đủ 7 loài cá lớn. Thua khi ao không còn con cá nào.
 
 ## Mã nguồn
