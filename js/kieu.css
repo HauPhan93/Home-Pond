@@ -14,12 +14,12 @@ button:focus-visible{outline:calc(var(--u)*5) solid #ffd75e;outline-offset:2px}
 #ao{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hud,#mo,#phu,#chon{position:absolute;inset:0;pointer-events:none}
 #hud button,#mo button,#phu,#nang{pointer-events:auto}
-#tien{position:absolute;left:calc(var(--l) + var(--u)*172);top:calc(var(--u)*10);width:calc(var(--u)*230);height:calc(var(--u)*72);background:url(../hinh/u01.webp) center/100% 100%;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*8)}
+#tien{position:absolute;left:calc(var(--l) + var(--u)*94);top:calc(var(--u)*10);width:calc(var(--u)*230);height:calc(var(--u)*72);background:url(../hinh/u01.webp) center/100% 100%;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*8)}
 #tien img{width:calc(var(--u)*44)}
 #tien b{font-weight:800;font-size:calc(var(--u)*38);font-variant-numeric:tabular-nums;transform:translateY(8%)}
 #tien.thieu{animation:lac .35s}
 @keyframes lac{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-#nNghi{position:absolute;left:calc(var(--l) + var(--u)*410);top:calc(var(--u)*10);width:calc(var(--u)*72);height:calc(var(--u)*72);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*9);background:var(--kem);border:calc(var(--u)*5) solid #7a4a1f;border-radius:calc(var(--u)*20)}
+#nNghi{position:absolute;left:calc(var(--l) + var(--u)*332);top:calc(var(--u)*10);width:calc(var(--u)*72);height:calc(var(--u)*72);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*9);background:var(--kem);border:calc(var(--u)*5) solid #7a4a1f;border-radius:calc(var(--u)*20)}
 #nNghi i{width:calc(var(--u)*11);height:calc(var(--u)*32);border-radius:calc(var(--u)*4);background:#7a4a1f}
 #nTieng{background:var(--kem);border:calc(var(--u)*4) solid #7a4a1f;border-radius:calc(var(--u)*22);padding:calc(var(--u)*8) calc(var(--u)*28);font-weight:800;font-size:calc(var(--u)*28);min-height:calc(var(--u)*70)}
 #hang{position:absolute;right:calc(var(--p) + var(--u)*12);top:calc(var(--u)*8);display:flex;align-items:flex-start;left:calc(var(--l) + var(--u)*606);justify-content:flex-end;gap:calc(var(--u)*3);pointer-events:none}
@@ -30,7 +30,7 @@ button:focus-visible{outline:calc(var(--u)*5) solid #ffd75e;outline-offset:2px}
 .the b{position:absolute;left:0;right:0;bottom:15.5%;text-align:center;font-weight:800;font-size:calc(var(--u)*29);font-size:min(var(--u)*29,29cqw);line-height:1}
 .the.kho{filter:saturate(.35) brightness(.82)}
 .the:active{transform:scale(.93)}
-#muc{position:absolute;left:calc(var(--l) + var(--u)*490);top:calc(var(--u)*10);width:calc(var(--u)*108);height:calc(var(--u)*72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2);background:#fff4d8ee;border-radius:calc(var(--u)*20);font-size:calc(var(--u)*25);line-height:1.1;white-space:nowrap}
+#muc{position:absolute;left:calc(var(--l) + var(--u)*412);top:calc(var(--u)*10);width:calc(var(--u)*108);height:calc(var(--u)*72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2);background:#fff4d8ee;border-radius:calc(var(--u)*20);font-size:calc(var(--u)*25);line-height:1.1;white-space:nowrap}
 #muc span{position:relative;display:flex;align-items:center;font-weight:800}
 #muc .gio{font-variant-numeric:tabular-nums;font-size:calc(var(--u)*30)}
 #nuoc{position:absolute;left:calc(var(--l) + var(--u)*18);top:calc(var(--u)*92);display:flex;align-items:center;gap:calc(var(--u)*8);background:#fff4d8ee;border-radius:calc(var(--u)*16);padding:calc(var(--u)*4) calc(var(--u)*12);height:calc(var(--u)*46);font-size:calc(var(--u)*24)}
@@ -314,5 +314,6 @@ html[lang=en] .the span{font-size:17cqw}
 #mHang #nTiem,#nLai{width:calc(var(--u)*290);height:calc(var(--u)*110);font-size:calc(var(--u)*38)}
 /* nút quay lại nằm ngay cạnh bánh răng */
 .nutVe{position:absolute;left:calc(var(--l) + var(--u)*98);top:calc(var(--u)*12);width:calc(var(--u)*76);height:calc(var(--u)*76);display:flex;align-items:center;justify-content:center;padding-bottom:calc(var(--u)*14);pointer-events:auto;z-index:1;text-shadow:0 calc(var(--u)*2) calc(var(--u)*8) #3a200c8c}
-#hud .nutVe{left:calc(var(--l) + var(--u)*92);top:calc(var(--u)*8)}#hud .nutVe::after,#hud .nutCai::after{inset:calc(var(--u)*-8) calc(var(--u)*-3)}#tDau .nutVe{position:relative;flex:none;left:auto;top:auto;margin-left:calc(var(--u)*-18)}
-#phu .nutVe{left:calc(var(--l) + var(--u)*92);top:calc(var(--u)*8)}#tDau .nutCai svg{filter:drop-shadow(0 0 calc(var(--u)*4) #ffe9b8b0)}
+/* trong màn chơi: bánh răng, xu, tạm nghỉ, đồng hồ, rồi mới tới nút quay lại */
+#hud .nutVe{left:calc(var(--l) + var(--u)*522);top:calc(var(--u)*8)}#hud .nutVe::after,#hud .nutCai::after{inset:calc(var(--u)*-8) calc(var(--u)*-3)}#tDau .nutVe{position:relative;flex:none;left:auto;top:auto;margin-left:calc(var(--u)*-18)}
+#phu .nutVe{left:calc(var(--l) + var(--u)*522);top:calc(var(--u)*8)}#tDau .nutCai svg{filter:drop-shadow(0 0 calc(var(--u)*4) #ffe9b8b0)}
