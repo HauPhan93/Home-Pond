@@ -44,7 +44,7 @@ Game nuôi cá trong ao quê Việt Nam, chạy trên trình duyệt iPad, đi�
 | Sinh lộc | Cá vàng Mẹ đẻ cá con, Ốc bươu đen đẻ hộp quà, Dộp nhả tiền ngẫu nhiên |
 
 - Cả ao ăn chung một món, nâng dần năm bậc: Thức ăn cá, Sơ ri, Rau cải, Sa-bô-chê, Hủ tăng trọng (`AN` trong `js/luat.js`). Riêng cá bống tượng lớn chỉ ăn cá con.
-- Hai lọ thuốc hỗ trợ (`THUOC`): Thuốc no nê (90 giây, cá no lâu thêm 15%) và Thuốc tăng sản lượng (60 giây, ra tiền nhanh gấp rưỡi). Ao đông cá thì tốn nhiều thuốc hơn.
+- Hai lọ thuốc hỗ trợ (`THUOC`): Thuốc no nê (90 giây, cá no lâu thêm 30%) và Thuốc tăng sản lượng (60 giây, ra tiền thêm 25%; cá trong ao lúc đó nặng thêm 10% ký, giữ tới hết màn, mỗi con một lần). Ao đông cá thì tốn nhiều thuốc hơn.
 - Cá vàng nuôi đủ 5 phút (`HOA_RONG`) và đã lớn thì hoá thành cá chép rồng (`hinh/C09_lon.webp`), nhả xu vàng.
 
 - Mỗi loài cá ra một loại tiền, cá càng đắt tiền càng quý. Cứ qua 3 màn lại có thêm một loài (`sau` trong `CA`), điều kiện qua màn không đổi.

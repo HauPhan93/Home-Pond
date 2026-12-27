@@ -131,8 +131,8 @@ const AN = {
 const NGON = .05;
 // thuốc hỗ trợ: có tác dụng với cả ao trong một lúc, ao đông cá thì tốn nhiều thuốc hơn
 const THUOC = {
-  no:   { ten: 'Thuốc no nê',         nut: 'No nê',          anh: 't01', giay: 90, moi: 8,  it: 40, he: 1 / 1.15, sp: 'cá no lâu thêm 15%' },
-  tien: { ten: 'Thuốc tăng sản lượng', nut: 'Tăng sản lượng', anh: 't02', giay: 60, moi: 35, it: 120, he: 1.5, sp: 'cá ra tiền nhanh gấp rưỡi' },
+  no:   { ten: 'Thuốc no nê',         nut: 'No nê',          anh: 't01', giay: 90, moi: 8,  it: 40, he: 1 / 1.3, sp: 'cá no lâu thêm 30%' },
+  tien: { ten: 'Thuốc tăng sản lượng', nut: 'Tăng sản lượng', anh: 't02', giay: 60, moi: 35, it: 120, he: 1.25, ky: 1.1, sp: 'cá nặng thêm 10% ký, ra tiền thêm 25%' },
 };
 const CHOI = { ten: 'Chổi quét', anh: 'f15', gia: 100, sach: 10 };   // mỗi nhát quét tốn tiền, nước trong thêm bấy nhiêu
 // súng nước: bậc cao mạnh hơn, đẩy xa hơn; từ Hoa sen trở lên bắn lan sang quái đứng gần (lan = tầm lan, quái bị lan chịu nửa sức)
@@ -153,7 +153,7 @@ const CAN = { C00: 1, C05: 1.5, C19: 2, C06: 3, C18: 3.5, C02: 4, C10: 4.5, C01:
 // Số ký bằng khoảng ba phần tư số ký mà máy chơi mức trung bình ('vua') nuôi được trong thời gian của màn, để còn dư mà bán
 const SAO = [[500, 16, .8], [600, 20, .8], [600, 18, .8], [1300, 42, .8], [500, 14, .8], [500, 15, .65], [500, 16, .65], [1300, 42, .8], [900, 21, .7], [1500, 26, .8],
   [1200, 28, .75], [3500, 48, .8], [1200, 34, .6], [1200, 70, .55], [2000, 78, .5], [5000, 90, .8], [8000, 92, .65], [10000, 92, .55], [12000, 92, .45], [10000, 80, .7]];
-const kyCa = g => Math.round(g.ca.reduce((s, f) => s + CAN[f.loai] * KY_CO[f.co], 0) * 10) / 10;
+const kyCa = g => Math.round(g.ca.reduce((s, f) => s + CAN[f.loai] * KY_CO[f.co] * (f.beo ? THUOC.tien.ky : 1), 0) * 10) / 10;
 /* giá ao: Ao Cung Đình làm mốc, mỗi ao kế rẻ hơn 25% (nhân dồn 0,75), làm tròn trăm đồng; riêng Ao Đình giữ 1 triệu */
 /* cá dư sau khi qua màn đem bán theo ký lấy tiền đồng, để dành mua ao mới; ao chỉ đổi cảnh, không đổi luật */
 const GIA_KY = 8000;
@@ -480,7 +480,7 @@ function buocCa(g, f, i, dt) {
   f.doi += KY[CO[f.co]] * mauDoi(g) * dt; f.cho -= dt; f.nhai = Math.max(0, f.nhai - dt); f.so = Math.max(0, f.so - dt); f.lo = Math.max(0, f.lo - dt);
   if (f.doi <= DOI) f.keu = 0; else if (!f.keu) { f.keu = 1; bao(g, 'doi', { ma: f.loai, san: k.san && f.co === 2 }); }
   if (conSong(f, g) <= 0) { g.ca.splice(i, 1); g.dem.mat++; g.dem.doi++; bao(g, 'chetDoi', { x: f.x, y: f.y, ten: k.ten, ca: f }); return; }
-  f.tuoi = (f.tuoi || 0) + dt;
+  f.tuoi = (f.tuoi || 0) + dt; if (g.thuoc.tien > 0) f.beo = 1;   // uống Tăng sản lượng thì cá trong ao nặng thêm, giữ tới hết màn, mỗi con một lần
   if (f.loai === 'C00' && f.co === 2 && f.tuoi >= HOA_RONG) { f.loai = 'C09'; f.toi = null; f.ngoc = 6; f.lo = 1.4; f.doi = Math.min(f.doi, 40); g.dem.rong = (g.dem.rong || 0) + 1; bao(g, 'hoaRong', { x: f.x, y: f.y }); return; }
   if (f.co < 2 && f.ngon !== undefined && f.doi <= DOI && (f.lon += CAN_LON[f.co] * dt / (AN.moi[f.ngon].lon * CHIA[f.co])) >= CAN_LON[f.co]) { f.lon = 0; f.co++; f.lo = 1; if (k.san && f.co === 2) f.doi = 62; bao(g, 'lon', { x: f.x, y: f.y, co: f.co, ma: f.loai }); }
   let toc = k.v, muc = null;
