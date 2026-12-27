@@ -73,6 +73,7 @@ button:focus-visible{outline:calc(var(--u)*5) solid #ffd75e;outline-offset:2px}
 #khay button:active{transform:scale(.94)}
 #khay img{width:calc(var(--u)*64);height:calc(var(--u)*64);object-fit:contain}
 #khay span{font-weight:800;font-size:calc(var(--u)*21.5);line-height:1.1;white-space:nowrap}
+#khay span.dai{white-space:normal;text-align:center;font-size:calc(var(--u)*20);line-height:.95}#khay button:has(.dai) img{width:calc(var(--u)*52);height:calc(var(--u)*52)}
 #khay b{position:absolute;right:calc(var(--u)*-6);top:calc(var(--u)*31);min-width:calc(var(--u)*34);padding:0 calc(var(--u)*6);background:#7a3a18;color:#fff;border-radius:99px;font:800 calc(var(--u)*21)/1.4 Barlow;font-variant-numeric:tabular-nums}
 #khay em{position:absolute;left:calc(var(--u)*-14);top:calc(var(--u)*-6);min-width:calc(var(--u)*40);height:calc(var(--u)*40);border-radius:99px;background:#d8432b;color:#fff;font:800 calc(var(--u)*26)/1.5 Barlow;text-align:center;border:calc(var(--u)*2) solid #fff4d8}
 #khay button.kho{filter:saturate(.45) brightness(.86)}

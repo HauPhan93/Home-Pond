@@ -146,7 +146,7 @@ function bangViec(tinh) {                              // hai cột điều ki�
 }
 function dungMoi() {                                   // cột nút bên phải: thức ăn, nâng cấp, hai lọ thuốc, chổi
   const h = $('moi'), an = L.AN.moi[g.anLv.moi]; h.textContent = '';
-  const nut = (k, lop, anh, chu, gia, ten, bam) => { const b = document.createElement('button'); b.className = lop; b.dataset.k = k; b.setAttribute('aria-label', ten); b.innerHTML = `<img src="hinh/${anh}.webp" alt=""><span>${chu}</span><b>${gia}</b>` + (k === 'moi' ? '<em hidden></em>' : ''); b.onclick = () => { Am.mo(); if (!nghi) bam(); }; h.append(b); return b; };
+  const nut = (k, lop, anh, chu, gia, ten, bam) => { const b = document.createElement('button'); b.className = lop; b.dataset.k = k; b.setAttribute('aria-label', ten); b.innerHTML = `<img src="hinh/${anh}.webp" alt=""><span${chu.length > 9 ? ' class="dai"' : ''}>${chu}</span><b>${gia}</b>` + (k === 'moi' ? '<em hidden></em>' : ''); b.onclick = () => { Am.mo(); if (!nghi) bam(); }; h.append(b); return b; };
   const chon = k => () => { moi = k; dungMoi(); capNhat(); nhac(k === 'moi' ? Dich`${an.ten}: con nào cũng ăn được, mỗi lần ${an.gia} xu` : Dich`Chổi quét: chạm xuống nước để quét, mỗi nhát ${L.giaChoi(g)} xu`, 2.2); };
   nut('moi', 'an' + (moi === 'moi' ? ' chon' : ''), an.anh, Dich('Cho ăn'), an.gia, an.ten, chon('moi')).setAttribute('aria-pressed', moi === 'moi');
   for (const k in L.THUOC) { const d = L.THUOC[k]; nut(k, 'thuoc ' + k, d.anh, d.nut, L.giaThuoc(g, k), d.ten, () => { if (!L.uong(g, k) && !g.thuoc[k]) nhac(Dich`${d.ten}: ${d.sp} trong ${d.giay} giây, giá ${L.giaThuoc(g, k)} xu`, 3); xuLy(); capNhat(); }); }

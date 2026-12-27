@@ -604,7 +604,7 @@ function veKhach(g, k, dt) {
 }
 function veBao(g) {
   const b = g.bao, p = .5 + .5 * Math.sin(T * 9), x = W / 2, y = 400;   // cùng một chỗ, cùng một dấu cho mọi quái, để không đoán trước được
-  c.fillStyle = `rgba(200,54,31,${.75 + p * .25})`; c.beginPath(); c.arc(x, y, 62 + p * 6, 0, 7); c.fill(); c.lineWidth = 6; c.strokeStyle = '#fff4d8'; c.stroke(); chuVe('!', x, y + 32, 92, '#fff4d8'); chuVe(Math.ceil(b.t) + '', x + 52, y + 58, 44, '#ffe27a');
+  c.fillStyle = `rgba(200,54,31,${.75 + p * .25})`; c.beginPath(); c.arc(x, y, 62 + p * 6, 0, 7); c.fill(); c.lineWidth = 6; c.strokeStyle = '#fff4d8'; c.stroke(); chuVe(Math.ceil(b.t) + '', x, y + 32, 92, '#fff4d8');
 }
 function vuong(x, y, w, h, r) { r = Math.min(r, h / 2, w / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.fill(); }
 function sao(x, y, r, m) { c.fillStyle = m; c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * PI / 4, q = i % 2 ? r * .38 : r; c.lineTo(x + Math.sin(a) * q, y - Math.cos(a) * q); } c.fill(); }
