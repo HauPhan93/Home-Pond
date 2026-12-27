@@ -131,7 +131,7 @@ const AN = {
 const NGON = .05;
 // thuốc hỗ trợ: có tác dụng với cả ao trong một lúc, ao đông cá thì tốn nhiều thuốc hơn
 const THUOC = {
-  no:   { ten: 'Thuốc no nê',         nut: 'No nê',          anh: 't01', giay: 90, moi: 8,  it: 40, he: .5,  sp: 'cá lâu đói gấp đôi' },
+  no:   { ten: 'Thuốc no nê',         nut: 'No nê',          anh: 't01', giay: 90, moi: 8,  it: 40, he: 1 / 1.15, sp: 'cá no lâu thêm 15%' },
   tien: { ten: 'Thuốc tăng sản lượng', nut: 'Tăng sản lượng', anh: 't02', giay: 60, moi: 35, it: 120, he: 1.5, sp: 'cá ra tiền nhanh gấp rưỡi' },
 };
 const CHOI = { ten: 'Chổi quét', anh: 'f15', gia: 100, sach: 10 };   // mỗi nhát quét tốn tiền, nước trong thêm bấy nhiêu
