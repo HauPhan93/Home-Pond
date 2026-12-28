@@ -196,3 +196,6 @@ background:none;border:calc(var(--u)*8) solid transparent;border-image:var(--nRo
 /* chữ trên thanh nước: Sạch, Nước dơ, Nước bẩn */
 #khung:not(.be) #nuoc i{width:calc(var(--u)*84)}#nuoc span{white-space:nowrap}
 .be #hud #nuoc span{display:block;font-size:calc(var(--u)*30)}.be #nuoc i{width:calc(var(--u)*80)}.be #hud #troi{left:calc(var(--l) + var(--u)*272)}
+/* cột nút trên điện thoại sát ra mép phải thêm một chút: vùng an toàn của máy rộng hơn tai thỏ chừng 11 điểm nên vẫn không bị che */
+.be:not(.song) #khay,.be #rKhay{right:max(var(--u)*4,var(--p) - 10px)}
+.be:not(.song) #khay{gap:calc(var(--u)*4)}.be:not(.song) #khay button{height:calc(var(--u)*92)}   /* mở túi thuốc thì nút Quét ở cuối vẫn cách mép dưới */

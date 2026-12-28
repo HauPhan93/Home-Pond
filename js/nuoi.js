@@ -217,8 +217,9 @@ $('lDan').onclick = () => { dangDan = !dangDan; veLuu(); if (dangDan) $('oMa').f
 $('lDong').onclick = () => { $('oMa').blur(); $('saoLuu').hidden = true; K.co(); };
 
 /* ---------- vào, ra ---------- */
+const neBang = () => { const k = $('rKhay'); if (k.offsetWidth) Ve.leBien(k.offsetLeft / K.s - 24); };   // bảng tên ao đứng ngoài cột nút
 function moAo() {
-  if (!K.roiMan()) return; Am.mo(); mo = true; $('mo').hidden = $('dsMan').hidden = true; $('nuoi').hidden = false; K.co(); g = { rieng: 1, ca: [], ban: [], trung: [], cam: [], quai: [], bot: [], hop: [], trong: 100, congMo: 0, cong: 0, m: {}, anLv: { moi: 0 }, thuoc: {}, bao: null, t: 0, W: K.W }; Ve.xoaHet(); xem.clear(); di = [];
+  if (!K.roiMan()) return; Am.mo(); mo = true; $('mo').hidden = $('dsMan').hidden = true; $('nuoi').hidden = false; K.co(); g = { rieng: 1, ca: [], ban: [], trung: [], cam: [], quai: [], bot: [], hop: [], trong: 100, congMo: 0, cong: 0, m: {}, anLv: { moi: 0 }, thuoc: {}, bao: null, t: 0, W: K.W }; neBang(); Ve.xoaHet(); xem.clear(); di = [];
   const lanDau = !n.tang; if (lanDau) { n.tang = 1; for (let i = 0; i < 3; i++) N.themCa(n, ao(), 'C00', R, Date.now()); try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {} luuLai(); }
   xepBan(); troi(1); if (lanDau) noi(Dich('Tặng bạn 3 cá vàng con. Bấm Cho ăn để cá lớn nhé!'), 8);
 }
@@ -236,5 +237,5 @@ addEventListener('pagehide', luuLai); document.addEventListener('visibilitychang
 troi(); demSan();
 /* xoá hết để chơi lại từ đầu; chỉ giữ ngôn ngữ và bật tắt tiếng */
 function choiLai() { K.roiMan(); khoa = true; for (const k of Object.keys(localStorage)) if (k.startsWith('aonha.') && k !== 'aonha.ngonNgu' && k !== 'aonha.tieng') localStorage.removeItem(k); location.reload(); }
-window.Nuoi = { dong, moLuu, luuLai, choiLai, soCa: () => Object.values(n.ao).reduce((s, d) => s + d.length, 0), get mo() { return mo; }, khung, doiRong(w) { if (g && w !== g.W) { const k = w / g.W; for (const v of g.ca) { v.x *= k; v.dx *= k; } g.W = w; } if (g) Ve.ve(g, 0); }, veLai() { if (mo) vaoAo(); }, moAo, taoMa, docMa, get n() { return n; }, get g() { return g; }, get xem() { return xem; }, troi, moThe };
+window.Nuoi = { dong, moLuu, luuLai, choiLai, soCa: () => Object.values(n.ao).reduce((s, d) => s + d.length, 0), get mo() { return mo; }, khung, doiRong(w) { if (g) neBang(); if (g && w !== g.W) { const k = w / g.W; for (const v of g.ca) { v.x *= k; v.dx *= k; } g.W = w; } if (g) Ve.ve(g, 0); }, veLai() { if (mo) vaoAo(); }, moAo, taoMa, docMa, get n() { return n; }, get g() { return g; }, get xem() { return xem; }, troi, moThe };
 })();

@@ -18,7 +18,7 @@ function co() {
   Ve.datCo(ao, g ? g.W : W, s, devicePixelRatio || 1); if (g) { doLe(); Ve.ve(g, 0); } if (window.Nuoi) Nuoi.doiRong(W);
 }
 // cột nút bên phải chiếm bao nhiêu thì đồ trong ao né bấy nhiêu, để tiền không trốn sau nút
-function doLe() { const k = $('khay'); if (!k.offsetWidth) return; if (g.song) { if (k.classList.contains('mo')) return; const t = Math.round((k.offsetLeft + k.offsetWidth) / s + 24); if (Math.abs(t - g.trai) > 1) SG.doRong(g, g.W, t); return; } g.le = Math.min(330, Math.max(190, Math.round(g.W - k.offsetLeft / s + 46))); }
+function doLe() { const k = $('khay'); if (!k.offsetWidth) return; Ve.leBien(g.song ? 9999 : k.offsetLeft / s - 34); if (g.song) { if (k.classList.contains('mo')) return; const t = Math.round((k.offsetLeft + k.offsetWidth) / s + 24); if (Math.abs(t - g.trai) > 1) SG.doRong(g, g.W, t); return; } g.le = Math.min(330, Math.max(190, Math.round(g.W - k.offsetLeft / s + 46))); }
 function doiRong(w) { if (g.song) { SG.doRong(g, w, g.trai); W = w; return; } const k = w / g.W; g.ca.concat(g.cam, g.bot, g.ban, g.hop).forEach(o => { o.x *= k; if (o.dx) o.dx *= k; }); g.quai.forEach(q => { q.x *= k; q.dich = null; });
   g.cho.forEach(c => { if (c.ben) c.x += w - g.W; if (c.trung) c.trung.x = c.x; }); g.ban.forEach(b => { if (b.loai === 'E17') b.x = b.ben ? w - 316 : 186; }); g.W = W = w; }
 
