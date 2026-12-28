@@ -115,7 +115,8 @@ function capNhat() {
     else if (L.THUOC[k]) { const con = Math.ceil(g.thuoc[k]), chu = con ? con + 's' : L.giaThuoc(g, k) + ''; if (b.lastC !== chu) { b.lastC = chu; b.querySelector('b').textContent = chu; b.classList.toggle('dang', con > 0); } b.classList.toggle('kho', !con && g.tien < L.giaThuoc(g, k)); }
   }
   const du = NANG.filter(m => g.mo[m] && L.gia(g, m) !== null && g.tien >= L.gia(g, m)).length, e = $('nNang').querySelector('em'); e.hidden = !du; e.textContent = du; $('nNang').hidden = !NANG.some(m => g.mo[m]);
-  $('mNuoc').style.transform = 'scaleX(' + g.trong / 100 + ')'; const bn = L.bacNuoc(g); $('khay').classList.toggle('duc', bn < 2); $('mNuoc').style.background = ['#8a6a2a', '#a98a3a', '#7fb87a', '#4fc3b4'][bn];
+  const cn = g.trong > 50 ? Dich('Sạch') : g.trong > 20 ? Dich('Nước dơ') : Dich('Nước bẩn'), sn = $('nuoc').firstElementChild; if (sn.textContent !== cn) sn.textContent = cn;
+  $('mNuoc').style.transform = 'scaleX(' + g.trong / 100 + ')'; const bn = L.bacNuoc(g); $('khay').classList.toggle('duc', bn < 2); $('mNuoc').style.background = ['#e0702f', '#e0a63a', '#7fb87a', '#4fc3b4'][bn];
   const tr = L.troiGio(g), k = (tr.dem ? 'dem' : 'ngay') + (tr.mua ? ' mua' : ''), o = $('troi'); if (o.className !== k) { o.className = k; o.lastChild.textContent = tr.dem ? (tr.mua ? Dich('Đêm mưa') : Dich('Đêm')) : tr.mua ? Dich('Mưa') : Dich('Nắng'); }
   dungMuc();
 }
@@ -226,7 +227,7 @@ function xuLy() {
         const khoa = 'kyLuc' + g.man, cu = luu.doc(khoa, 0), kyLuc = g.dem.nhat > cu; if (kyLuc) luu.ghi(khoa, g.dem.nhat);
         luu.ghi('man', L.kepMan(Math.max(luu.doc('man', 1), g.man + 1))); { const s = luu.doc('sao', {}); s[g.man] = Math.max(s[g.man] || 0, g.sao); luu.ghi('sao', s); }
         const du = L.kyDu(g), ban = Math.round(du * L.GIA_KY); vi += ban; if (ban) luu.ghi('vi', vi);
-        setTimeout(() => { nghi = true; bang(Dich('Qua màn ') + g.man + '! ' + '★'.repeat(g.sao) + '☆'.repeat(3 - g.sao), Dich`${tenAo()} kiếm được ${so(g.dem.nhat)} xu. ` + (kyLuc ? Dich('Kỷ lục mới!') : Dich('Kỷ lục: ') + so(cu) + Dich(' xu.')) + (ban ? Dich` Bán ${so(du)} ký cá dư: +${VND(ban)}.` : Dich(' Chưa dư ký cá nào để bán.')) + HANG.filter(m => L.CA[m].sau === g.man).map(m => Dich` Từ màn sau có thêm ${ten(m).toLowerCase().replace(/ /g, '\u00a0')}!`).join(''), [g.man < L.MAN.length ? [Dich('Màn ') + (g.man + 1), () => { man = g.man + 1; moBan(); }] : [Dich('Chọn màn'), moChon], [Dich('Chơi lại'), moBan]], 0, bangViec(), 1); }, 900); break; }
+        setTimeout(() => { nghi = true; bang(Dich('Qua màn ') + g.man + '! ' + '★'.repeat(g.sao) + '☆'.repeat(3 - g.sao), Dich`${tenAo()} kiếm được ${so(g.dem.nhat)} xu. ` + (kyLuc ? Dich('Kỷ lục mới!') : Dich('Kỷ lục: ') + so(cu) + Dich(' xu.')) + (ban ? Dich` Bán ${so(du)} ký cá dư: +${VND(ban)}.` : Dich(' Chưa dư ký cá nào để bán.')) + HANG.filter(m => L.CA[m].sau === g.man).map(m => Dich` Từ màn sau có thêm ${ten(m).toLowerCase().replace(/ /g, '\u00a0')}!`).join(''), [songMo() && !sl.bao ? [Dich('Đi tiếp'), moChon] : g.man < L.MAN.length ? [Dich('Màn ') + (g.man + 1), () => { man = g.man + 1; moBan(); }] : [Dich('Chọn màn'), moChon], [Dich('Chơi lại'), moBan]], 0, bangViec(), 1); }, 900); break; }
       case 'thua': xoaVan(); setTimeout(() => { nghi = true; bang(e.thieu ? Dich('Hết giờ rồi') : Dich('Ao vắng quá'), e.thieu ? Dich`Còn thiếu ${e.thieu} loài cá lớn. Lần sau mua đủ loài sớm hơn để cá kịp lớn nhé.` : Dich('Trong ao không còn con cá nào. ') + (g.dem.doi ? Dich`Có ${g.dem.doi} con chết đói. Thấy số đếm trên đầu cá thì cho ăn ngay.` : g.dem.mat ? Dich`Quái bắt mất ${g.dem.mat} con. Nâng súng nước sớm hơn nhé.` : Dich('Thử thả ít thức ăn hơn, và nhớ mở cống khi nước đục.')), [[Dich('Thử lại'), moBan], [Dich('Chọn màn'), moChon]]); }, 900); break;
     }
   }
@@ -340,7 +341,7 @@ function ketSong(thang, e) {                           // hết ván: ghi sao, v
   setTimeout(() => { if (g !== v) return; nghi = true; ke(); }, 900);
 }
 function moChon() {                                    // bảng 20 màn, hoặc 12 màn cửa sông
-  nghi = true; $('dsMan').hidden = false; $('chon').hidden = true; $('hud').hidden = true; veBen(); song = 0; if (songMo() && !sl.bao) setTimeout(capBao, 500); if (xemSong) { Ve.song_.nap(); return dungSong(); } const cao = L.kepMan(luu.doc('man', 1)), sao = luu.doc('sao', {}), h = $('oMan'); h.textContent = '';
+  nghi = true; $('dsMan').hidden = false; $('chon').hidden = true; $('hud').hidden = true; veBen(); song = 0; if (songMo() && !sl.bao) setTimeout(() => { if (!$('dsMan').hidden) capBao(); }, 500); if (xemSong) { Ve.song_.nap(); return dungSong(); } const cao = L.kepMan(luu.doc('man', 1)), sao = luu.doc('sao', {}), h = $('oMan'); h.textContent = '';
   L.MAN.forEach((m, i) => { const n = i + 1, b = document.createElement('button'), khoa = n > cao; b.disabled = khoa; b.className = n === cao ? 'moi' : ''; b.innerHTML = `<b>${n}</b><span>${m.ten}</span>${m.robot ? Dich('<em>Trùm</em>') : ''}<i>${khoa ? '' : [1, 2, 3].map(k => `<u class="${k <= (sao[n] || 0) ? 'co' : ''}">★</u>`).join('')}</i>`; b.setAttribute('aria-label', Dich`Màn ${n}, ${m.ten}` + (khoa ? Dich(', chưa mở') : '')); b.onclick = () => { Am.mo(); man = n; song = 0; moBan(); }; h.append(b); });
 }
 function moBan() { nghi = true; $('dsMan').hidden = true; $('chon').hidden = false; $('hud').hidden = true; xemSong = song ? 1 : 0; doi = doiCua(); trangBan = 0; $('cBan').textContent = ''; if (song) Ve.song_.nap(); hienChon(); }
