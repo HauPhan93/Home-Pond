@@ -187,7 +187,7 @@ function xuLy() {
     switch (e.loai) {
       case 'mo': if (HANG.includes(e.ma)) { const b = document.querySelector(`#hang [data-ma=${e.ma}]`); if (!b) theMoi(e.ma); else { b.classList.remove('moMoi'); void b.offsetWidth; b.classList.add('moMoi'); } if (e.ma !== 'C00') nhac(Dich('Mới: ') + ten(e.ma) + '. ' + mota(e.ma), 4); } else if (e.ma === 'moi') mot('nang', Dich('Có thể nâng thức ăn rồi. Bấm nút Nâng cấp ở bên phải.'), 5); else if (e.ma === 'tia') mot('nangSung', Dich('Súng nước nâng được rồi. Bấm Nâng cấp để quái mau chạy.'), 5); break;
       case 'mua': if (L.AN[e.ma]) dungMoi(); break;
-      case 'hoaRong': mot('hoaRong', Dich('Cá vàng nuôi đủ 5 phút đã hoá rồng! Từ giờ nó nhả xu vàng.'), 6, 1); break;
+      case 'hoaRong': daRong(); mot('hoaRong', Dich('Cá vàng nuôi đủ 5 phút đã hoá rồng! Từ giờ nó nhả xu vàng.'), 6, 1); break;
       case 'thuoc': nhac(Dich`${L.THUOC[e.ma].ten}: ${L.THUOC[e.ma].sp}.`, 3); break;
       case 'conThuoc': nhac(Dich`${L.THUOC[e.ma].ten} còn tác dụng ${Math.ceil(g.thuoc[e.ma])} giây nữa.`, 2, 0, 1); break;
       case 'deHop': mot('deHop', Dich('Ốc bươu đẻ hộp quà! Chạm vào hộp để mở.'), 5, 1); break;
@@ -265,6 +265,7 @@ for (const t of ['gesturestart', 'dblclick', 'contextmenu', 'touchmove']) docume
 /* ---------- tự lưu ván đang chơi ---------- */
 let henLuu = 0;
 function luuVan() { henLuu = 0; if (g && g.pha === 'choi') luu.ghi(g.song ? 'vanSong' : 'van', { g: L.dongGoi(g), nhac: daNhac }); }
+let thayRong = !!luu.doc('thayRong', 0); const daRong = () => { if (!thayRong) { thayRong = true; luu.ghi('thayRong', 1); } };   // đã nuôi được cá chép rồng thì bảng hướng dẫn mới cho xem
 const xoaVan = () => { try { localStorage.removeItem(g && g.song ? 'aonha.vanSong' : 'aonha.van'); } catch (e) {} };
 function moVanCu(k) {                                   // còn ván dở thì mở lại đúng chỗ cũ, đứng yên chờ người chơi bấm
   k = k || 'van'; const v = luu.doc(k, null), cu = v && L.moGoi(v.g); if (!cu || !cu.song !== (k === 'van')) return false;
@@ -368,7 +369,7 @@ $('cTrang').onclick = () => { Am.keu('nhat'); trangBan = trangBan ? 0 : 1; $('cB
 $('cLui').onclick = moChon;
 $('cVao').onclick = () => { Am.mo(); if (song) { sl.doi = doi; ghiSong(); } else luu.ghi('doi', doi); $('chon').hidden = true; if (song && !Ve.song_.duHinh()) taiSong(vanMoi); else vanMoi(); };
 
-function batDau() { Ve.xoaHet(); khung.classList.toggle('song', !!g.song); tui(false); hangDoi = []; nhacT = 0; moi = 'moi'; $('nhac').className = ''; $('hud').hidden = false; dungHang(); capNhat(); doLe(); window.VAN = g; }
+function batDau() { Ve.xoaHet(); khung.classList.toggle('song', !!g.song); tui(false); hangDoi = []; nhacT = 0; moi = 'moi'; $('nhac').className = ''; $('hud').hidden = false; dungHang(); capNhat(); doLe(); window.VAN = g; if (g.ca.some(f => f.loai === 'C09')) daRong(); }
 function vanMoi() {
   giauCanh(); g = null; co(); g = L.taoVan(W, (Date.now() % 1e9) | 0, song ? { man: 15, doi, song } : { man, doi }); g.sk.length = 0; daNhac = {}; batDau(); luuVan(); nghi = true;
   bang(song === SG.VO_TAN ? g.m.ten : Dich`Màn ${song || man}: ${g.m.ten}`, g.m.sp, [[Dich('Bắt đầu'), () => { nghi = false; if (song) nhac(g.m.sp, 5); else if (man > 1) nhac(Dich`Màn ${man}, ${g.m.ten}. ${g.m.sp}`, 6); else nhac(Dich('Chạm xuống nước để cho cá ăn.'), 6); }]], 0, bangViec(1));
@@ -382,7 +383,7 @@ function lap(t) {
   if (!nghi || khung_ % 6 === 0) Ve.ve(g, nghi ? 0 : di); if (nghi) khung_++;
 }
 /* cửa cho ao riêng (nuoi.js) dùng chung ví tiền, ao đã mua và bảng thông báo */
-window.Choi = { hoiTen, veNha: () => veNha(), tamNghi, get ten() { return ten_; }, tiengNut: () => tiengNut(), luu, VND, bang, diem, co, moTiem, moChon, get W() { return W; }, get s() { return s; }, get vi() { return vi; }, set vi(v) { vi = Math.max(0, Math.round(v)); luu.ghi('vi', vi); }, get aoCo() { return aoCo; }, get aoNay() { return aoNay; }, set aoNay(m) { aoNay = m; luu.ghi('aoNay', m); },
+window.Choi = { get songDaMo() { return songMo() && !!sl.bao; }, get banSong() { return sl.ban; }, get thayRong() { return thayRong; }, hoiTen, veNha: () => veNha(), tamNghi, get ten() { return ten_; }, tiengNut: () => tiengNut(), luu, VND, bang, diem, co, moTiem, moChon, get W() { return W; }, get s() { return s; }, get vi() { return vi; }, set vi(v) { vi = Math.max(0, Math.round(v)); luu.ghi('vi', vi); }, get aoCo() { return aoCo; }, get aoNay() { return aoNay; }, set aoNay(m) { aoNay = m; luu.ghi('aoNay', m); },
   roiMan() { luuVan(); g = null; song = 0; khung.classList.remove('song'); nghi = true; giauCanh(); $('hud').hidden = true; return true; } };   // ván đang chơi dở vẫn được lưu
 const tiengNut = () => { $('nTieng').textContent = Am.on ? Dich('Tiếng: bật') : Dich('Tiếng: tắt'); };
 $('nTieng').onclick = () => { Am.doi(); tiengNut(); }; tiengNut();
