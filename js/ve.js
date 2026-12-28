@@ -590,7 +590,7 @@ function veChum(d, om) {
 function veDan(b, dt, trong) {
   b.dan.forEach((t, i) => {
     const id = 1e6 + b.id * 10 + i, q = vien['v' + id] || (vien['v' + id] = { x: t.x, y: t.y }), s = dt > 0 ? 1 / dt : 0;
-    const d = dang(id, { x: t.x, y: t.y, vx: (t.x - q.x) * s, vy: (t.y - q.y) * s, huong: t.huong }, dt, 122 * NHO); q.x = t.x; q.y = t.y; d.trong = trong; d.xa = (i % 3) * .06; if (t.lam > 0) d.x += t.huong * 16 * Math.sin(t.lam / .3 * PI); Ca3D.ve('E20', d);
+    const d = dang(id, { x: t.x, y: t.y, vx: (t.x - q.x) * s, vy: (t.y - q.y) * s, huong: t.huong }, dt, 122 * NHO); q.x = t.x; q.y = t.y; d.trong = trong; d.xa = (i % 3) * .06; if (t.lam > 0) d.x += t.huong * 16 * Math.sin(t.lam / .3 * PI); veXoay('E20', d);
   });
 }
 /* chuồn chuồn bay trên mặt nước: thân đứng yên, cánh vỗ quanh gốc cánh */
@@ -627,9 +627,9 @@ function veBanKhoi(b, dt, trong) {
     const k = 't' + b.id + '_' + i, r = vien[k] || (vien[k] = { x: t.x, y: t.y }), e = Khop.dang(m, b.id + '_' + i, { x: t.x, y: t.y - cao, vx: (t.x - r.x) * s, vy: (t.y - r.y) * s, huong: t.huong }, dt, T, t.lam > 0, 132 * NHO);
     r.x = t.x; r.y = t.y; e.mo = b.pt < 2 ? .35 + .3 * Math.abs(Math.sin(T * 9)) : .74; e.sac = [.72, .97, 1, .3]; e.trong = trong; veXoay(m, e);
   });
-  const mo2 = m === 'E02' && A.E02_nhay ? mem('nh' + b.id, bay ? 1 : 0, 26, dt) : 0;   // ếch đang bay thì dùng hình duỗi chân
+  const mo2 = m === 'E02' && napGoc('E02_nhay') ? mem('nh' + b.id, bay ? 1 : 0, 26, dt) : 0;   // ếch đang bay thì dùng hình duỗi chân
   if (mo2 < .98) veXoay(m, mo2 > .02 ? { ...d, mo: Math.min(1, 2 - 2 * mo2) } : d);
-  if (mo2 > .02) Ca3D.ve('E02_nhay', { ...d, khop: [], quay: b.huong > 0 ? .2 : PI - .2, chui: Math.max(-.5, Math.min(.5, Math.atan2(o.vy, Math.abs(o.vx) + 60) * .7)), mo: Math.min(1, 2 * mo2) });
+  if (mo2 > .02) Ca3D.ve('E02_nhay', { ...d, co: d.co * 1.9, khop: [], quay: b.huong > 0 ? .2 : PI - .2, chui: Math.max(-.5, Math.min(.5, Math.atan2(o.vy, Math.abs(o.vx) + 60) * .55 + .1)), mo: Math.min(1, 2 * mo2) });
 }
 /* cá bị bắt: không con nào nuốt cá. Quái cá kẹp cá dưới vây, bạch tuộc quàng xúc tu, cua kẹp bằng càng, Bông Gòn giấu trong bông, Tí Tách và rô-bốt nhốt trong bình kính.
    Gọi hai lần mỗi khung hình: truoc = 0 vẽ mấy con ló ra sau thân, truoc = 1 vẽ mấy con nằm trước thân rồi vẽ cánh tay đè lên */
@@ -688,6 +688,7 @@ function veBan(b, dt) {
   else if (b.loai === 'E07') Ca3D.co('E07') || uon(A.E07, b.x, b.y, 205, Math.abs(h) < .4 ? (h < 0 ? -.4 : .4) : h, T * 5, .07, 0);
   else if (b.loai === 'E08') Ca3D.co('E08') || uon(A.E08, b.x, b.y, 140, Math.abs(h) < .4 ? (h < 0 ? -.4 : .4) : h, T * 7, .08, Math.sin(T * 2) * .12);
   else if (b.loai === 'E00') Ca3D.co('E00') || uon(A.E00, b.x, b.y, 225, Math.abs(h) < .4 ? (h < 0 ? -.4 : .4) : h, T * 5, .07, 0, lam ? 1 : 0);
+  else if (b.loai === 'E02' && tamPhang('E02_nhay') && b.p > 0) tinh(A.E02_nhay, b.x, b.y, 118 * 1.9, b.huong || 1);
   else if (b.loai === 'E02') tinh(A.E02, b.x, b.y + Math.sin(T * .8 + .9) * 3, 118, b.huong || 1, 0, lam ? 1.06 : 1, lam ? .94 : 1 + Math.sin(T * 2.4) * .025);
   else if (b.loai === 'E09') tinh(A.E09, b.x, b.y - 34, 165, h || 1, Math.sin(T * 5) * .04, lam ? 1.12 : 1);
   else tinh(A.E17, b.x + (b.ben ? 14 : -14), b.y, 112, b.ben ? -1 : 1, b.di ? 0 : (b.ben ? 1 : -1) * 1.25, 1 + Math.sin(T * 3) * .03, 1);

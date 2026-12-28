@@ -11,7 +11,7 @@ const LO = [0, 'f32a', 'f32b', 'f32c'], THUOC = { dom: 't03', hat: 't04', ngu: '
 const MAT = { coDai: 'Q06b', ghe: 'E12', gongVo: 'E05b', caNgua: 'E13', caNoc: 'E15', luong: 'Q11', raiCa: 'D06', hau: 'E16b', tomTich: 'E22', saoBien: 'E14b', sua: 'E21', muc: 'E11', duoi: 'E23', bot: 'E25', caCuong: 'E10', oc: 'E24', dua: 'Q03b', vuaRong: 'Q12', bua: 'Q14', duoiDai: 'Q15', daiCa: 'Q13' };
 const CAO = { coDai: 165, ghe: 140, gongVo: 165, caNgua: 140, caNoc: 175, luong: 285, raiCa: 150, hau: 170, tomTich: 140, saoBien: 105, sua: 185, muc: 160, duoi: 125, bot: 300, caCuong: 225, oc: 135, dua: 215, vuaRong: 290, bua: 165, duoiDai: 175, daiCa: 240 }; for (const k in CAO) CAO[k] *= NHO;
 /* con nào có hình để xoay người (js/gocsong.js), và những dáng đủ giống dáng đứng để xoay được */
-const GS = window.GOC_SONG || {}, GOCQ = Object.assign({}, MAT, { gongVo: 'E05' }), XOAY_DUOC = /^(E10b|E11d|E12c|E22b|E25b|E25e|Q11b|Q12b|Q14b)$/, DUA = GS.Q03b || [0, 1, 0, 1]; CAO.dua *= DUA[3];
+const GS = window.GOC_SONG || {}, GOCQ = Object.assign({}, MAT, { gongVo: 'E05' }), XOAY_DUOC = /^(D06b|E13b|E15b|E23b|E24b|Q13b|E10b|E11d|E12c|E22b|E25b|E25e|Q11b|Q12b|Q14b)$/, DUA = GS.Q03b || [0, 1, 0, 1]; CAO.dua *= DUA[3];
 const ANHBAN = { C16b: 'C16b' }, CU = {}; for (const c in SG.CON) { const b = SG.CON[c].ban; ANHBAN[b] = b; CU[b] = MAT[c]; }   // dáng hiền lành của từng con, nam đội mũ quấn khăn, nữ cài hoa
 const CAOBAN = { C16b: 118, Q06h: 128, E12h: 92, E05h: 124, E13h: 116, E15h: 100, Q11h: 150, D06h: 100, E16h: 96, E22h: 92, E14h: 96, E21h: 118, E11h: 92, E23h: 74, E25h: 128, E10h: 116, E24h: 92, Q03h: 116, Q12h: 142, Q13h: 118, Q14h: 98, Q15h: 108 }; for (const k in CAOBAN) CAOBAN[k] *= NHO;
 const anh = t => { let i = A[t]; if (!i) { i = A[t] = new Image(); i.onerror = () => setTimeout(() => { if (A[t] === i) delete A[t]; }, 2500); i.src = hinh(t); } return i.width ? i : null; };
@@ -109,7 +109,7 @@ function quai(g, k, dt) {
   const s = xoay ? cg : Math.sign(h), sau = [], truoc = []; k.bung.forEach((m, i) => { const o = i === 0 && p2 ? p2 : OM[i % OM.length]; (o[3] || (m.v || 0) < .9 ? truoc : sau).push(i); }); const vt = [];
   for (const i of sau) vt.push(moiCa(k, i, x, y, H, s, p2, dt));
   if (k.loai === 'vuaRong' || k.loai === 'daiCa' && k.hut9) hutNuoc(k, x, y, H);
-  const nayMau = k.dau > .16, than = (sx, sy) => { if (!xoay) return ho(t, x, y, H * vao, h, ng, sx, sy); const cao = H0 * (ma === 'E11' ? .92 : 1) * vao; c.save(); c.translate(x, y); c.rotate(ng); c.scale(sx, sy); vePhang(ma, goc, G[0] * cao, cao * G[1], q => ho(t, 0, H * vao * (G[2] || 0), H * vao, q)); c.restore(); };
+  const nayMau = k.dau > .16, than = (sx, sy) => { if (!xoay) return ho(t, x, y, H * vao, h, ng, sx, sy); const cao = H0 * (ma === 'E11' ? .92 : t === 'E15b' ? to : 1) * vao; c.save(); c.translate(x, y); c.rotate(ng); c.scale(sx, sy); vePhang(ma, goc, G[0] * cao, cao * G[1], q => ho(t, 0, H * vao * (G[2] || 0), H * vao, q)); c.restore(); };
   than(1 + .02 * Math.sin(T * 3 + k.id), ngoi * (1 + .02 * Math.sin(T * 3 + k.id + 1.5))); if (nayMau) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .4; than(1, 1); c.restore(); }
   for (const i of truoc) vt.push(moiCa(k, i, x, y, H, s, p2, dt));
   if (k.loai === 'vuaRong') for (const [a, b, co] of vt) ho('f39', a, b, co * .62, 1, Math.sin(T * 2 + a) * .06);
@@ -159,8 +159,10 @@ function muc(g, dt) {
 /* ---------- bạn mới ---------- */
 function banMoi(b, dt) {
   const c = K.c, T = K.T, t = b.loai === 'C16b' || anh(b.loai) ? b.loai : CU[b.loai], H = CAOBAN[b.loai] || 100, duoi = SG.NEN[b.loai], y = b.y - (duoi ? H * .42 : 0) + Math.sin(T * 2 + b.id) * (duoi ? 1.5 : 5), h1 = mem('b' + b.id, b.huong || 1, 8, dt), h = Math.abs(h1) < .34 ? (h1 < 0 ? -.34 : .34) : h1, lam = b.lam > 0;
+  const G = GS[t], goc = gocPhang('b' + b.id, b.huong || 1, dt);
   if (duoi) bong(b.x, b.y - 24, H * .8); else bong(b.x, y, H * .7); const q = c.createRadialGradient(b.x, y, 10, b.x, y, H * .75); q.addColorStop(0, `rgba(255,236,160,${lam ? .5 : .24})`); q.addColorStop(1, 'rgba(255,236,160,0)'); c.fillStyle = q; c.beginPath(); c.arc(b.x, y, H * .75, 0, 7); c.fill();
-  ho(b.loai === 'C16b' && b.lam > 0 ? 'C16b' : t, b.x, y - (lam ? 8 : 0), H * (b.loai === 'E15h' && b.phong > 0 ? 1.55 : lam ? 1.1 : 1), h, b.loai === 'E15h' && b.phong > 0 ? T * 9 % (PI * 2) : Math.sin(T * 3 + b.id) * .04); if (b.loai !== 'C16b') { const k = .9 + .1 * Math.sin(T * 4 + b.id); tim(b.x, y - H * .62, 11 * k); }
+  if (G) { const cao = H * (lam ? 1.1 : 1); c.save(); c.translate(b.x, y - (lam ? 8 : 0)); c.rotate(Math.sin(T * 3 + b.id) * .04); vePhang(t, goc, G[0] * cao, cao * G[1], q => ho(t, 0, cao * (G[2] || 0), cao, q)); c.restore(); }   // có hình xoay người thì quay mặt, khỏi dẹp lép
+  else ho(t, b.x, y - (lam ? 8 : 0), H * (b.loai === 'E15h' && b.phong > 0 ? 1.55 : lam ? 1.1 : 1), h, b.loai === 'E15h' && b.phong > 0 ? T * 9 % (PI * 2) : Math.sin(T * 3 + b.id) * .04); if (b.loai !== 'C16b') { const k = .9 + .1 * Math.sin(T * 4 + b.id); tim(b.x, y - H * .62, 11 * k); }
 }
 function tim(x, y, r) { const c = K.c; c.save(); c.translate(x, y); c.beginPath(); c.moveTo(0, r); c.bezierCurveTo(-r * 2, -r * .4, -r * .9, -r * 1.5, 0, -r * .5); c.bezierCurveTo(r * .9, -r * 1.5, r * 2, -r * .4, 0, r); c.fillStyle = '#ef6a78'; c.strokeStyle = '#7a2430'; c.lineWidth = 3; c.stroke(); c.fill(); c.restore(); }
 function bao(g) {
