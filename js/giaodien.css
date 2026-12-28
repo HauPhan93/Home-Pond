@@ -199,3 +199,8 @@ background:none;border:calc(var(--u)*8) solid transparent;border-image:var(--nRo
 /* cột nút trên điện thoại sát ra mép phải thêm một chút: vùng an toàn của máy rộng hơn tai thỏ chừng 11 điểm nên vẫn không bị che */
 .be:not(.song) #khay,.be #rKhay{right:max(var(--u)*4,var(--p) - 10px)}
 .be:not(.song) #khay{gap:calc(var(--u)*4)}.be:not(.song) #khay button{height:calc(var(--u)*92)}   /* mở túi thuốc thì nút Quét ở cuối vẫn cách mép dưới */
+/* điện thoại: tên cá nằm một dòng giữa hình và giá, để còn biết nhiệm vụ đang hỏi con nào */
+.be #hang{gap:calc(var(--u)*3)}.be .the{flex-basis:calc(var(--u)*130);aspect-ratio:1/.98}.be .the img{top:-4%;height:47%}.be .the .ra{top:-5%;height:29%}
+.be .the span{display:flex;left:-6%;right:-6%;top:41%;height:26%;font-size:23.5cqw;line-height:1;white-space:nowrap;letter-spacing:-.01em}.be .the span br{display:none}.be .the b{bottom:0;font-size:23cqw}
+html .be .the span.dai{font-size:20cqw;letter-spacing:-.02em}html .be .the span.hai{top:39%;height:31%;font-size:18cqw;line-height:.84;white-space:normal}.be .the span.hai br{display:inline}   /* tên dài thì chữ nhỏ hơn; dài nữa (tiếng Anh) thì hai dòng */
+#khung:not(.be) .the span{top:38%}#khung:not(.be) .the b{font-size:min(var(--u)*26,26cqw)}

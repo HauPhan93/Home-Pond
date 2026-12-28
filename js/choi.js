@@ -97,10 +97,10 @@ function dungHang() {
   dungMoi(); dungMuc();
 }
 function theMoi(m) {
-  const b = document.createElement('button'); b.className = 'the'; b.dataset.ma = m; b.innerHTML = `<img alt=""><span>${tenNgan(m)}</span><b></b>` + (L.CA[m] ? `<img class="ra" src="${Ve.hinh(L.CA[m].tien)}" alt="">` : ''); const h = $('hang'), sau = [...h.children].find(x => HANG.indexOf(x.dataset.ma) > HANG.indexOf(m)); h.insertBefore(b, sau || null);
+  const dai = tenNgan(m).replace('<br>', '').length, b = document.createElement('button'); b.className = 'the'; b.dataset.ma = m; b.innerHTML = `<img alt=""><span class="${dai > 11 ? 'dai hai' : dai > 9 ? 'dai' : ''}">${tenNgan(m)}</span><b></b>` + (L.CA[m] ? `<img class="ra" src="${Ve.hinh(L.CA[m].tien)}" alt="">` : ''); const h = $('hang'), sau = [...h.children].find(x => HANG.indexOf(x.dataset.ma) > HANG.indexOf(m)); h.insertBefore(b, sau || null);
   b.addEventListener('click', () => { Am.mo(); if (nghi) return; if (!g.mo[m]) return nhac(Dich`${ten(m)}: nuôi đủ ${L.canMo(g, m)} cá lớn mới mua được.`, 2.5, 0, 1); if (!L.mua(g, m)) { const t = $('tien'); t.classList.remove('thieu'); void t.offsetWidth; t.classList.add('thieu'); nhac(ten(m) + ': ' + mota(m), 2.5); } });
 }
-const tenNgan = m => { const n = L.CA[m].ten.replace(/^Cá /, ''); return (n[0].toUpperCase() + n.slice(1)).replace(' ', '<br>'); };   // bỏ chữ Cá cho gọn; tên hai chữ thì mỗi chữ một dòng
+const tenNgan = m => { const n = L.CA[m].ten.replace(/^Cá /, ''); return (n[0].toUpperCase() + n.slice(1)).replace(' ', ' <br>'); };   // bỏ chữ Cá cho gọn; tên hai chữ thì mỗi chữ một dòng, điện thoại thì chung một dòng
 const bacKe = m => m === 'tia' ? L.TIA[g.tiaLv + 1] : L.AN[m][g.anLv[m] + 1];
 const ten = m => (L.CA[m] || L.BAN[m]).ten, mota = m => (L.CA[m] || L.BAN[m]).sp;
 function capNhat() {
