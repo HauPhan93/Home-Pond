@@ -89,7 +89,7 @@ const VUNG = {
 };
 const TO = { tranh: .24, bau: .24, kim: .24, tamThapLuc: .17, trung: .22, da: .16, sao: .12, khen: .12, saranai: .11, trongCon: .09, phach: .05, songLoan: .06, sinhTien: .02 };
 const THANG = [0, 2, 4, 7, 9], HOP = { a: [[0, 4, 7], [-3, 0, 4], [5, 9, 12], [7, 11, 14]], b: [[5, 9, 12], [0, 4, 7], [7, 11, 14], [0, 4, 7]] }, RAI = [0, 1, 2, 1, 0, 2, 1, 2], BAI = ['a', 'a', 'b', 'a', 'b', '-'];   // bài: câu a hai lần, câu b, về a, rồi nghỉ lấy hơi
-let vung = VUNG.b01, nhipToi = 0, kenh = null, tai = 0;
+VUNG.b21 = VUNG.b09; let vung = VUNG.b01, nhipToi = 0, kenh = null, tai = 0;
 function danh(ten, f, t, v) { const s = C.createBufferSource(), g = C.createGain(); s.buffer = mau(ten, f); g.gain.value = v * (TO[ten] || .1) * (.92 + Math.random() * .16); s.connect(g); g.connect(kenh); s.start(t); }
 const cao = i => vung.goc * Math.pow(2, (THANG[i % 5] + 12 * Math.floor(i / 5)) / 12), nua = k => vung.goc * Math.pow(2, k / 12);
 function motPhach(t) {

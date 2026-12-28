@@ -10,7 +10,7 @@ const TEN = ['b01', 'b02', 'b03', 'b05', 'C00_bot', 'C00_giong', 'C00_lon', 'C01
   'n_do', 'n_xanh', 'n_rom', 'o_kem', 'o_vang', 't_kem', 't_nau', 'k_bang', 'i_cai', 'i_lui', 'i_hoi', 'i_nghi', 'i_dong', 'i_len', 'i_cong', 'i_tru', 'i_dat', 'i_khoa', 'i_sao', 'i_sao0', 'i_nang', 'i_trang', 'i_mua', 'i_nuoc'];
 for (const t of TEN.filter(t => /^C/.test(t))) TEN.push(t + '_chet');
 const KHOI = /^(C\d\d_[a-z]+$|D01|D04|Q02|Q07|Q08[abc]|Q09|Q10|E07|E08|E20|E00)/, DOI_ = [.62, .69, .54, .5], TRANG = [1, 1, 1, .6];
-let cv, c, S = 1, W = 1600, H = 900, T = 0, hat = [], chu = [], tia = [], xac = [], choi = [], luoi = [], dien = [], rung = 0, vien = {}, cuop = {}, tenAo = '';
+let cv, c, S = 1, W = 1600, H = 900, T = 0, hat = [], chu = [], tia = [], VS = null, gNay = null, maCu = 'b01', xac = [], choi = [], luoi = [], dien = [], rung = 0, vien = {}, cuop = {}, tenAo = '';
 const TO = { D01: 250, D04: 250, Q01: 200, Q02: 380, Q04: 240, Q05: 205, Q07: 250, Q08: 235, Q09: 250, Q10: 300, R01: 570 };   // cỡ hình của quái
 const giam = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
 function nap(xong, tien) {
@@ -85,6 +85,7 @@ function bong(x, y, co) { const h = Math.max(0, L.DAY + 14 - y), a = Math.max(.1
 
 function them(n, x, y, o) { for (let i = 0; i < n && hat.length < 220; i++) { const a = Math.random() * PI * 2, v = (o.v || 80) * (.4 + Math.random()); hat.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (o.len || 0), t: 0, s: (o.s || .7) * (.6 + Math.random() * .7), r: (o.r || 6) * (.5 + Math.random()), k: o.k || 'bot', g: o.g || 0, m: o.m }); } }
 function suKien(e) {
+  if (VS && gNay && gNay.song) VS.suKien(e, gNay); if (e.loai === 'sChe' || e.loai === 'sTroi' || e.loai === 'sBanMuc' || e.loai === 'sThom' || e.loai === 'sLoc' || e.loai === 'sSong') { if (VS && gNay && !gNay.song) VS.suKien(e, gNay); }
   switch (e.loai) {
     case 'moi': if (e.y < L.MAT + 12) dapNuoc(e.x, 90, 2); if (e.y < L.MAT + 12) them(3, e.x, L.MAT, { v: 50, len: 70, g: 260, k: 'giot', r: 4 }); break;
     case 'tha': dapNuoc(e.x, 260, 3); them(12, e.x, L.MAT, { v: 110, len: 150, g: 420, k: 'giot', r: 7 }); break;
@@ -143,15 +144,19 @@ const coVe = f => L.CA[f.loai].co[f.co] * (f.co === 2 ? NHO_RIENG[f.loai] || NHO
 const ANHCA = (f) => f.loai + '_' + (f.loai === 'C00' ? L.CO[f.co] : f.co === 2 ? 'lon' : 'con');
 
 function nenTroi() {
+  if (maAo === 'b20') { VS.nen(); denBao(); return; }
   const b = nen(), tl = Math.max(W / 1600, 1);             // iPad: cắt hai bên; điện thoại dài: kéo ngang nhẹ
   if (tl > 1) c.drawImage(b, 0, 0, b.width, b.height, 0, 0, W, H); else c.drawImage(b, (1600 - W) / 2 / 1600 * b.width, 0, W / 1600 * b.width, b.height, 0, 0, W, H);
   const x = W > 1600 ? 1741 / 1920 * W : 1451 - (1600 - W) / 2, w = 200; c.drawImage(A.b02, x - w / 2, 662, w, w * A.b02.height / A.b02.width);   // chum sành nằm nghiêng dưới đáy
   denBao();
 }
 /* đổi toạ độ trên hình nền (1920 điểm ngang) ra toạ độ ao, để đồ vẽ thêm luôn dính đúng chỗ ở mọi cỡ màn hình */
-const NX = x => W > 1600 ? x / 1920 * W : x / 1.2 - (1600 - W) / 2, NY = y => y / 1.2;
+const NX = x => maAo === 'b20' ? canhSong().X(x) : W > 1600 ? x / 1920 * W : x / 1.2 - (1600 - W) / 2, NY = y => maAo === 'b20' ? canhSong().Y(y) : y / 1.2;
+let cnS = null, cnW = 0; const canhSong = () => { if (cnW !== W) { cnW = W; cnS = L.song.canh(W); } return cnS; };   // cảnh cửa sông (vesong.js) co giãn khác cảnh ao
 /* mỗi ao một cảnh. den: đèn bão (x, y), chỗ đóng giá treo (x0, tr), ben: rọi sang phải 1 hay trái -1; cua: ô cửa sáng đèn; troi: chỗ mặt trời, mặt trăng, luôn ở khoảng trời trống trên cao, không đè nhà cây; bien: bảng tên */
 const CANH = {
+  b20: { den: { x: 700, y: 214, x0: 646, tr: 158, ben: 1 }, cua: [[354, 170, 38, 48, .8], [442, 170, 48, 84, .7], [568, 180, 28, 36, .8], [1776, 236, 24, 40, .7]], troi: [1130, 40], bien: [1080, 188] },
+  b21: { den: { x: 578, y: 254, x0: 530, tr: 200, ben: 1 }, cua: [[298, 212, 38, 36, .8], [395, 212, 32, 46, .7], [450, 217, 28, 28, .8]], troi: [980, 44], bien: [1560, 200] },
   b01: { den: { x: 702, y: 206, x0: 634, tr: 150, ben: 1 }, cua: [[352, 172, 41, 48, .8], [438, 168, 52, 84, .7], [568, 178, 30, 38, .8], [230, 97, 16, 26, .6], [1563, 218, 24, 38, .7]], troi: [835, 44], bien: [1330, 176] },
   b06: { den: { x: 990, y: 244, x0: 944, tr: 190, ben: 1 }, cua: [[568, 180, 33, 74, .6], [615, 178, 75, 84, .7], [742, 180, 42, 80, .7]], troi: [975, 100], bien: [1640, 182] },
   b07: { den: { x: 604, y: 262, x0: 556, tr: 208, ben: 1 }, cua: [[426, 204, 37, 72, .7], [367, 204, 20, 33, .8], [234, 202, 28, 32, .8], [488, 204, 18, 32, .7]], troi: [850, 40], bien: [1330, 196] },
@@ -165,12 +170,14 @@ const CANH = {
   b11: { den: { x: 716, y: 256, x0: 668, tr: 200, ben: 1 }, cua: [[238, 210, 42, 84, .8], [364, 208, 50, 90, .9], [506, 210, 42, 84, .8]], troi: [850, 42], bien: [1440, 196] },
 };
 let maAo = 'b01', DEN = CANH.b01.den;
+/* vào trận cửa sông thì đổi cảnh, ra khỏi trận thì trả lại ao đang ở */
+function vaoSong(bat) { if (bat) { if (maAo !== 'b20') maCu = maAo; maAo = 'b20'; if (window.Am) Am.vung('b09'); } else { maAo = maCu; if (window.Am) Am.vung(maCu); } DEN = CANH[maAo].den; }
 const nen = () => A[maAo] && A[maAo].width ? A[maAo] : A.b01;
 /* đổi ao: hình ao mới tải xong thì mới đổi cảnh; tải không được thì giữ cảnh cũ */
 let lanAo = 0;                                           // bấm đổi ao thật nhanh thì chỉ lần bấm cuối được đổi cảnh, hình tải chậm về sau bỏ qua
 function datAo(ma, xong) {
   const lan = ++lanAo;
-  if (!CANH[ma]) ma = 'b01';
+  if (!CANH[ma] || ma === 'b20') ma = 'b01';
   if (ma === 'b11' && !A.n01) { A.n01 = new Image(); A.n01.src = hinh('n01'); }
   const doi = () => { const duoc = !!A[ma].width; if (duoc) { if (lan === lanAo) { if (window.Am) Am.vung(ma); maAo = ma; DEN = CANH[ma].den; } } else delete A[ma]; if (xong) xong(duoc); };
   if (A[ma] && A[ma].width) return doi();
@@ -307,7 +314,7 @@ function denBao() {
 /* mặt nước: một hàng cột nước nối nhau, chỗ nào bị đập thì gợn lên rồi lan ra hai bên. mua, bao làm sóng to hơn */
 const COT = 10; let song = new Float32Array(260), vanToc = new Float32Array(260), sMua = 0, sBao = 0, duSong = 0;
 const dapNuoc = (x, luc, rong) => { if (giam) return; const i0 = Math.round(x / COT); for (let j = -3 * rong; j <= 3 * rong; j++) { const i = i0 + j; if (i >= 0 && i < song.length) vanToc[i] += luc * Math.exp(-j * j / (rong * rong)); } };
-const nuoc = x => { const q = Math.max(0, Math.min(song.length - 2, x / COT)), i = Math.floor(q), k = q - i; return L.MAT + Math.sin(x * .013 + T * 1.6) * (3.5 + 3 * sMua + 4 * sBao) + Math.sin(x * .031 - T * 2.4) * (2.4 * sMua + 3.5 * sBao) + song[i] * (1 - k) + song[i + 1] * k + (maAo === 'b12' && !giam ? songThac(x) : 0); };
+const nuoc = x => { const q = Math.max(0, Math.min(song.length - 2, x / COT)), i = Math.floor(q), k = q - i; return L.MAT + Math.sin(x * .013 + T * 1.6) * (3.5 + 3 * sMua + 4 * sBao) + Math.sin(x * .031 - T * 2.4) * (2.4 * sMua + 3.5 * sBao) + song[i] * (1 - k) + song[i + 1] * k + (maAo === 'b12' && !giam ? songThac(x) : maAo === 'b20' && gNay && x > VS.bien0() ? -VS.trieu(gNay) : 0); };
 const songThac = x => { const d = Math.abs(x - NX(1470)); return (1.4 + 4 * Math.exp(-d / 520)) * Math.sin(d * .034 - T * 5.2) * Math.min(1, d / 60); };   // sóng từ chân thác lan ra
 const vienNuoc = (dy, buoc) => { for (let x = -20; x <= W + 30; x += buoc || 12) c.lineTo(x, nuoc(x) + dy); };
 function vungNuoc(tren) { c.beginPath(); vienNuoc(0); const y = tren ? -20 : H + 20; c.lineTo(W + 30, y); c.lineTo(-20, y); c.closePath(); c.fill(); }   // tô phần trên hoặc phần dưới mặt nước
@@ -315,7 +322,7 @@ function buocSong(dt) {
   duSong = Math.min(.06, duSong + dt); const n = song.length, h = 1 / 60;
   while (duSong >= h) { duSong -= h; for (let i = 0; i < n; i++) vanToc[i] = (vanToc[i] + (900 * ((song[i - 1] || 0) + (song[i + 1] || 0) - 2 * song[i]) - 16 * song[i]) * h) * .965; for (let i = 0; i < n; i++) song[i] = Math.max(-16, Math.min(16, song[i] + vanToc[i] * h)); }
 }
-function veMatNuoc() {                                   // co giãn nền theo sóng, để cả mặt ao nhấp nhô chứ không chỉ có cái vạch
+function veMatNuoc() { if (maAo === 'b20') return VS.matNuoc();                                   // co giãn nền theo sóng, để cả mặt ao nhấp nhô chứ không chỉ có cái vạch
   const b = nen(), M = L.MAT, r = W > 1600 ? b.width / W : b.width / 1600, x0 = W > 1600 ? 0 : (1600 - W) / 2, q = b.height / H, tren = 34, duoi = 120, w = 12;
   for (let x = 0; x < W; x += w) { const y = nuoc(x + w / 2), sx = (x + x0) * r, sw = Math.min(w * r + 1, b.width - sx); if (sw <= 0) break; c.drawImage(b, sx, (M - tren) * q, sw, tren * q, x, M - tren, w + 1, y - M + tren); c.drawImage(b, sx, M * q, sw, duoi * q, x, y, w + 1, M + duoi - y); }
 }
@@ -342,13 +349,14 @@ function veLa(x, rong, lat) {
   const cao = rong * .29, d = 60; c.save(); c.translate(x, nuoc(x) - 11); c.rotate((nuoc(x + d) - nuoc(x - d)) / d / 2 * .6 + Math.sin(T * .7 + x) * .012); if (lat) c.scale(-1, 1); c.drawImage(laSen, -rong / 2, -cao / 2, rong, cao); c.restore();
 }
 function cuong(ben, dt) {
-  const im = A.b03, w = im.width, h = im.height, sx = ben ? w * .72 : 0, sw = w * .28, dx = ben ? W - 1600 * .28 - 75 : 0, n = 60, y0 = 212, dy0 = 195;
+  const im = A.b03, w = im.width, h = im.height, sx = ben ? w * .72 : 0, sw = w * .28, dx = ben ? W - 1600 * .28 - 75 : maAo === 'b20' ? gNay.trai - 100 : 0, n = 60, y0 = 212, dy0 = 195;
   const s0 = (y0 - dy0) / H * h, vung = h - s0; c.save();
   for (let i = 0; i < n; i++) { const u = i / n, lech = Math.sin(T * .8 + u * 2.6 + ben) * 7 * Math.sin(u * PI); c.globalAlpha = i < 5 ? .85 : 1;
     const hh = vung / n, y = y0 + u * (vung / h * H); if (y > H) break; c.drawImage(im, sx, s0 + i * hh, sw, Math.min(hh + 1, h - s0 - i * hh), dx + lech, y, 1600 * .28, hh / h * H + 1); }
-  c.restore(); if (ben) { veLa(dx + 166, 168, 1); veLa(dx + 305, 206); } else veLa(84, 150, 1);
+  c.restore(); if (ben) { veLa(dx + 166, 168, 1); veLa(dx + 305, 206); } else veLa(dx + 84, 150, 1);
 }
 function ve(g, dt) {
+  gNay = g; if (!!g.song !== (maAo === 'b20') && (!g.song || VS && VS.duHinh())) vaoSong(!!g.song); const song_ = maAo === 'b20';
   T += dt; rung = Math.max(0, rung - dt * 28);
   c.setTransform(S, 0, 0, S, 0, 0); if (rung > 0 && !giam) c.translate((Math.random() - .5) * rung, (Math.random() - .5) * rung);
   nenTroi();
@@ -359,7 +367,8 @@ function ve(g, dt) {
   for (let i = 0; i < 5; i++) { const x = W * (.2 + i * .15) + Math.sin(T * .25 + i * 2) * 50, a = (.035 + .025 * Math.sin(T * .6 + i * 1.7)) * (.5 + nang) * g.trong / 100; c.fillStyle = `rgba(220,255,190,${a})`; c.beginPath(); c.moveTo(x, L.MAT); c.lineTo(x + 70, L.MAT); c.lineTo(x + 260, 790); c.lineTo(x + 90, 790); c.fill(); }
   c.restore();
   // cống; ao riêng không có
-  if (!g.rieng) {
+  if (song_) VS.de(g, dt);
+  if (!g.rieng && !g.song) {
   const mo = g.congMo > 0; c.save(); c.translate(g.congX, g.congY); c.scale(-1, 1); c.drawImage(A.b05, -118, -92, 236, 236 * A.b05.height / A.b05.width); c.restore();
   if (mo && Math.random() < .5) them(1, g.congX + 60, g.congY + 10, { v: 120, r: 9, s: 1 });
   if (g.cong > 0) vongCho(g.congX, g.congY - 6, 34, 1 - g.cong / 50, '#8fe6dc');
@@ -368,7 +377,7 @@ function ve(g, dt) {
   }
 
   for (const b of g.ban) if (b.loai !== 'E17' && b.loai !== 'E02') veBan(b, dt);
-  cuong(0, dt); cuong(1, dt);
+  cuong(0, dt); if (!song_) cuong(1, dt); else { VS.xoayNuoc(g, dt); VS.bienCa(g, dt); }
   for (const b of g.ban) if (b.loai === 'E17' || b.loai === 'E02') veBan(b, dt);
   for (const e of g.trung) { const p = e.t / 7, s = 50 + p * 12, l = p > .7 ? Math.sin(T * 26) * .14 : e.lac ? Math.sin(T * 40) * .25 : Math.sin(T * 2 + e.id) * .05; if (e.nhanh) { c.fillStyle = 'rgba(180,255,190,.28)'; c.beginPath(); c.arc(e.x, e.y, s * .72, 0, 7); c.fill(); } tinh(A.f10, e.x, e.y, s, 1, l); }
   for (const q of g.cam) { const im = A[L.AN.moi[q.lv].anh]; const thiu = q.day > 5; if (thiu) c.globalAlpha = .55 + .2 * Math.sin(T * 9); tinh(im, q.x, q.y - 8, 56, 1, Math.sin(q.t * 2 + q.id) * .4); c.globalAlpha = 1; }
@@ -394,7 +403,7 @@ function ve(g, dt) {
   dan.sort((a, b) => a.sau - b.sau);
   if (dem > .01) veDemNen(dem, g.trong / 100, 1 - .35 * mua);
   for (const d of dan) bong(d.x, d.y, d.co * .8);
-  for (const k of g.quai) if (k.tt !== 'di') bong(k.x, k.y, k.loai === 'Q02' || k.loai === 'R01' ? 330 : 200);
+  for (const k of g.quai) if (k.tt !== 'di' && !k.song) bong(k.x, k.y, k.loai === 'Q02' || k.loai === 'R01' ? 330 : 200);
   if (kieuKhoi) {
     Ca3D.moKhung(W, H, cv.width, cv.height, T);
     const o = c.getTransform(), trong = g.trong / 100;
@@ -414,18 +423,20 @@ function ve(g, dt) {
     const con = Math.max(0, L.conSong(f, g)), gap = con < 8, bx = f.x + 10, by = y - co * .48; bongNoi(bx, by, f.loai === 'C15' && f.co === 2 ? A.C00_bot : A[anhAn(g)], gap);
     vongCho(bx, by - 22, 29, con / L.HAN[L.CO[f.co]], gap ? '#e8543a' : '#ffb84a'); chuVe(Math.ceil(con) + '', bx + 46, by - 10, gap ? 40 : 32, gap ? '#ff9a80' : '#ffe27a');
   }
+  if (song_) VS.benh(g, dan);
   if (g.rieng) for (const d of dan) {                   // con đang xem có vòng sáng; đồng bạc trên lưng: bán được rồi, đồng vàng: đã đủ ký
     const f = d.f; if (f.chon) { c.strokeStyle = `rgba(255,226,122,${.7 + .3 * Math.sin(T * 5)})`; c.lineWidth = 5; c.beginPath(); c.ellipse(f.x, d.y, d.cao * .62, d.cao * .5, 0, 0, 7); c.stroke(); }
     if (f.ban) tinh(A[f.ban > 1 ? 'f09' : 'f08'], f.x, d.y - d.cao * .4 + Math.sin(T * 2.4 + f.id) * 3, 34);
   }
-  for (const k of g.quai) veKhach(g, k, dt);
+  for (const k of g.quai) if (k.song) { if (song_) VS.quai(g, k, dt); } else veKhach(g, k, dt);
+  if (song_) { VS.bay(g, dt); VS.muc(g, dt); VS.giaDe(g); }
   if (dem > .01) veDem(dem, g.trong / 100, 1 - .35 * mua);
   for (const h of g.hop) { const p = .5 + .5 * Math.sin(T * 4 + h.id), y = h.y + Math.sin(T * 1.6 + h.id) * 8; c.fillStyle = `rgba(255,226,122,${.18 + p * .16})`; c.beginPath(); c.arc(h.x, y, 62 + p * 7, 0, 7); c.fill(); tinh(A.f16, h.x, y, 92, 1, Math.sin(T * 2.4 + h.id) * .09); }
   for (const b of g.bot) { const s = 74 + Math.sin(T * 4 + b.id) * 3, sap = b.noi > 5.5; if (sap) c.globalAlpha = .55 + .45 * Math.sin(T * 16); tinh(A[b.anh], b.x, b.y, 48, 1, Math.sin(T * 1.5 + b.id) * .2); tinh(A.bot, b.x, b.y, s); c.globalAlpha = 1;
     if (b.anh === 'f14') for (let i = 0; i < 4; i++) { const p = (T * .9 + i * .27 + b.id * .13) % 1, a = b.id + i * 2.4 + Math.floor(T * .9 + i * .27 + b.id * .13) * 1.9; sao(b.x + Math.cos(a) * 30, b.y + Math.sin(a) * 24, 13 * Math.sin(p * PI), i % 2 ? '#fffbe0' : '#ffe27a'); } }   // vàng thỏi lấp lánh
 
   for (let i = dien.length - 1; i >= 0; i--) { const q = dien[i]; q.t += dt; if (q.t > .45) { dien.splice(i, 1); continue; } c.globalAlpha = 1 - q.t / .6; tiaDien(q.x, q.y, q.x2, q.y2, 54, 5); tiaDien(q.x, q.y, q.x2, q.y2, 80, 3); c.globalAlpha = 1; }
-  for (const k of g.quai) if (k.te > 0) for (let i = 0; i < 3; i++) { const a = i * 2.1 + Math.floor(T * 9) * 1.3, r = k.loai === 'R01' || k.loai === 'Q02' ? 190 : 105; tiaDien(k.x + Math.cos(a) * r, k.y + Math.sin(a) * r * .7, k.x + Math.cos(a + .9) * r, k.y + Math.sin(a + .9) * r * .7, 26, 3); }
+  for (const k of g.quai) if (k.te > 0 && !k.song) for (let i = 0; i < 3; i++) { const a = i * 2.1 + Math.floor(T * 9) * 1.3, r = k.loai === 'R01' || k.loai === 'Q02' ? 190 : 105; tiaDien(k.x + Math.cos(a) * r, k.y + Math.sin(a) * r * .7, k.x + Math.cos(a + .9) * r, k.y + Math.sin(a + .9) * r * .7, 26, 3); }
   for (let i = luoi.length - 1; i >= 0; i--) { const q = luoi[i]; q.t += dt; const p = q.t / .32; if (p > 1) { luoi.splice(i, 1); continue; } const k = Math.sin(p * PI), x = q.x + (q.x2 > q.x ? 38 : -38), y = q.y - 8; c.strokeStyle = '#e8717c'; c.lineWidth = 11; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (q.x2 - x) * k, y + (q.y2 - y) * k); c.stroke(); c.fillStyle = '#f0929b'; c.beginPath(); c.arc(x + (q.x2 - x) * k, y + (q.y2 - y) * k, 13, 0, 7); c.fill(); }
   // tia nước
   for (let i = tia.length - 1; i >= 0; i--) { const t = tia[i]; t.t += dt;
@@ -434,15 +445,15 @@ function ve(g, dt) {
   veHat(dt);
   // nước đục phủ lên phần dưới nước
   const duc = mem('duc', Math.max(0, 1 - g.trong / 85), 2, dt);
-  if (duc > .01) { const gr = c.createLinearGradient(0, L.MAT, 0, H); gr.addColorStop(0, `rgba(122,112,48,${duc * .38})`); gr.addColorStop(1, `rgba(92,74,30,${duc * .72})`); c.fillStyle = gr; vungNuoc(); }
+  if (duc > .01) { const gr = c.createLinearGradient(0, L.MAT, 0, H); gr.addColorStop(0, `rgba(122,112,48,${duc * .38})`); gr.addColorStop(1, `rgba(92,74,30,${duc * .72})`); c.fillStyle = gr; if (song_) VS.trongAo(() => vungNuoc()); else vungNuoc(); }
   // chổi quét qua lại, kéo theo một vệt nước trong
   for (let i = choi.length - 1; i >= 0; i--) { const q = choi[i]; q.t += dt; const p = q.t / .5; if (p > 1) { choi.splice(i, 1); continue; }
     c.globalAlpha = (1 - p) * .5; c.strokeStyle = '#d8fff4'; c.lineWidth = 46; c.lineCap = 'round'; c.beginPath(); c.arc(q.x, q.y - 60, 130, PI * .75, PI * (.75 - .5 * p), true); c.stroke();
     c.globalAlpha = Math.min(1, (1 - p) * 4); tinh(A.f15, q.x + Math.cos(p * PI) * -90, q.y - 40, 190, 1, Math.cos(p * PI) * .5); c.globalAlpha = 1; }
   // mép nước
-  veMep(dt);
+  if (song_) VS.kep(() => veMep(dt)); else veMep(dt);
   if (mua > .01) veMua(sBao, mua, g.trong / 100);
-  if (g.bao) veBao(g);
+  if (g.bao) { if (g.song) { if (song_) VS.bao(g); } else veBao(g); }
   for (let i = chu.length - 1; i >= 0; i--) { const q = chu[i]; q.t += dt; const d = q.lau ? 2.4 : 1.1; if (q.t > d) { chu.splice(i, 1); continue; } c.globalAlpha = Math.min(1, (d - q.t) * 3); chuVe(q.s, Math.max(180, Math.min(W - 180, q.x)), q.y - q.t * 46, 34, q.m); c.globalAlpha = 1; }
 }
 /* trời nắng: mặt trời nhỏ ở xa trên cao toả sáng, cả bờ ao ấm lên */
@@ -596,6 +607,7 @@ function veMoi(k, q, dt, trong, truoc) {
   if (truoc && TAY[k.loai]) { const mo = mem('tay' + k.id, om, 16, dt); if (mo > .02) Ca3D.ve(k.loai + '_tay', { ...q, mo }); }
 }
 function veBan(b, dt) {
+  if (VS && L.song.BAN[b.loai]) return VS.ban(b, dt);
   if (b.loai === 'E19') return veChuon(b, dt);
   if (b.dan) { for (const t of b.dan) { bong(t.x, t.y, 70); if (!Ca3D.co('E20')) uon(A.E20, t.x, t.y, 112, t.huong, T * 9 + t.kep, .06, 0); } return; }
   if (Khop.co(b.loai) && Ca3D.co(b.loai)) {            // thân vẽ chung với đàn cá, ở đây chỉ vẽ quầng sáng và bọt
@@ -657,5 +669,6 @@ function veHat(dt) {
     c.globalAlpha = Math.min(1, (1 - p.t / p.s) * 2); if (p.k === 'bot') c.drawImage(A.bot, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); else if (p.k === 'sao') sao(p.x, p.y, p.r, '#ffe27a'); else { c.fillStyle = p.k === 'bun' ? 'rgba(104,82,36,.6)' : 'rgba(215,248,250,.9)'; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); } }
   c.globalAlpha = 1;
 }
-window.Ve = { noi(x, y, s, m) { chu.push({ x, y, s, m, t: 0, lau: 1 }); }, toe(x, y, n) { them(n || 10, x, y, { v: 130, r: 9, s: .9, k: 'sao' }); }, song(x) { dapNuoc(x, 90, 3); }, hinhRieng(l, lon, h, m) { khoiMoi = 0; const t = hinhRieng(l, lon, h, m); return t && A[t]; }, hinh, datTen(t) { tenAo = t; }, datAo, nap, datCo, ve, suKien, xoaHet() { hat = []; chu = []; tia = []; xac = []; choi = []; luoi = []; dien = []; vien = {}; cuop = {}; rung = 0; Khop.xoa(); } };
+window.Ve = { noi(x, y, s, m) { chu.push({ x, y, s, m, t: 0, lau: 1 }); }, toe(x, y, n) { them(n || 10, x, y, { v: 130, r: 9, s: .9, k: 'sao' }); }, song(x) { dapNuoc(x, 90, 3); }, hinhRieng(l, lon, h, m) { khoiMoi = 0; const t = hinhRieng(l, lon, h, m); return t && A[t]; }, hinh, datTen(t) { tenAo = t; }, datAo, nap, datCo, ve, suKien, xoaHet() { hat = []; chu = []; tia = []; xac = []; choi = []; luoi = []; dien = []; vien = {}; cuop = {}; rung = 0; gNay = null; if (VS) VS.xoa(); Khop.xoa(); },
+  gan(f) { VS = f({ A, tinh, uon, mem, them, chuVe, vongCho, vuong, sao, bong, bongNoi, dapNuoc, nuoc, coVe, ANHCA, hinh, get chu() { return chu; }, get tia() { return tia; }, get c() { return c; }, get W() { return W; }, get T() { return T; }, set rung(v) { rung = Math.max(rung, v); } }); window.Ve.song_ = VS; } };
 })();
