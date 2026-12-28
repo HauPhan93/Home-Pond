@@ -122,6 +122,8 @@ Ao nuôi riêng, lâu dài, không liên quan tới 20 màn. Luật ở `js/luat
 | Cá bống tượng | 42.000đ | 6 ngày | 6 ký | 16.000đ |  | Cẩm thạch |
 
 ## Cài đặt
+Khung, nút và biểu tượng nằm chung ở `js/giaodien.css` (nạp sau `kieu.css`): khung co giãn bằng `border-image` từ `hinh/n_*` (nút đỏ, xanh, rơm), `o_*` (ô vuông), `t_*` (nhãn gỗ), `k_bang` (bảng lớn), biểu tượng `hinh/i_*`. Tựa và nút viết hoa. Các hình này nạp sẵn trong `TEN` ở `js/ve.js`.
+
 Nút Cài đặt (hình bánh răng) nằm bên trái ở mọi màn hình (`js/caidat.js`). Đang chơi mà bấm thì ván tạm nghỉ và được lưu.
 
 - Đổi tên ao, bật tắt nhạc và tiếng.

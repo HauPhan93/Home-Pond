@@ -14,7 +14,7 @@ button:focus-visible{outline:calc(var(--u)*5) solid #ffd75e;outline-offset:2px}
 #ao{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hud,#mo,#phu,#chon{position:absolute;inset:0;pointer-events:none}
 #hud button,#mo button,#phu,#nang{pointer-events:auto}
-#tien{position:absolute;left:calc(var(--l) + var(--u)*94);top:calc(var(--u)*10);width:calc(var(--u)*230);height:calc(var(--u)*72);background:url(../hinh/u01.webp) center/100% 100%;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*8)}
+#tien{position:absolute;left:calc(var(--l) + var(--u)*94);top:calc(var(--u)*10);width:calc(var(--u)*230);height:calc(var(--u)*72);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*8)}
 #tien img{width:calc(var(--u)*44)}
 #tien b{font-weight:800;font-size:calc(var(--u)*38);font-variant-numeric:tabular-nums;transform:translateY(8%)}
 #tien.thieu{animation:lac .35s}
@@ -23,7 +23,7 @@ button:focus-visible{outline:calc(var(--u)*5) solid #ffd75e;outline-offset:2px}
 #nNghi i{width:calc(var(--u)*11);height:calc(var(--u)*32);border-radius:calc(var(--u)*4);background:#7a4a1f}
 #nTieng{background:var(--kem);border:calc(var(--u)*4) solid #7a4a1f;border-radius:calc(var(--u)*22);padding:calc(var(--u)*8) calc(var(--u)*28);font-weight:800;font-size:calc(var(--u)*28);min-height:calc(var(--u)*70)}
 #hang{position:absolute;right:calc(var(--p) + var(--u)*12);top:calc(var(--u)*8);display:flex;align-items:flex-start;left:calc(var(--l) + var(--u)*606);justify-content:flex-end;gap:calc(var(--u)*3);pointer-events:none}
-.the{position:relative;pointer-events:auto;flex:0 1 calc(var(--u)*117);min-width:0;aspect-ratio:117/184;container-type:inline-size;background:url(../hinh/u03.webp) center/100% 100%;animation:hien .45s cubic-bezier(.3,1.5,.6,1)}
+.the{position:relative;pointer-events:auto;flex:0 1 calc(var(--u)*117);min-width:0;aspect-ratio:117/184;container-type:inline-size;animation:hien .45s cubic-bezier(.3,1.5,.6,1)}
 @keyframes hien{from{transform:translateY(-120%) rotate(-8deg)}}
 .the img{position:absolute;left:12%;top:7%;width:76%;height:36%;object-fit:contain}
 .the span{position:absolute;left:0;right:0;top:41%;height:27%;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:22cqw;line-height:.96;color:#8a3a14}
@@ -103,16 +103,16 @@ button:focus-visible{outline:calc(var(--u)*5) solid #ffd75e;outline-offset:2px}
 #nhac{position:absolute;left:calc(var(--l) + var(--u)*440);right:calc(var(--p) + var(--u)*140);margin:0 auto;top:calc(var(--u)*203);width:fit-content;max-width:calc(var(--u)*760);background:#4a2a12e6;color:#fff4d8;border-radius:calc(var(--u)*20);padding:calc(var(--u)*8) calc(var(--u)*24);font-size:calc(var(--u)*29);text-align:center;text-wrap:balance;transition:opacity .25s;opacity:0}
 #nhac.co{opacity:1}#nhac.gap{background:#b8361fee}
 #mo{background:url(../hinh/u09.webp?v=2) center/cover;transition:opacity .5s}
-.nut{background:url(../hinh/u04.webp) center/100% 100%;width:calc(var(--u)*330);height:calc(var(--u)*124);color:#fff4d8;font-weight:800;font-size:calc(var(--u)*42)}
+.nut{width:calc(var(--u)*330);height:calc(var(--u)*124);color:#fff4d8;font-weight:800;font-size:calc(var(--u)*42)}
 .nut:active{transform:scale(.95)}
 #mo .nut{position:absolute;left:50%;top:33%;transform:translateX(-50%)}
 #phu{z-index:3;background:#0f2a2599;display:flex;align-items:center;justify-content:center}
-#bang{width:calc(var(--u)*900);min-height:calc(var(--u)*600);background:url(../hinh/u06.webp) center/100% 100%;padding:calc(var(--u)*122) calc(var(--u)*130) calc(var(--u)*96);display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;gap:calc(var(--u)*14)}
+#bang{width:calc(var(--u)*900);min-height:calc(var(--u)*600);padding:calc(var(--u)*122) calc(var(--u)*130) calc(var(--u)*96);display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;gap:calc(var(--u)*14)}
 #bang h2{font-weight:800;font-size:calc(var(--u)*62);line-height:1.05}
 #bNoi{font-size:calc(var(--u)*31);line-height:1.35}
 #bNut{display:flex;gap:calc(var(--u)*20)}
 /* bảng cảnh báo khi quái tới: cả màn hình giật, bảng đập xuống; không chặn tay chạm */
-#canh{position:absolute;left:50%;top:calc(var(--u)*230);width:calc(var(--u)*340);height:calc(var(--u)*300);margin-left:calc(var(--u)*-170);background:url(../hinh/u04.webp) center/100% 100%;display:flex;align-items:center;justify-content:center;z-index:2;animation:dap 2.6s both}
+#canh{position:absolute;left:50%;top:calc(var(--u)*230);width:calc(var(--u)*340);height:calc(var(--u)*300);margin-left:calc(var(--u)*-170);display:flex;align-items:center;justify-content:center;z-index:2;animation:dap 2.6s both}
 #canh b{font-weight:800;font-size:calc(var(--u)*230);line-height:1;color:#ffe27a;-webkit-text-stroke:calc(var(--u)*14) #5b1a0c;paint-order:stroke fill;animation:lacDau .28s infinite alternate}
 @keyframes dap{0%{transform:scale(2.4);opacity:0}8%{transform:scale(.92) rotate(-2deg);opacity:1}14%{transform:scale(1.05) rotate(1deg)}20%,88%{transform:none;opacity:1}100%{transform:translateY(-30%) scale(.9);opacity:0}}
 @keyframes lacDau{from{transform:rotate(-5deg)}to{transform:rotate(5deg) scale(1.06)}}
@@ -310,8 +310,8 @@ html[lang=en] .the span{font-size:17cqw}
 /* bước hai: logo nhỏ lại, các thẻ xếp một cột thẳng giữa màn hình; thẻ ở trang chủ đều viết hoa */
 #mHang{position:absolute;left:0;right:0;top:calc(var(--u)*248);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*14)}#mo button{text-transform:uppercase}
 #mo.hai #ten img{height:calc(var(--u)*200)}#mo.hai #tCua{left:calc(50% - var(--u)*54);top:calc(var(--u)*166);font-size:calc(var(--u)*30);max-width:calc(var(--u)*340)}
-/* mọi nút lớn dùng chung khung tre đỏ đã chốt (u04), giữ đúng tỉ lệ khung để tre không bị bẹp */
-.vaoNuoi,.tiem,#nGiu,#nLai{background:url(../hinh/u04.webp) center/100% 100%;border:0;border-radius:calc(var(--u)*40);padding:0;color:#fff4d8;font-weight:800;white-space:nowrap;width:calc(var(--u)*252);height:calc(var(--u)*96);min-height:0;font-size:calc(var(--u)*32)}
+/* cỡ các nút lớn; khung và màu nằm ở giaodien.css */
+.vaoNuoi,.tiem,#nGiu,#nLai{border:0;border-radius:calc(var(--u)*40);padding:0;color:#fff4d8;font-weight:800;white-space:nowrap;width:calc(var(--u)*252);height:calc(var(--u)*96);min-height:0;font-size:calc(var(--u)*32)}
 #mHang #nNuoi,#mHang #nGiu{width:calc(var(--u)*372);height:calc(var(--u)*141);font-size:calc(var(--u)*43)}#nGiu:active{transform:scale(.95)}
 #mHang #nTiem,#nLai{width:calc(var(--u)*290);height:calc(var(--u)*110);font-size:calc(var(--u)*38)}
 /* nút quay lại nằm ngay cạnh bánh răng */

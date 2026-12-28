@@ -5,7 +5,9 @@ const L = window.Luat, A = {}, PI = Math.PI;
 /* hình nào vẽ lại mà giữ tên cũ thì tăng số ở đây, máy người chơi sẽ lấy hình mới chứ không dùng hình đã nhớ */
 const HINH_MOI = { f14: 2, b03: 3, b01: 2, b11: 2 }, hinh = m => 'hinh/' + m + '.webp' + (HINH_MOI[m] ? '?v=' + HINH_MOI[m] : '');
 const TEN = ['b01', 'b02', 'b03', 'b05', 'C00_bot', 'C00_giong', 'C00_lon', 'C01_con', 'C01_lon', 'C02_con', 'C02_lon', 'C03_con', 'C03_lon', 'C15_con', 'C15_lon', 'C05_con', 'C05_lon', 'C06_con', 'C06_lon', 'C09_lon', 'C18_con', 'C18_lon', 'C10_con', 'C10_lon', 'C24_con', 'C24_lon', 'C19_con', 'C19_lon', 'C17_con', 'C17_lon', 'C21_con', 'C21_lon', 'D01', 'D04', 'Q01', 'Q02', 'Q04', 'Q05', 'Q07', 'Q08', 'Q08a', 'Q08b', 'Q08c', 'Q09', 'Q10', 'R01', 'E00', 'E01', 'E02', 'E03', 'E04', 'E06', 'E07', 'E08', 'E09', 'E19a', 'E19b', 'E20', 'E17', 'E18',
-  'f01', 'f04', 'f05', 'f06', 'f07', 'f08', 'f09', 'f10', 'f13', 'f14', 'f15', 'f16', 'f18', 'f20', 'f22', 'w01', 'w02', 'w03', 'w04', 'w05', 'w06'];
+  'f01', 'f04', 'f05', 'f06', 'f07', 'f08', 'f09', 'f10', 'f13', 'f14', 'f15', 'f16', 'f18', 'f20', 'f22', 'w01', 'w02', 'w03', 'w04', 'w05', 'w06',
+  /* khung và biểu tượng của giao diện (giaodien.css): nạp trước để mở bảng nào cũng thấy ngay */
+  'n_do', 'n_xanh', 'n_rom', 'o_kem', 'o_vang', 't_kem', 't_nau', 'k_bang', 'i_cai', 'i_lui', 'i_hoi', 'i_nghi', 'i_dong', 'i_len', 'i_cong', 'i_tru', 'i_dat', 'i_khoa', 'i_sao', 'i_sao0', 'i_nang', 'i_trang', 'i_mua', 'i_nuoc'];
 for (const t of TEN.filter(t => /^C/.test(t))) TEN.push(t + '_chet');
 const KHOI = /^(C\d\d_[a-z]+$|D01|D04|Q02|Q07|Q08[abc]|Q09|Q10|E07|E08|E20|E00)/, DOI_ = [.62, .69, .54, .5], TRANG = [1, 1, 1, .6];
 let cv, c, S = 1, W = 1600, H = 900, T = 0, hat = [], chu = [], tia = [], xac = [], choi = [], luoi = [], dien = [], rung = 0, vien = {}, cuop = {}, tenAo = '';
