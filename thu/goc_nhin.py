@@ -5,6 +5,11 @@ import numpy as np
 from PIL import Image
 D=os.path.dirname(os.path.abspath(__file__));H=os.path.join(D,'..','hinh');B=os.path.join(D,'..','..','11_Xoay_8_Huong');n=512
 GIU={'R01':(0.736,.40,0.522)}                      # con giữ hình ngang cũ (rô-bốt vươn tay): cỡ, chỗ trục xoay trên hình cũ
+NGANG_CU={'Q08','E19'};NGUONG={'E07':.7,'E19':.8}      # con giữ hình ngang đang có (chum tách lớp, cánh chuồn tách rời); con có dáng hơi khác hình cũ thì nhận mức trùng thấp hơn
+SONG={'E05':(0,1.06),'E10':(0,1.12),'E11':(0,0),'E12':(0,0),'E14b':(1,0),'E21':(0,0),'E22':(0,0),'E25':(1,0),'Q03b':(1,0),'Q06b':(0,0),'Q11':(0,0),'Q12':(0,.9),'Q14':(0,0),'Q15':(0,0)}   # quái cửa sông: so cỡ với hình ngang (0) hay hình chéo (1); số sau là cỡ tự chọn khi dáng khác quá, nhỏ hơn 1 là thu nhỏ quanh giữa thân
+VIEN=1.5                                           # hình xoay của quái cửa sông cao hơn hình ngang bấy nhiêu lần, chừa chỗ cho sừng, vây
+CAO_HON={'Q12':1.8,'Q15':1.8}                      # con có đuôi dài thì chừa nhiều hơn
+THAY={'Q03b'}                                      # con thay luôn hình đứng bằng hình chéo mới (người trong dưa to hơn bản cũ); chỉ làm một lần
 TEN=lambda t:t+'_lon' if t[0]=='C' else t
 def bb(a,k=40):
     ys,xs=np.where(a>k);return xs.min(),ys.min(),xs.max()+1,ys.max()+1
@@ -28,15 +33,33 @@ def ghi(im,ten):
     a=np.array(im)[...,3];mep=max(a[0].max(),a[-1].max(),a[:,0].max(),a[:,-1].max());im.save(os.path.join(H,ten+'.webp'),quality=88,method=4);return '' if mep<60 else ' CHẠM MÉP '+ten
 J=os.path.join(D,'goc_nhin.json');CHO=json.load(open(J)) if os.path.exists(J) else {}   # chỗ đặt đã khớp với hình cũ, chạy lại thì dùng lại để không lệch dần
 F=os.path.join(D,'..','js','gocnhin.js');cu=json.loads(re.search(r'\{.*\}',open(F,encoding='utf8').read())[0]) if os.path.exists(F) else {}
+FS=os.path.join(D,'..','js','gocsong.js');SG=json.loads(re.search(r'\{.*\}',open(FS,encoding='utf8').read())[0]) if os.path.exists(FS) else {}
+def song(t):                                     # hình vẽ phẳng, không vuông: giữ hình ngang cũ, thêm _x1, _x2 cùng cỡ
+    if t in THAY and t in CHO:print(t,'đã thay hình, bỏ qua');return
+    c=Image.open(os.path.join(H,t+'.webp')).convert('RGBA');m=max(c.size);q=Image.new('RGBA',(m,m));q.paste(c,((m-c.width)//2,(m-c.height)//2));im=[Image.open(f'{B}/{t}_xoay8/{t}_xoay8_{v}.png').convert('RGBA') for v in('0_phai','1_cheo_truoc_phai','2_truoc')];w,h=im[0].size;k,tay=SONG[t]
+    trung,s,tx,ty=CHO.get(t) or khop(q,im[k]);CHO[t]=[round(float(x),4) for x in(trung,s,tx,ty)]
+    if 0<tay<1:tx+=s*(1-tay)*w/2;ty+=s*(1-tay)*h*.45;s*=tay
+    elif tay:a=bb(np.array(q.resize((n,n),3))[...,3]);b=bb(np.array(im[k])[...,3]);s=tay;tx=(a[0]+a[2]-(b[0]+b[2])*s)/2;ty=(a[1]+a[3]-(b[1]+b[3])*s)/2
+    f=m/n;s*=f;tx=tx*f-(m-c.width)/2;ty=ty*f-(m-c.height)/2;ca=round(c.height*CAO_HON.get(t,VIEN));le=(ca-c.height)/2;ra=[]
+    for i in(1,2):
+        b=bb(np.array(im[i])[...,3],8);ro=int(max(w/2-b[0],b[2]-w/2)*s+5)*2;a=np.array(im[i]).astype(np.float32);a[...,:3]*=a[...,3:]/255
+        nho=[Image.fromarray(a[...,z]) for z in range(4)]
+        z=np.stack([np.array(g.resize((round(w*s),round(h*s)),Image.LANCZOS).transform((ro,ca),Image.AFFINE,(1,0,round(w*s)/2-ro/2,0,1,-(ty+le)),Image.BICUBIC)) for g in nho],-1)
+        z[...,3]=np.clip(z[...,3],0,255);z[...,:3]=np.where(z[...,3:]>0,np.clip(z[...,:3]*255/np.maximum(z[...,3:],1),0,255),0);g=Image.fromarray(z.round().astype(np.uint8),'RGBA');g.save(os.path.join(H,f'{t}_x{i}.webp'),quality=88,method=4)
+        if t in THAY and i==1:e=bb(z[...,3],8);k2=int(e[3]-e[1]+4);d=int(e[1]-2);g.crop((0,d,ro,d+k2)).save(os.path.join(H,t+'.webp'),quality=90,method=4)
+        A=np.array(g)[...,3];ra.append('CHẠM MÉP' if max(A[0].max(),A[-1].max())>60 else 'ok')
+    SG[t]=[0,round(ca/k2,3),round(float((d+k2/2-ca/2)/k2),3),round(k2/c.height,3)] if t in THAY else [round(float(w/2*s+tx-c.width/2)/c.height,3),round(ca/c.height,3)];print(t,'trùng %.2f'%trung,'trục lệch',SG[t],ra)
 for t in sys.argv[1:] or sorted(x[:-6] for x in os.listdir(B) if x.endswith('_xoay8')):
+    if t in SONG:song(t);continue
     if not os.path.exists(os.path.join(H,TEN(t)+'.webp')):print(t,'game chưa có con này, bỏ qua');continue
     im=[Image.open(f'{B}/{t}_xoay8/{t}_xoay8_{v}.png').convert('RGBA') for v in('0_phai','1_cheo_truoc_phai','2_truoc')];w,h=im[0].size;loi=''
     if t in GIU:s,u,v=GIU[t];trung=1;ty=v*n-h/2*s
     else:
         trung,s,tx,ty=CHO.get(t) or khop(Image.open(os.path.join(H,TEN(t)+'.webp')).convert('RGBA'),im[0]);u=(w/2*s+tx)/n
-        if trung<.9:print(t,'chỉ trùng %.2f với hình trong game, BỎ QUA, xem lại'%trung);continue
-        CHO[t]=[round(float(x),4) for x in(trung,s,tx,ty)];loi+=ghi(dat(im[0],s,tx,ty),TEN(t))
+        if trung<NGUONG.get(t,.9):print(t,'chỉ trùng %.2f với hình trong game, BỎ QUA, xem lại'%trung);continue
+        CHO[t]=[round(float(x),4) for x in(trung,s,tx,ty)];loi+='' if t in NGANG_CU else ghi(dat(im[0],s,tx,ty),TEN(t))
     for k in(1,2):loi+=ghi(dat(im[k],s,n/2-w/2*s,ty),f'{TEN(t)}_x{k}')
     cu[TEN(t)]=round(u-.5,3);print(t,'trùng %.2f, cỡ %.2f, trục lệch %.3f'%(trung,s,u-.5),loi)
 open(F,'w',encoding='utf8',newline='\n').write('/* con nào có hình chéo (_x1) và chính diện (_x2) để xoay người; số là trục xoay lệch khỏi giữa hình ngang. Do thu/goc_nhin.py ghi, đừng sửa tay */\nwindow.GOC_NHIN = '+json.dumps(cu)+';\n')
 json.dump(CHO,open(J,'w'),indent=0)
+open(FS,'w',encoding='utf8',newline='\n').write('/* quái cửa sông có hình chéo (_x1), chính diện (_x2) để xoay người; số là trục xoay lệch khỏi giữa hình ngang, tính theo chiều cao, và hình xoay cao gấp mấy lần hình ngang (con thay hình đứng thì thêm: tâm lệch lên, cao gấp mấy lần bản cũ). Do thu/goc_nhin.py ghi, đừng sửa tay */\nwindow.GOC_SONG = '+json.dumps(SG,sort_keys=True)+';\n')

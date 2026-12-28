@@ -29,7 +29,7 @@ const CON = {
   Q08: { nghi: .24, sat: .8, ve(d, t, l) { const b = t * 1.8; return { k: [
     [.86, .57, .2, .28, .76, .4, sin(b) * .06 + d.da * .2 - d.lao * .72 - l * .22, d.lao * .03], [.8, .69, .11, .12, .77, .57, sin(b + 1.3) * .12 + d.da * .15 - d.lao * .3 - l * .25],
     [.15, .41, .16, .22, .28, .42, sin(b + 2.4) * .09 + d.lao * .18], [.49, .53, .07, .13, .49, .42, sin(b + 3.6) * .1]], dau: [[.46, .22, .34, .3, .48, .46, sin(b * .7) * .035 + d.lao * .07 + l * sin(t * 18) * .03]],
-    nhom: sin(b * .7 + 1) * 1.5 + d.da * 13 - d.lao * 9 - l * 4 + Math.pow(Math.abs(d.uon || 0), 1.5) * 46, chui: d.doc * .1 - d.da * .06 + d.lao * .08 }; } },
+    nhom: sin(b * .7 + 1) * 1.5 + d.da * 13 - d.lao * 9 - l * 4 + (d.day ? 0 : Math.pow(Math.abs(d.uon || 0), 1.5) * 46), chui: d.doc * .1 - d.da * .06 + d.lao * .08 }; } },
   Q04: { nghi: .22, ve(d, t, l) { const b = d.buoc, k = .08 + .34 * d.di; return { k: [
     [.13, .78, .07, .14, .18, .65, sin(b) * k], [.27, .8, .07, .14, .29, .64, sin(b + 2.1) * k], [.46, .8, .07, .14, .44, .63, sin(b + 4.2) * k],
     [.68, .74, .16, .17, .55, .6, sin(t * 1.7) * .06 + d.da * .25 - d.lao * .45 - l * .3], [.88, .71, .1, .16, .82, .57, sin(t * 1.7 + 1) * .08 + d.da * .3 - d.lao * .6 - l * .45, d.lao * .06], [.77, .45, .12, .09, .7, .53, sin(t * 1.2) * .06]], ny: tho(t, .008), dy: -Math.abs(sin(b)) * 3 * d.di }; } },
@@ -57,7 +57,7 @@ function ham(loai, id, o, dt, dang) {
   const ma = 'h' + loai + id, d = nho[ma] || (nho[ma] = { da: 0, lao: 0, ha: 0, om: 0, t: 0 }), b = Math.min(dt, .05), em = k => 1 - Math.exp(-k * b), [duoi, tren] = HAM[loai];
   d.da += ((o.da > 0 ? 1 : 0) - d.da) * em(14); d.lao += ((o.lao > 0 ? 1 : 0) - d.lao) * em(18); const ha = o.hut ? .5 : o.lao > 0 ? .3 : 0; d.t += b; d.om += ((o.bung.length ? 1 : 0) - d.om) * em(10);
   const vay = -d.lao * .5 + d.da * .3 + (o.nuot > 0 ? sin(o.nuot * 22) * .22 : 0) + sin(d.t * (o.bung.length ? 3.4 : 2.2)) * (.1 - .05 * d.om); d.ha += (ha - d.ha) * em(16);
-  dang.quay = quay(d, o.huong, b, .22); dang.cong = d.uon * .16; dang.bien *= .4; dang.chui = dang.chui * .6 - d.da * .1;
+  dang.quay = quay(d, o.huong, b, .22, undefined, Khop.day && Khop.day(loai)); dang.cong = d.uon * .16; dang.bien *= .4; dang.chui = dang.chui * .6 - d.da * .1;
   dang.khop = [[...duoi, d.ha * .34], [...tren, d.ha * -.16], [...VAY[loai], vay]]; dang.nx = 1 + d.lao * .08 - d.da * .06; dang.ny = 1 - d.lao * .05 + d.da * .05; dang.luon = 0; return dang;
 }
 /* một điểm trên hình (0..1) đang nằm ở đâu trong ao */
@@ -72,7 +72,7 @@ function dang(loai, id, o, dt, T, lam, co) {
   d.v += (v - d.v) * em(6); d.di = kep(d.v / 110, 0, 1); d.buoc += b * d.v * .085; d.l += ((lam ? 1 : 0) - d.l) * em(lam ? 22 : 8);
   d.da = (d.da || 0) + ((o.da > 0 ? 1 : 0) - (d.da || 0)) * em(14); d.lao = (d.lao || 0) + ((o.lao > 0 ? 1 : 0) - (d.lao || 0)) * em(18);
   d.doc += (kep(Math.atan2(o.vy, Math.abs(o.vx) + 60), -.7, .7) * d.di - d.doc) * em(5);
-  const t = T + d.lech; d.quay = quay(d, o.huong, b, n.nghi + .05 * sin(t * .5), n.sat, Khop.day && Khop.day(loai));
+  const t = T + d.lech; d.day = Khop.day && Khop.day(loai); d.quay = quay(d, o.huong, b, n.nghi + .05 * sin(t * .5), n.sat, d.day);
   // o.nhay (trai, dộp, ếch): nhún xuống lấy đà và lúc chạm đất, vươn ra khi bay; trai và dộp há vỏ lấy đà rồi vỗ vỏ trong lúc bay
   const h = o.nhay || KHONG, bay = h.p > 0, nen = bay ? 0 : Math.max(h.ngoi < .2 && h.con !== 0 ? 1 - Math.max(0, h.ngoi) / .2 : 0, h.vua < .24 ? sin(h.vua / .24 * PI) : 0), vuon = bay ? Math.abs(Math.cos(h.p * PI)) : 0;
   d.mo = bay ? Math.pow(sin(h.p * PI * 2.5), 2) * .8 : nen; const nhx = 1 + nen * .1 - vuon * .05, nhy = 1 - nen * .17 + vuon * .08;

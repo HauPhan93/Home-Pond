@@ -139,13 +139,13 @@ const GOC = window.GOC_NHIN || {}, napGoc = k => { if (!A[k]) { const im = A[k] 
 const coGoc = t => { if (GOC[t] === undefined) return false; const a = napGoc(t + '_x1'), b = napGoc(t + '_x2'); return a && b; };
 const doi_ = (x, a, b) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 Khop.day = coGoc;
-function veXoay(t, q) {
+function veXoay(t, q, ngang) {                            // ngang: cách vẽ lúc nhìn ngang, nếu con đó ghép từ nhiều lớp
   const trai = Math.cos(q.quay) < 0, g = Math.max(0, trai ? PI - q.quay : q.quay);          // 0: nhìn ngang, PI / 2: nhìn thẳng mặt
-  if (!coGoc(t) || g < .5) return Ca3D.ve(t, q);
+  ngang = ngang || (p => Ca3D.ve(t, p)); if (!coGoc(t) || g < .5) return ngang(q);
   const o = GOC[t] * Math.cos(q.quay) * q.co, mo = q.mo === undefined ? 1 : q.mo;
   const goc = (k, lech, a) => { if (a > .01) Ca3D.ve(t + '_x' + k, { ...q, x: q.x + o, quay: trai ? PI - lech : lech, chui: (q.chui || 0) * .6, bien: 0, cong: 0, khop: q.khop && [], luon: 0, mo: mo * a }); };
   const h = g < .95 ? doi_(g, .5, .66) : doi_(g, 1.12, 1.28), duoi = Math.min(1, 2 - 2 * h), tren = Math.min(1, 2 * h);   // hình sau hiện lên trước rồi hình trước mới tan, để thân không bị trong suốt
-  if (g < .95) { if (duoi > .01) Ca3D.ve(t, { ...q, mo: mo * duoi }); goc(1, (g - PI / 4) * .8, tren); } else { goc(1, (g - PI / 4) * .8, duoi); goc(2, (g - PI / 2) * .8, tren); }
+  if (g < .95) { if (duoi > .01) ngang({ ...q, mo: mo * duoi }); goc(1, (g - PI / 4) * .8, tren); } else { goc(1, (g - PI / 4) * .8, duoi); goc(2, (g - PI / 2) * .8, tren); }
 }
 function hinhRieng(l, lon, h, m) {
   const N = window.LuatNuoi, co = lon >= N.LO, hd = co ? h : 0; if (hd === N.RIENG) { const q = napCa(l + '_quy'); if (q) return q; }
@@ -426,14 +426,14 @@ function ve(g, dt) {
     Ca3D.moKhung(W, H, cv.width, cv.height, T);
     const o = c.getTransform(), trong = g.trong / 100;
     for (const b of g.ban) if (Khop.co(b.loai) && !b.bam) veBanKhoi(b, dt, trong);
-    for (const b of g.ban) if (b.dan) veDan(b, dt, trong); else if (KHOI.test(b.loai)) { const q = vien['v' + b.id] || (vien['v' + b.id] = { x: b.x, y: b.y }), s = dt > 0 ? 1 / dt : 0, me = b.loai === 'E00'; const d = Object.assign(dang(b.id, { x: b.x, y: b.y, vx: (b.x - q.x) * s, vy: (b.y - q.y) * s, huong: b.huong }, dt, NHO * (me ? 225 : b.loai === 'E07' ? 205 : 150)), { trong }); q.x = b.x; q.y = b.y; if (b.loai === 'E07') { d.chui *= .5; if (b.lam > 0) d.sac = [1, .95, .45, .25 + .25 * Math.sin(T * 40)]; } if (me && b.lam > 0) d.nhai = Math.sin(b.lam * 20); Ca3D.ve(b.loai, d); }
+    for (const b of g.ban) if (b.dan) veDan(b, dt, trong); else if (KHOI.test(b.loai)) { const q = vien['v' + b.id] || (vien['v' + b.id] = { x: b.x, y: b.y }), s = dt > 0 ? 1 / dt : 0, me = b.loai === 'E00'; const d = Object.assign(dang(b.id, { x: b.x, y: b.y, vx: (b.x - q.x) * s, vy: (b.y - q.y) * s, huong: b.huong }, dt, NHO * (me ? 225 : b.loai === 'E07' ? 205 : 150)), { trong }); q.x = b.x; q.y = b.y; if (b.loai === 'E07') { d.chui *= .5; if (b.lam > 0) d.sac = [1, .95, .45, .25 + .25 * Math.sin(T * 40)]; } if (me && b.lam > 0) d.nhai = Math.sin(b.lam * 20); veXoay(b.loai, d); }
     for (const d of dan) { d.trong = trong; veXoay(d.ten, d); }
     for (const k of g.quai) if (Khop.co(k.loai)) {
       const met = k.tt === 'met', R = k.loai === 'R01', d = Khop.dang(k.loai, k.id, k, k.te > 0 ? 0 : dt, dongHo(k), k.nuot > 0, TO[k.loai]); if (k.te > 0) teCung(d);
       if (k.dau > 0) { d.x += (Math.random() - .5) * 10; d.sac = k.dau > .16 ? TRANG : null; } d.chui += met ? Math.sin(T * 3) * .22 : k.choang > 0 ? Math.sin(T * 16) * .1 : 0; d.trong = trong;
       const om = t => veMoi(k, d, dt, trong, t); if (k.loai === 'Q08') veChum(d, om); else { om(0); veXoay(k.loai, d); om(1); }
     }
-    for (const k of g.quai) if (KHOI.test(k.loai)) { const giat = k.dau > 0 ? (Math.random() - .5) * 10 : 0, te = k.te > 0, d = dang(k.id, k, te ? 0 : dt, TO[k.loai]); d.x += giat; d.trong = trong; d.nhai = k.hut ? 1.2 : k.nhai ? 1 : 0; Khop.ham(k.loai, k.id, k, te ? 0 : dt, d); d.sac = k.dau > .16 ? TRANG : null; if (te) teCung(d); veMoi(k, d, dt, trong, 0); Ca3D.ve(k.loai, d); veMoi(k, d, dt, trong, 1); }
+    for (const k of g.quai) if (KHOI.test(k.loai)) { const giat = k.dau > 0 ? (Math.random() - .5) * 10 : 0, te = k.te > 0, d = dang(k.id, k, te ? 0 : dt, TO[k.loai]); d.x += giat; d.trong = trong; d.nhai = k.hut ? 1.2 : k.nhai ? 1 : 0; Khop.ham(k.loai, k.id, k, te ? 0 : dt, d); d.sac = k.dau > .16 ? TRANG : null; if (te) teCung(d); veMoi(k, d, dt, trong, 0); veXoay(k.loai, d); veMoi(k, d, dt, trong, 1); }
     for (const b of g.ban) if (b.bam && Khop.co(b.loai)) veBanKhoi(b, dt, trong);   // cua đang bám cạp thì nằm trước quái
     c.setTransform(1, 0, 0, 1, o.e, o.f); c.drawImage(Ca3D.canvas, 0, 0); c.setTransform(o);
   } else for (const d of dan) { const h = mem('h' + d.f.id, d.f.huong, 15, dt), hh = Math.abs(h) < .42 ? (h < 0 ? -.42 : .42) : h; uon(A[d.ten + (d.sac ? '_doi' : '')], d.x, d.y, d.co, hh, d.pha, d.bien, d.chui * .6 * (hh > 0 ? 1 : -1), d.nhai); }
@@ -564,6 +564,7 @@ const dongHo = k => { const m = 'te' + k.id; if (!(k.te > 0)) { vien[m] = undefi
 const teCung = d => { d.x += (Math.random() - .5) * 5; d.sac = d.sac || [1, .95, .5, .16 + .14 * Math.sin(T * 30)]; };
 /* bạch tuộc trong chum: đầu nằm sau miệng chum, xúc tu vắt ra trước; chum tròn đều nên không cần xoay theo */
 function veChum(d, om) {
+  if (coGoc('Q08') && Math.sin(d.quay) > .479) { om(0); veXoay('Q08', d, p => { Ca3D.ve('Q08a', { ...p, y: p.y + p.nhom * NHO, khop: p.dau, nx: 1, ny: 1 }); Ca3D.ve('Q08b', { ...p, quay: .12, khop: [], nx: 1, ny: 1 }); Ca3D.ve('Q08c', { ...p, nx: 1, ny: 1 }); }); return om(1); }   // đang xoay người
   om(0); Ca3D.ve('Q08a', { ...d, y: d.y + d.nhom * NHO, khop: d.dau, nx: 1, ny: 1 }); Ca3D.ve('Q08b', { ...d, quay: .12, khop: [], nx: 1, ny: 1 }); om(1); Ca3D.ve('Q08c', { ...d, nx: 1, ny: 1 });
 }
 /* đàn cá lìm kìm: từng con bơi riêng, lúc đâm thì vươn mỏ tới trước */
@@ -576,8 +577,19 @@ function veDan(b, dt, trong) {
 /* chuồn chuồn bay trên mặt nước: thân đứng yên, cánh vỗ quanh gốc cánh */
 function veChuon(b, dt) {
   const q = vien['v' + b.id] || (vien['v' + b.id] = { x: b.x, y: b.y }), v = dt > 0 ? (b.x - q.x) / dt : 0; q.x = b.x; q.y = b.y;
-  const h = mem('b' + b.id, b.huong, 9, dt), hh = Math.abs(h) < .3 ? (h < 0 ? -.3 : .3) : h, ng = mem('n' + b.id, Math.max(-.22, Math.min(.22, v / 900)), 5, dt), co = 150 * NHO, canh = (p, mo) => { c.save(); c.globalAlpha *= mo; c.translate(co * .15, co * .05); c.scale(1, .62 + .42 * Math.sin(T * 46 + p)); c.drawImage(A.E19b, -co * .65, -co * .55, co, co); c.restore(); };
-  c.save(); c.translate(b.x, b.y + Math.sin(T * 3.1) * 5 - (b.lam > 0 ? 6 : 0)); c.rotate(ng + (b.lam > 0 ? .16 * Math.sign(h) : 0)); c.scale(hh, 1); canh(2.2, .4); c.drawImage(A.E19a, -co / 2, -co / 2, co, co); canh(0, .92); c.restore();
+  const h = mem('b' + b.id, b.huong, 9, dt), ng = mem('n' + b.id, Math.max(-.22, Math.min(.22, v / 900)), 5, dt), co = 150 * NHO, canh = (p, mo) => { c.save(); c.globalAlpha *= mo; c.translate(co * .15, co * .05); c.scale(1, .62 + .42 * Math.sin(T * 46 + p)); c.drawImage(A.E19b, -co * .65, -co * .55, co, co); c.restore(); };
+  c.save(); c.translate(b.x, b.y + Math.sin(T * 3.1) * 5 - (b.lam > 0 ? 6 : 0)); c.rotate(ng + (b.lam > 0 ? .16 * Math.sign(h) : 0)); vePhang('E19', gocPhang('c' + b.id, b.huong, dt), GOC.E19 * co, co, k => { c.scale(k, 1); canh(2.2, .4); c.drawImage(A.E19a, -co / 2, -co / 2, co, co); canh(0, .92); }); c.restore();
+}
+/* xoay người cho con vẽ phẳng (chuồn chuồn, quái cửa sông): nhìn ngang -> chéo (_x1) -> chính diện (_x2) -> chéo -> ngang. Trả về góc: 0 là nhìn sang phải, PI là nhìn sang trái */
+function gocPhang(id, huong, dt) { const d = vien['x' + id] || (vien['x' + id] = { h: huong, p: 1 }); if (d.h !== huong) { d.h = huong; d.p = 1 - d.p; } d.p = Math.min(1, d.p + Math.min(dt, .05) / .48); const e = doi_(d.p, 0, 1); return PI * (d.h > 0 ? 1 - e : e); }
+const tamPhang = k => { let i = A[k]; if (!i) { i = A[k] = new Image(); i.onerror = () => setTimeout(() => { if (A[k] === i) delete A[k]; }, 4000); i.src = hinh(k); } return i.width ? i : null; };
+/* gốc toạ độ đã dời tới giữa con đó; lech: trục xoay lệch bao nhiêu; cao: cỡ hình xoay; ngang(h): vẽ hình nhìn ngang, h có dấu là hướng */
+function vePhang(ma, goc, lech, cao, ngang) {
+  const g = Math.min(goc, PI - goc), C = Math.cos(goc), s = C < 0 ? -1 : 1, a = tamPhang(ma + '_x1'), b = tamPhang(ma + '_x2');
+  if (!a || !b) return ngang(s * Math.max(.34, Math.abs(C))); if (g < .45) return ngang(s * (1 - .5 * (1 - Math.cos(g))));
+  const h = g < .8 ? doi_(g, .45, .66) : doi_(g, 1.04, 1.24), mo = (v, f) => { if (v < .01) return; c.save(); c.globalAlpha *= v; f(); c.restore(); }, duoi = Math.min(1, 2 - 2 * h), tren = Math.min(1, 2 * h);
+  const tam = i => () => { const w = cao * i.width / i.height; c.translate(lech * C, 0); c.scale(s, 1); c.drawImage(i, -w / 2, -cao / 2, w, cao); };
+  if (g < .8) { mo(duoi, () => ngang(s * .95)); mo(tren, tam(a)); } else { mo(duoi, tam(a)); mo(tren, tam(b)); }
 }
 /* tia điện: đường gãy khúc, mỗi khung hình một khác */
 function tiaDien(x, y, x2, y2, lech, day) {
@@ -695,5 +707,5 @@ function veHat(dt) {
   c.globalAlpha = 1;
 }
 window.Ve = { noi(x, y, s, m) { chu.push({ x, y, s, m, t: 0, lau: 1 }); }, toe(x, y, n) { them(n || 10, x, y, { v: 130, r: 9, s: .9, k: 'sao' }); }, song(x) { dapNuoc(x, 90, 3); }, hinhRieng(l, lon, h, m) { khoiMoi = 0; const t = hinhRieng(l, lon, h, m); return t && A[t]; }, hinh, datTen(t) { tenAo = t; }, leBien(x) { leBien = x; }, datAo, nap, datCo, ve, suKien, xoaHet() { hat = []; chu = []; tia = []; xac = []; choi = []; luoi = []; dien = []; vien = {}; cuop = {}; rung = 0; gNay = null; if (VS) VS.xoa(); Khop.xoa(); },
-  gan(f) { VS = f({ A, tinh, uon, mem, them, chuVe, vongCho, vuong, sao, bong, bongNoi, dapNuoc, nuoc, coVe, ANHCA, hinh, get chu() { return chu; }, get tia() { return tia; }, get c() { return c; }, get W() { return W; }, get T() { return T; }, NHO, set rung(v) { rung = Math.max(rung, v); } }); window.Ve.song_ = VS; } };
+  gan(f) { VS = f({ A, tinh, uon, mem, them, chuVe, vongCho, vuong, sao, bong, bongNoi, dapNuoc, nuoc, coVe, ANHCA, hinh, gocPhang, vePhang, tamPhang, get chu() { return chu; }, get tia() { return tia; }, get c() { return c; }, get W() { return W; }, get T() { return T; }, NHO, set rung(v) { rung = Math.max(rung, v); } }); window.Ve.song_ = VS; } };
 })();
