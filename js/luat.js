@@ -102,8 +102,8 @@ const bac = g => kep(1 + (gioLuot(g, Math.min(g.dot.length, Math.max(1, g.luot))
 const NGAY = 180, NANG = 120, NANGDOI = 1.25, LAC = 30;
 const troiGio = g => { const dem = !!(g.m.dem || Math.floor(g.t / NGAY) % 2), mua = !!(g.m.mua || Math.floor(g.t / NANG) % 2); return { dem, mua, nang: !dem && !mua }; };
 const khoMan = g => .85 + .06 * (g.man - 1) * (.25 + .15 * bac(g));   // trùm màn sau trâu hơn, rõ nhất ở các lượt cuối
-/* cấp mạnh của quái, muốn cân lại thì sửa bảng này. mau: máu ở màn 1 (cấp 4 bằng một phát súng cuối); tang: phần máu cộng theo màn (themMau) con đó được nhận */
-const CAP = { 1: { mau: 2, tang: .7 }, 2: { mau: 3, tang: .9 }, 3: { mau: 4, tang: 1.1 }, 4: { mau: 5, tang: 1.3 }, 5: { tang: 1 } };
+/* cấp mạnh của quái, muốn cân lại thì sửa bảng này. mau: máu ở màn 1 (cấp 5 là phần cộng vào máu riêng của trùm); tang: phần máu cộng theo màn (themMau) con đó được nhận */
+const CAP = { 1: { mau: 3, tang: .7 }, 2: { mau: 4, tang: .9 }, 3: { mau: 5, tang: 1.1 }, 4: { mau: 6, tang: 1.3 }, 5: { mau: 1, tang: 1 } };
 const MAU_CU = { D01: 4, D04: 4, Q05: 4 };   // máu gốc trước khi chia cấp (con khác là 5), cho ván lưu từ trước (quaMoi dưới 3)
 const QUAI = {                                  // cap: cấp mạnh 1 tới 5, máu lấy ở bảng CAP (riêng hai trùm cấp 5 có máu riêng); o: số giây ở lại; nho: chỉ bắt cá chưa lớn
   D01: { ten: 'Cá lóc',   cap: 1, v: 148, o: 24, nho: 1, cua: 'cong' },
@@ -201,7 +201,7 @@ function taoVan(W, seed, chon) {
     pha: 'choi', mo: {}, sk: [], id: 1, dem: { an: 0, nhat: 0, vo: 0, hong: 0, mat: 0, doi: 0, moi: 0, qua: 0, quet: 0, duoi: 0, cuu: 0, thua: 0, kc: 0, hop: 0, deCa: 0, duoiLuot: 0 },   // duoiLuot: quái của năm lượt đã đuổi được, không tính quái lạc
     r() { const s = g.s = (g.s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; },
   };
-  g.cho = []; g.mocSao = SAO[man - 1].slice(); g.quaMoi = 3;
+  g.cho = []; g.mocSao = SAO[man - 1].slice(); g.quaMoi = 4;
   for (let i = 0; i < 6; i++) {
     g.cho.push({ x: 186 + Math.sin(i * 1.9) * 26, y: 385 + i * 62, ben: 0, trung: null });
     g.cho.push({ x: W - 75 - [219, 226, 238, 244, 246, 240][i], y: 385 + i * 62, ben: 1, trung: null });   // bám theo cuống sen bên phải, né cột nút
@@ -760,7 +760,8 @@ const VO = { da: .5, lao: 1.7, gan: 54, toc: .83 };   // vồ mồi: khựng l�
 /* máu quái: cứ hai màn thì mọi quái thêm 2 máu (màn 1, 2: thêm 0; màn 13, 14: thêm 12), từ màn 15 mỗi màn thêm 2 (màn 20: thêm 24). Trùm còn trâu dần theo lượt */
 const TRUM = ma => ma === 'Q02' || ma === 'R01', themMau = g => g.man < 15 ? 2 * Math.floor((g.man - 1) / 2) : g.quaMoi > 1 ? 12 + 4 * (g.man - 14) : 14 + 2 * (g.man - 15);   // từ màn 15 mỗi màn thêm 4 máu; ván lưu trước đó (quaMoi 0, 1) vẫn thêm 2
 const themLuot = g => g.quaMoi > 2 && g.man >= 15 ? Math.max(0, g.luot - 1) : 0;   // từ màn 15, qua mỗi lượt quái thì các lượt sau thêm 1 máu
-const mauQuai = (g, ma, b) => { const q = QUAI[ma], c = CAP[q.cap], moi = g.quaMoi > 2; return TRUM(ma) ? q.mau * Math.min(1, .55 + .09 * b) * khoMan(g) + themMau(g) + themLuot(g) : moi ? Math.round(c.mau + c.tang * themMau(g)) + themLuot(g) : (MAU_CU[ma] || 5) + themMau(g); };
+/* goc: ván lưu trước khi mỗi cấp thêm 1 máu (quaMoi dưới 4) thì bớt lại 1 */
+const mauQuai = (g, ma, b) => { const q = QUAI[ma], c = CAP[q.cap], moi = g.quaMoi > 2, goc = c.mau - (g.quaMoi > 3 ? 0 : 1); return TRUM(ma) ? q.mau * Math.min(1, .55 + .09 * b) * khoMan(g) + goc + themMau(g) + themLuot(g) : moi ? Math.round(goc + c.tang * themMau(g)) + themLuot(g) : (MAU_CU[ma] || 5) + themMau(g); };
 function vaoKhach(g, ma, i, lac) {
   g.lanKhach++; const q = QUAI[ma], b = bac(g), mau = mauQuai(g, ma, b);
   g.quai.push({ id: g.id++, loai: ma, x: q.cua === 'cong' ? 90 + i * 40 : q.cua === 'day' ? g.W - g.le : 350 + g.r() * (g.W - 700), y: q.cua === 'cong' ? g.congY - i * 45 : q.cua === 'day' ? 690 : 60,
