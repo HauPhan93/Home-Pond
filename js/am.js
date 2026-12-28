@@ -40,8 +40,13 @@ const T = {
   phut: t => xi(t, .6, .5, 500, 1900),
   quet: t => { xi(t, .16, .4, 2600, 900); xi(t + .17, .16, .3, 900, 2400); },
   cong: t => xi(t, 2.6, .4, 380, 900),
-  canh: t => [0, .24, .48, .72].forEach((k, i) => { not(i % 2 ? 196 : 262, t + k, .22, .3, 'sawtooth', 0, i % 2 ? 165 : 220); not(70, t + k, .2, .4, 'sine', 0, 40); }),
-  bao: t => [0, .3].forEach(k => { not(330, t + k, .2, .22, 'triangle', 0, 262); }),
+  /* quái sắp tới: tùng tùng rồi đàn tranh, sáo chạy câu ngắn đi lên, cùng giọng với nhạc nền của ao đang chơi; nhạc nền nhỏ lại nhường tiếng */
+  canh: t => {
+    nhuong(t, 1.75); [[0, 1], [.17, .7], [.68, 1], [1.02, .75], [1.36, 1]].forEach(([k, v]) => phat('trongCon', 150, t + k, .3 * v));
+    [[.34, 4, .8], [.51, 5, .85], [.68, 6, .9], [.85, 7, 1], [1.19, 6, .85], [1.36, 8, 1]].forEach(([k, n, v]) => { phat('tranh', cao(n), t + k, .24 * v); phat('sao', cao(n), t + k, .08 * v); });
+    [.51, .85, 1.19].forEach(k => phat('phach', 900, t + k, .09));
+  },
+  bao: t => { phat('trongCon', 170, t, .4); [[0, 7], [.15, 5], [.3, 7]].forEach(([k, n]) => phat('tranh', cao(n), t + k, .26)); },
   nuot: t => not(330, t, .25, .25, 'sine', 0, 90),
   bat: t => { not(300, t, .12, .22, 'triangle', 0, 460); not(520, t + .11, .16, .16, 'triangle', 0, 390); },
   cuu: t => [659, 880, 1175].forEach((f, i) => not(f, t + i * .06, .25, .16, 'triangle')),
@@ -100,9 +105,11 @@ function motPhach(t) {
   for (const [ten, f, mach] of vung.go) if (mach[k] !== '.') danh(ten, f, t, mach[k] === 'x' ? 1 : .6);
   nhip++;
 }
+function phat(ten, f, t, v) { const s = C.createBufferSource(), g = C.createGain(); s.buffer = mau(ten, f); g.gain.value = v; s.connect(g); g.connect(tong); s.start(t); }   // tiếng đàn, trống cho thông báo, không đi qua đường nhạc nền
+function nhuong(t, lau) { const k = nhacG.gain; k.cancelScheduledValues(t); k.setTargetAtTime(.08, t, .06); k.setTargetAtTime(.27, t + lau, .35); }
 function doiVung(m) {                                    // sang ao khác: nhạc cũ nhỏ dần, nhạc vùng mới vào
   const v = VUNG[m] || VUNG.b01; if (v === vung && kenh) return; vung = v; nhip = 0; if (!C) return; const t = C.currentTime; if (kenh) { const k = kenh; k.gain.setTargetAtTime(0, t, .35); setTimeout(() => k.disconnect(), 5500); } kenh = C.createGain(); kenh.gain.setValueAtTime(0, t); kenh.gain.linearRampToValueAtTime(v.to, t + 1.4); kenh.connect(nhacG); nhipToi = t + .6;
-  const lam = []; for (const [ten, f] of v.go) lam.push([ten, f]); for (let i = 0; i < 9; i++) lam.push([v.ca, cao(i)]); for (const h of HOP.a) for (const k of h) lam.push([v.dem, nua(k)]); for (let i = 0; i < 9; i++) lam.push([v.thay, cao(i)]); const lan = ++tai; const buoc = () => { if (lan !== tai || !lam.length) return; mau(...lam.shift()); setTimeout(buoc, 45); }; buoc();   // dựng sẵn từng tiếng một, rải ra để hình không khựng
+  const lam = []; for (const [ten, f] of v.go) lam.push([ten, f]); for (let i = 0; i < 9; i++) lam.push([v.ca, cao(i)]); for (const h of HOP.a) for (const k of h) lam.push([v.dem, nua(k)]); for (let i = 0; i < 9; i++) lam.push([v.thay, cao(i)]); lam.push(['trongCon', 150], ['trongCon', 170], ['phach', 900]); for (let i = 4; i < 9; i++) lam.push(['tranh', cao(i)], ['sao', cao(i)]); const lan = ++tai; const buoc = () => { if (lan !== tai || !lam.length) return; mau(...lam.shift()); setTimeout(buoc, 45); }; buoc();   // dựng sẵn từng tiếng một, rải ra để hình không khựng
 }
 function nhac() {
   if (C && on && C.state === 'running' && !document.hidden) { const t = C.currentTime; if (!kenh) { const v = vung; vung = null; doiVung(Object.keys(VUNG).find(k => VUNG[k] === v)); } if (nhipToi < t - .3) nhipToi = t + .06; while (nhipToi < t + .22) { motPhach(nhipToi); nhipToi += 30 / vung.nhip * (nhip % 2 ? 1.06 : .94); } }

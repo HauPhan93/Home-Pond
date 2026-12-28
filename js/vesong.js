@@ -4,7 +4,7 @@
 'use strict';
 const L = window.Luat, SG = L.song, PI = Math.PI; if (!SG || !window.Ve || !Ve.gan) return;
 Ve.gan(K => {
-const { A, tinh, uon, mem, them, chuVe, vongCho, vuong, sao, bong, bongNoi, dapNuoc, nuoc, coVe, hinhCa, hinh, NHO, gocPhang, vePhang, tamPhang } = K;
+const { A, tinh, uon, mem, them, chuVe, vongCho, vuong, thanhMau, sao, bong, bongNoi, dapNuoc, nuoc, coVe, hinhCa, hinh, NHO, gocPhang, vePhang, tamPhang } = K;
 const TEN = 'b20 Q06b Q06c E12 E12b E12c E05 E05b E05c E13 E13b E15 E15b E15c Q11 Q11b D06 D06b E16b E16c E22 E22b E14b E21 E11 E11b E11c E11d E23 E23b E25 E25b E25c E25d E25e E10 E10b E24 E24b Q03b Q12 Q12b Q13 Q13b Q14 Q14b Q15 C16b f30 f31 f32a f32b f32c f33 f35 f36 f38 f39 f40 f42 t03 t04 t05'.split(' ');
 const LO = [0, 'f32a', 'f32b', 'f32c'], THUOC = { dom: 't03', hat: 't04', ngu: 't05' };
 /* mặt của từng con ở bảng màn, vòng tim, bảng chọn bạn */
@@ -121,7 +121,7 @@ function quai(g, k, dt) {
   // thanh máu
   const yb = y - H * .5 - 24, w = SG.CON[k.loai].trum ? 210 : 116; if (k.loai === 'dua') return;
   if (k.loai === 'vuaRong' && k.bung.length >= 3) { chuVe(Dich('Chạm gỡ rong!'), x, yb - 6, 40, '#ffe27a'); return; }
-  c.fillStyle = '#4a2a12'; vuong(x - w / 2 - 5, yb - 5, w + 10, 24, 12); c.fillStyle = '#fff4d8'; vuong(x - w / 2, yb, w, 14, 7); c.fillStyle = k.ph > 0 ? '#8fa8b8' : '#e8543a'; vuong(x - w / 2, yb, Math.max(8, w * k.mau / k.max), 14, 7);
+  thanhMau(k, x, yb, w, k.ph > 0 ? '#8fa8b8' : '#e8543a', dt);
   if (k.tui) { c.drawImage(A.f09, x - 40, yb - 44, 32, 32); chuVe(k.tui + '', x + 18, yb - 16, 32, '#ffe27a'); }
 }
 function hutNuoc(k, x, y, H) { const c = K.c, T = K.T; c.strokeStyle = 'rgba(235,255,250,.4)'; c.lineWidth = 5; for (let i = 0; i < 3; i++) { const p = (T * 1.2 + i / 3) % 1; c.globalAlpha = p * .8; c.beginPath(); c.arc(x, y, H * .4 + (1 - p) * 210, 0, 7); c.stroke(); } c.globalAlpha = 1; }

@@ -99,8 +99,8 @@ function suKien(e) {
     case 'thoi': them(9, e.x, e.y - 8, { v: 45, k: 'bun', r: 13, len: 30, s: 1.6 }); break;
     case 'nhat': them(7, e.x, e.y, { v: 110, k: 'sao', r: 7 }); chu.push({ x: e.x, y: e.y - 24, s: '+' + e.gia, t: 0, m: '#ffe27a' }); break;
     case 'vo': them(8, e.x, e.y, { v: 90, k: 'giot', r: 5, g: 200 }); break;
-    case 'trung': if (e.nhe) { them(3, e.x, e.y, { v: 120, k: 'giot', r: 5 }); chu.push({ x: e.x + (Math.random() - .5) * 60, y: e.y - 40, s: '-' + Dich.so(e.st), t: .6, m: '#d9fbff' }); break; }
-      tia.push({ x: e.x, y: e.y, t: 0, lv: e.lv, a: Math.random() * 6 }); them(4 + e.lv * 3, e.x, e.y, { v: NHO_SUNG * (170 + e.lv * 45), k: 'giot', r: NHO_SUNG * (6 + e.lv) }); chu.push({ x: e.x + (Math.random() - .5) * 70, y: e.y - 50, s: '-' + Dich.so(e.st), t: .35, m: '#bff6ff' }); rung = Math.max(rung, 3 + e.lv * 1.6); break;
+    case 'trung': if (e.nhe) { them(3, e.x, e.y, { v: 120, k: 'giot', r: 5 }); break; }   // trúng đòn thì chỉ có thanh máu tụt xuống, không hiện số
+      tia.push({ x: e.x, y: e.y, t: 0, lv: e.lv, a: Math.random() * 6 }); them(4 + e.lv * 3, e.x, e.y, { v: NHO_SUNG * (170 + e.lv * 45), k: 'giot', r: NHO_SUNG * (6 + e.lv) }); rung = Math.max(rung, 3 + e.lv * 1.6); break;
     case 'chamBau': tia.push({ x: e.x, y: e.y, t: 0, lv: 0, a: 0 }); chu.push({ x: e.x, y: e.y - 100, s: e.n + '/3', t: 0, m: '#fff' }); break;
     case 'nuot': cuop['k' + e.id] = { x: e.x, y: e.y, t: 0 }; them(14, e.x, e.y, { v: 130, r: 8 }); break;
     case 'san': them(14, e.x, e.y, { v: 100, r: 8 }); break;
@@ -711,7 +711,7 @@ function veKhach(g, k, dt) {
   if (k.tt === 'di') return;
   const y = Math.max(k.loai === 'R01' ? 210 : -999, k.y - NHO * (k.loai === 'R01' ? 222 : { Q02: 150, D01: 88, Q10: 72, Q07: 140, D04: 112 }[k.loai] || 122) - 4), w = k.loai === 'R01' ? 240 : 112;
   if (!met && !L.duoiNuoc(k)) return;                  // chưa chạm nước thì chưa hiện thanh máu, chưa bắn được
-  if (!met) { c.fillStyle = '#4a2a12'; vuong(k.x - w / 2 - 5, y - 5, w + 10, 24, 12); c.fillStyle = '#fff4d8'; vuong(k.x - w / 2, y, w, 14, 7); c.fillStyle = '#e8543a'; vuong(k.x - w / 2, y, Math.max(8, w * k.mau / k.max), 14, 7); }
+  if (!met) { thanhMau(k, k.x, y, w, '#e8543a', dt); }
   else { const p = .5 + .5 * Math.sin(T * 7); if (k.loai === 'Q01') { c.strokeStyle = `rgba(255,226,122,${.6 + p * .4})`; c.lineWidth = 8; c.beginPath(); c.arc(k.x, k.y, 92 + p * 12, 0, 7); c.stroke(); chuVe(Dich('Chạm ') + (3 - k.cham), k.x, y, 40, '#ffe27a'); } else { chuVe(Math.abs(k.x - g.congX) < 270 ? Dich('Mở cống!') : Dich('Rải cám về phía cống'), k.x, y, 38, '#ffe27a'); } for (let i = 0; i < 3; i++) { const a = T * 3 + i * 2.1; sao(k.x + Math.cos(a) * 62, k.y - (k.loai === 'Q02' ? 100 : 78) + Math.sin(a) * 14, 11, '#ffe27a'); } }
   if (k.tau) chuVe(Dich('Bắn mau, nó chạy kìa!'), k.x, y - 86, 38, '#ffe27a');
   if (k.loai !== 'R01' || !Ca3D.co('R01')) k.bung.forEach((m, i) => { const x = k.x + (i - (k.bung.length - 1) / 2) * 66, yy = y - (met ? 74 : 46); c.fillStyle = 'rgba(255,250,235,.95)'; c.beginPath(); c.arc(x, yy, 28, 0, 7); c.fill(); const [ten, xx, co] = hinhCa(m.ca, x, 48, 1); tinh(A[ten], xx, yy, co); vongCho(x, yy, 29, Math.min(1, Math.max(0, m.t / L.CUU)), '#ff8a5c'); });
@@ -719,6 +719,13 @@ function veKhach(g, k, dt) {
 function veBao(g) {
   const b = g.bao, p = .5 + .5 * Math.sin(T * 9), x = W / 2, y = 400;   // cùng một chỗ, cùng một dấu cho mọi quái, để không đoán trước được
   c.fillStyle = `rgba(200,54,31,${.75 + p * .25})`; c.beginPath(); c.arc(x, y, 62 + p * 6, 0, 7); c.fill(); c.lineWidth = 6; c.strokeStyle = '#fff4d8'; c.stroke(); chuVe(Math.ceil(b.t) + '', x, y + 32, 92, '#fff4d8');
+}
+/* thanh máu: phần đỏ trượt xuống, phần vừa mất còn vàng lại một chút rồi mới rút theo cho dễ thấy */
+function thanhMau(k, x, y, w, mau, dt) {
+  const p = Math.max(0, k.mau / k.max), do_ = mem('mau' + k.id, p, 16, dt), vang = mem('mat' + k.id, p, 3.2, dt);
+  c.fillStyle = '#4a2a12'; vuong(x - w / 2 - 5, y - 5, w + 10, 24, 12); c.fillStyle = '#fff4d8'; vuong(x - w / 2, y, w, 14, 7);
+  if (vang > do_ + .004) { c.fillStyle = '#ffc24a'; vuong(x - w / 2, y, Math.max(8, w * vang), 14, 7); }
+  c.fillStyle = mau; vuong(x - w / 2, y, Math.max(8, w * do_), 14, 7);
 }
 function vuong(x, y, w, h, r) { r = Math.min(r, h / 2, w / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.fill(); }
 function sao(x, y, r, m) { c.fillStyle = m; c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * PI / 4, q = i % 2 ? r * .38 : r; c.lineTo(x + Math.sin(a) * q, y - Math.cos(a) * q); } c.fill(); }
@@ -728,5 +735,5 @@ function veHat(dt) {
   c.globalAlpha = 1;
 }
 window.Ve = { noi(x, y, s, m) { chu.push({ x, y, s, m, t: 0, lau: 1 }); }, toe(x, y, n) { them(n || 10, x, y, { v: 130, r: 9, s: .9, k: 'sao' }); }, song(x) { dapNuoc(x, 90, 3); }, hinhRieng(l, lon, h, m) { khoiMoi = 0; const t = hinhRieng(l, lon, h, m); return t && A[t]; }, hinh, datTen(t) { tenAo = t; }, leBien(x) { leBien = x; }, datAo, nap, datCo, ve, suKien, xoaHet() { hat = []; chu = []; tia = []; xac = []; choi = []; luoi = []; dien = []; vien = {}; cuop = {}; rung = 0; gNay = null; if (VS) VS.xoa(); Khop.xoa(); },
-  gan(f) { VS = f({ A, tinh, uon, mem, them, chuVe, vongCho, vuong, sao, bong, bongNoi, dapNuoc, nuoc, coVe, hinhCa, hinh, gocPhang, vePhang, tamPhang, get chu() { return chu; }, get tia() { return tia; }, get c() { return c; }, get W() { return W; }, get T() { return T; }, NHO, set rung(v) { rung = Math.max(rung, v); } }); window.Ve.song_ = VS; } };
+  gan(f) { VS = f({ A, tinh, uon, mem, them, chuVe, vongCho, vuong, thanhMau, sao, bong, bongNoi, dapNuoc, nuoc, coVe, hinhCa, hinh, gocPhang, vePhang, tamPhang, get chu() { return chu; }, get tia() { return tia; }, get c() { return c; }, get W() { return W; }, get T() { return T; }, NHO, set rung(v) { rung = Math.max(rung, v); } }); window.Ve.song_ = VS; } };
 })();
