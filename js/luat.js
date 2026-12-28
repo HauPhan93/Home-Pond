@@ -137,10 +137,10 @@ const CHOI = { ten: 'Chổi quét', anh: 'f15', gia: 100, sach: 10 };   // mỗi
 // súng nước: mỗi bậc thêm 1 máu, súng cuối 5 máu; bậc cao đẩy xa hơn; từ Hoa sen trở lên bắn lan sang quái đứng gần (lan = tầm lan, quái bị lan chịu nửa sức)
 const TIA = [
   { ten: 'Ống tre',    st: 1,   day: 26, lan: 0,   nang: 0,    sp: 'Bắn từng tia nhỏ' },
-  { ten: 'Ống đôi',    st: 2,   day: 40, lan: 0,   nang: 750,  sp: 'Mạnh gấp 2' },
-  { ten: 'Hoa sen',    st: 3,   day: 55, lan: 190, nang: 1750,  sp: 'Mạnh gấp 3, bắn lan ra quái đứng gần' },
-  { ten: 'Sấm ngọc',   st: 4,   day: 75, lan: 260, nang: 3750,  sp: 'Mạnh gấp 4, lan rộng hơn' },
-  { ten: 'Long châu',  st: 5,   day: 95, lan: 360, nang: 7000, sp: 'Mạnh gấp 5, lan gần nửa ao' },
+  { ten: 'Ống đôi',    st: 2,   day: 40, lan: 0,   nang: 300,  sp: 'Mạnh gấp 2' },
+  { ten: 'Hoa sen',    st: 3,   day: 55, lan: 190, nang: 425,  sp: 'Mạnh gấp 3, bắn lan ra quái đứng gần' },
+  { ten: 'Sấm ngọc',   st: 4,   day: 75, lan: 260, nang: 550,  sp: 'Mạnh gấp 4, lan rộng hơn' },
+  { ten: 'Long châu',  st: 5,   day: 95, lan: 360, nang: 750, sp: 'Mạnh gấp 5, lan gần nửa ao' },
 ];
 const QUA = { D01: 38, D04: 42, Q08: 45, Q05: 45, Q10: 56, Q09: 60, Q01: 68, Q07: 68, Q04: 70, Q02: 360, R01: 600 };   // quà khi đuổi được quái, lượt sau thêm 20%, màn sau thêm 4%
 const QUA_CU = { D01: 58, D04: 63, Q08: 69, Q05: 69, Q10: 86, Q09: 92, Q01: 104, Q07: 104, Q04: 109, Q02: 690, R01: 1150 };   // quà trước 28/12/2026, ván lưu từ bản cũ dùng tới hết ván
