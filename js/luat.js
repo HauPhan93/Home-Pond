@@ -102,18 +102,21 @@ const bac = g => kep(1 + (gioLuot(g, Math.min(g.dot.length, Math.max(1, g.luot))
 const NGAY = 180, NANG = 120, NANGDOI = 1.25, LAC = 30;
 const troiGio = g => { const dem = !!(g.m.dem || Math.floor(g.t / NGAY) % 2), mua = !!(g.m.mua || Math.floor(g.t / NANG) % 2); return { dem, mua, nang: !dem && !mua }; };
 const khoMan = g => .85 + .06 * (g.man - 1) * (.25 + .15 * bac(g));   // trùm màn sau trâu hơn, rõ nhất ở các lượt cuối
-const QUAI = {                                  // mau: máu ở màn 1, quái thường nhiều nhất 5, bằng một phát súng cuối; o: số giây ở lại; nho: chỉ bắt cá chưa lớn
-  D01: { ten: 'Cá lóc',   mau: 4, v: 148, o: 24, nho: 1, cua: 'cong' },
-  Q08: { ten: 'Bạch Tuộc Chum', mau: 5, v: 125, o: 26, nho: 1, cua: 'mat' },
-  D04: { ten: 'Cá lau kiếng', mau: 4, v: 118, o: 26, nho: 1, cua: 'cong' },
-  Q05: { ten: 'Bông Gòn', mau: 4, v: 110, o: 25, nho: 1, cua: 'mat' },
-  Q10: { ten: 'Cá mõm dài', mau: 5, v: 175, o: 21, cua: 'cong' },
-  Q07: { ten: 'Cá mặt trăng', mau: 5, v: 92, o: 28, cua: 'mat' },
-  Q04: { ten: 'Cua Đá',   mau: 5, v: 100, o: 28, cua: 'mat' },            // bò dưới đáy, không với tới cá bơi sát mặt nước
-  Q01: { ten: 'Tí Tách',  mau: 5, v: 105, o: 28, cua: 'mat' },
-  Q09: { ten: 'Răng Sún', mau: 5, v: 168, o: 22, cua: 'cong' },
-  Q02: { ten: 'Trê Cụ',   mau: 130, cua: 'day' },
-  R01: { ten: 'Rô-bốt trộm cá', mau: 200, v: 175, cua: 'mat' },   // trùm của màn 4, 8, 12, 16, 20: gom 3 con cá rồi bay lên tẩu thoát
+/* cấp mạnh của quái, muốn cân lại thì sửa bảng này. mau: máu ở màn 1 (cấp 4 bằng một phát súng cuối); tang: phần máu cộng theo màn (themMau) con đó được nhận */
+const CAP = { 1: { mau: 2, tang: .7 }, 2: { mau: 3, tang: .9 }, 3: { mau: 4, tang: 1.1 }, 4: { mau: 5, tang: 1.3 }, 5: { tang: 1 } };
+const MAU_CU = { D01: 4, D04: 4, Q05: 4 };   // máu gốc trước khi chia cấp (con khác là 5), cho ván lưu từ trước (quaMoi dưới 3)
+const QUAI = {                                  // cap: cấp mạnh 1 tới 5, máu lấy ở bảng CAP (riêng hai trùm cấp 5 có máu riêng); o: số giây ở lại; nho: chỉ bắt cá chưa lớn
+  D01: { ten: 'Cá lóc',   cap: 1, v: 148, o: 24, nho: 1, cua: 'cong' },
+  Q08: { ten: 'Bạch Tuộc Chum', cap: 2, v: 125, o: 26, nho: 1, cua: 'mat' },
+  D04: { ten: 'Cá lau kiếng', cap: 1, v: 118, o: 26, nho: 1, cua: 'cong' },
+  Q05: { ten: 'Bông Gòn', cap: 2, v: 110, o: 25, nho: 1, cua: 'mat' },
+  Q10: { ten: 'Cá mõm dài', cap: 3, v: 175, o: 21, cua: 'cong' },
+  Q07: { ten: 'Cá mặt trăng', cap: 4, v: 92, o: 28, cua: 'mat' },
+  Q04: { ten: 'Cua Đá',   cap: 4, v: 100, o: 28, cua: 'mat' },            // bò dưới đáy, không với tới cá bơi sát mặt nước
+  Q01: { ten: 'Tí Tách',  cap: 4, v: 105, o: 28, cua: 'mat' },
+  Q09: { ten: 'Răng Sún', cap: 3, v: 168, o: 22, cua: 'cong' },
+  Q02: { ten: 'Trê Cụ',   cap: 5, mau: 130, cua: 'day' },
+  R01: { ten: 'Rô-bốt trộm cá', cap: 5, mau: 200, v: 175, cua: 'mat' },   // trùm của màn 4, 8, 12, 16, 20: gom 3 con cá rồi bay lên tẩu thoát
 };
 const NHO = ['D01', 'D04', 'Q05', 'Q08'], THUONG = [...NHO, 'Q01', 'Q04', 'Q07', 'Q09', 'Q10'];   // quái nhẹ cho lượt đầu và màn đầu; quái thường của mọi màn
 // lon: ăn món này thì mấy giây từ cá bột thành cá lớn. Cá đã ăn và chưa báo đói thì lớn đều theo giây, nắng mưa hay nước đục cũng vậy
@@ -198,7 +201,7 @@ function taoVan(W, seed, chon) {
     pha: 'choi', mo: {}, sk: [], id: 1, dem: { an: 0, nhat: 0, vo: 0, hong: 0, mat: 0, doi: 0, moi: 0, qua: 0, quet: 0, duoi: 0, cuu: 0, thua: 0, kc: 0, hop: 0, deCa: 0, duoiLuot: 0 },   // duoiLuot: quái của năm lượt đã đuổi được, không tính quái lạc
     r() { const s = g.s = (g.s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; },
   };
-  g.cho = []; g.mocSao = SAO[man - 1].slice(); g.quaMoi = 2;
+  g.cho = []; g.mocSao = SAO[man - 1].slice(); g.quaMoi = 3;
   for (let i = 0; i < 6; i++) {
     g.cho.push({ x: 186 + Math.sin(i * 1.9) * 26, y: 385 + i * 62, ben: 0, trung: null });
     g.cho.push({ x: W - 75 - [219, 226, 238, 244, 246, 240][i], y: 385 + i * 62, ben: 1, trung: null });   // bám theo cuống sen bên phải, né cột nút
@@ -756,7 +759,8 @@ const MIENG = { D01: [95, 12], Q08: [85, 14], D04: [105, 40], Q05: [74, 18], Q10
 const VO = { da: .5, lao: 1.7, gan: 54, toc: .83 };   // vồ mồi: khựng lại mấy giây, lao nhanh gấp mấy, gần cỡ nào thì trúng, tốc độ rượt
 /* máu quái: cứ hai màn thì mọi quái thêm 2 máu (màn 1, 2: thêm 0; màn 13, 14: thêm 12), từ màn 15 mỗi màn thêm 2 (màn 20: thêm 24). Trùm còn trâu dần theo lượt */
 const TRUM = ma => ma === 'Q02' || ma === 'R01', themMau = g => g.man < 15 ? 2 * Math.floor((g.man - 1) / 2) : g.quaMoi > 1 ? 12 + 4 * (g.man - 14) : 14 + 2 * (g.man - 15);   // từ màn 15 mỗi màn thêm 4 máu; ván lưu trước đó (quaMoi 0, 1) vẫn thêm 2
-const mauQuai = (g, ma, b) => QUAI[ma].mau * (TRUM(ma) ? Math.min(1, .55 + .09 * b) * khoMan(g) : 1) + themMau(g);
+const themLuot = g => g.quaMoi > 2 && g.man >= 15 ? Math.max(0, g.luot - 1) : 0;   // từ màn 15, qua mỗi lượt quái thì các lượt sau thêm 1 máu
+const mauQuai = (g, ma, b) => { const q = QUAI[ma], c = CAP[q.cap], moi = g.quaMoi > 2; return TRUM(ma) ? q.mau * Math.min(1, .55 + .09 * b) * khoMan(g) + themMau(g) + themLuot(g) : moi ? Math.round(c.mau + c.tang * themMau(g)) + themLuot(g) : (MAU_CU[ma] || 5) + themMau(g); };
 function vaoKhach(g, ma, i, lac) {
   g.lanKhach++; const q = QUAI[ma], b = bac(g), mau = mauQuai(g, ma, b);
   g.quai.push({ id: g.id++, loai: ma, x: q.cua === 'cong' ? 90 + i * 40 : q.cua === 'day' ? g.W - g.le : 350 + g.r() * (g.W - 700), y: q.cua === 'cong' ? g.congY - i * 45 : q.cua === 'day' ? 690 : 60,
@@ -792,5 +796,5 @@ function moGoi(chu) {
   } catch (e) { return null; }
 }
 const DICH_TEN = {}; for (const m in QUAI) DICH_TEN[m] = QUAI[m].ten;
-root.Luat = { duoiNuoc, troiGio, dangLuot, conThieu, MAN, kepMan, CHUNG, AN, THUOC, giaThuoc, uong, HOA_RONG, LOAI, viec, sucChua, giaChoi, moHop, taoVan, dongGoi, moGoi, dangDanh, SO_DOI, QUAI, daiMan, soLuot, timQuai,  buoc, thaMoi, mua, canMo, gia, moCong, nhat, quet, giucTrung, chamKhach, muc, bacNuoc, soLon, CA, BAN, CHOI, TIA, DICH_TEN, CUU, DOI, HAN, TIEN, conSong, SAO, chamSao, MIENG, kyCa, kyDu, GIA_KY, AO, H, MAT, DAY, CO };
+root.Luat = { duoiNuoc, troiGio, dangLuot, conThieu, MAN, kepMan, CHUNG, AN, THUOC, giaThuoc, uong, HOA_RONG, LOAI, viec, sucChua, giaChoi, moHop, taoVan, dongGoi, moGoi, dangDanh, SO_DOI, QUAI, daiMan, soLuot, timQuai,  buoc, thaMoi, mua, canMo, gia, moCong, nhat, quet, giucTrung, chamKhach, muc, bacNuoc, soLon, CA, BAN, CHOI, TIA, DICH_TEN, CUU, DOI, HAN, TIEN, conSong, SAO, CAP, chamSao, MIENG, kyCa, kyDu, GIA_KY, AO, H, MAT, DAY, CO };
 })(typeof module !== 'undefined' && module.exports ? module.exports : window);

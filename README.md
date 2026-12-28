@@ -33,7 +33,7 @@ Game nuôi cá trong ao quê Việt Nam, chạy trên trình duyệt iPad, đi�
 - Cá thấy quái thì tìm hướng trống mà né, nhưng luôn bơi chậm hơn quái rượt (`NE`, `duongNe`).
 - Quái rượt cá thì khựng lại lấy đà, lao tới rồi mới bắt được (`VO` trong `js/luat.js`).
 - Quái không nuốt cá mà bắt cá: quái cá kẹp nách dưới vây, bạch tuộc quàng xúc tu, cua kẹp càng, Bông Gòn giấu trong bông, Tí Tách và rô-bốt nhốt trong bình kính (`OM`, `TAY` và `veMoi` trong `js/ve.js`).
-- Quái thường có 9 loại: cá lóc, cá lau kiếng, Bông Gòn, Bạch Tuộc Chum, Tí Tách, Cua Đá, cá mặt trăng, Răng Sún, cá mõm dài. Mỗi ván bốc từ một túi trộn đều (`xepDot`) nên không lặp hoài một con. Màn sau thêm quái dần (`TANG`), nhiều nhất 5 con một lượt, tính cả trùm (`NHIEU`). Mọi quái thêm 2 máu mỗi 2 màn, từ màn 15 mỗi màn thêm 4 máu (`themMau`).
+- Quái thường có 9 loại: cá lóc, cá lau kiếng, Bông Gòn, Bạch Tuộc Chum, Tí Tách, Cua Đá, cá mặt trăng, Răng Sún, cá mõm dài. Mỗi ván bốc từ một túi trộn đều (`xepDot`) nên không lặp hoài một con. Màn sau thêm quái dần (`TANG`), nhiều nhất 5 con một lượt, tính cả trùm (`NHIEU`). Quái chia 5 cấp mạnh (`cap` trong `QUAI`): cấp 1 cá lóc, cá lau kiếng; cấp 2 Bông Gòn, Bạch Tuộc Chum; cấp 3 Răng Sún, cá mõm dài; cấp 4 Tí Tách, cá mặt trăng, Cua Đá; cấp 5 hai trùm Trê Cụ, rô-bốt. Máu cấp 1 tới 4 chỉnh ở bảng `CAP`: máu gốc cộng phần thêm theo màn (`themMau`: 2 máu mỗi 2 màn, từ màn 15 mỗi màn 4 máu) nhân với `tang` của cấp. Từ màn 15, trong màn cứ qua một lượt quái thì các lượt sau thêm 1 máu (`themLuot`).
 - Quái phải chạm nước thì súng mới bắn trúng.
 - Trước mỗi màn, chọn 3 trong 13 đồng đội, chia bốn chủng, không tốn tiền:
 
