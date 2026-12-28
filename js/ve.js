@@ -12,6 +12,7 @@ for (const t of TEN.filter(t => /^C/.test(t))) TEN.push(t + '_chet');
 const KHOI = /^(C\d\d_[a-z]+$|D01|D04|Q02|Q07|Q08[abc]|Q09|Q10|E07|E08|E20|E00)/, DOI_ = [.62, .69, .54, .5], TRANG = [1, 1, 1, .6];
 let cv, c, S = 1, W = 1600, H = 900, T = 0, hat = [], chu = [], tia = [], VS = null, gNay = null, maCu = 'b01', xac = [], choi = [], luoi = [], dien = [], rung = 0, vien = {}, cuop = {}, tenAo = '';
 const NHO = .82;                                       // cả cá, bạn hỗ trợ và quái vẽ nhỏ lại cho ao đông vẫn thoáng và nhẹ máy; chỉ đổi hình, luật chơi và vùng chạm giữ nguyên
+const NHO_AN = .72, NHO_SUNG = .74;                     // đồ ăn thả xuống và vệt nước bắn, thu theo cỡ cá và quái
 const TO = { D01: 250, D04: 250, Q01: 200, Q02: 380, Q04: 240, Q05: 205, Q07: 250, Q08: 235, Q09: 250, Q10: 300, R01: 570 }; for (const k in TO) TO[k] *= NHO;   // cỡ hình của quái
 const giam = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
 function nap(xong, tien) {
@@ -99,7 +100,7 @@ function suKien(e) {
     case 'nhat': them(7, e.x, e.y, { v: 110, k: 'sao', r: 7 }); chu.push({ x: e.x, y: e.y - 24, s: '+' + e.gia, t: 0, m: '#ffe27a' }); break;
     case 'vo': them(8, e.x, e.y, { v: 90, k: 'giot', r: 5, g: 200 }); break;
     case 'trung': if (e.nhe) { them(3, e.x, e.y, { v: 120, k: 'giot', r: 5 }); chu.push({ x: e.x + (Math.random() - .5) * 60, y: e.y - 40, s: '-' + Dich.so(e.st), t: .6, m: '#d9fbff' }); break; }
-      tia.push({ x: e.x, y: e.y, t: 0, lv: e.lv, a: Math.random() * 6 }); them(4 + e.lv * 3, e.x, e.y, { v: 170 + e.lv * 45, k: 'giot', r: 6 + e.lv }); chu.push({ x: e.x + (Math.random() - .5) * 70, y: e.y - 50, s: '-' + Dich.so(e.st), t: .35, m: '#bff6ff' }); rung = Math.max(rung, 3 + e.lv * 1.6); break;
+      tia.push({ x: e.x, y: e.y, t: 0, lv: e.lv, a: Math.random() * 6 }); them(4 + e.lv * 3, e.x, e.y, { v: NHO_SUNG * (170 + e.lv * 45), k: 'giot', r: NHO_SUNG * (6 + e.lv) }); chu.push({ x: e.x + (Math.random() - .5) * 70, y: e.y - 50, s: '-' + Dich.so(e.st), t: .35, m: '#bff6ff' }); rung = Math.max(rung, 3 + e.lv * 1.6); break;
     case 'chamBau': tia.push({ x: e.x, y: e.y, t: 0, lv: 0, a: 0 }); chu.push({ x: e.x, y: e.y - 100, s: e.n + '/3', t: 0, m: '#fff' }); break;
     case 'nuot': cuop['k' + e.id] = { x: e.x, y: e.y, t: 0 }; them(14, e.x, e.y, { v: 130, r: 8 }); break;
     case 'san': them(14, e.x, e.y, { v: 100, r: 8 }); break;
@@ -416,7 +417,7 @@ function ve(g, dt) {
   if (g.ban.some(b => b.loai === 'E02')) L.laEch(g).forEach((x, i, ds) => { if (i && (song_ || i < ds.length - 1 || Math.abs(x - W + 357) > 40)) veLa(x, 150, i & 1); });   // lá sen nhỏ cho ếch nhảy
   for (const b of g.ban) if (b.loai === 'E17' || b.loai === 'E02') veBan(b, dt);
   for (const e of g.trung) { const p = e.t / 7, s = 50 + p * 12, l = p > .7 ? Math.sin(T * 26) * .14 : e.lac ? Math.sin(T * 40) * .25 : Math.sin(T * 2 + e.id) * .05; if (e.nhanh) { c.fillStyle = 'rgba(180,255,190,.28)'; c.beginPath(); c.arc(e.x, e.y, s * .72, 0, 7); c.fill(); } tinh(A.f10, e.x, e.y, s, 1, l); }
-  for (const q of g.cam) { const im = A[L.AN.moi[q.lv].anh]; const thiu = q.day > 5; if (thiu) c.globalAlpha = .55 + .2 * Math.sin(T * 9); tinh(im, q.x, q.y - 8, 56, 1, Math.sin(q.t * 2 + q.id) * .4); c.globalAlpha = 1; }
+  for (const q of g.cam) { const im = A[L.AN.moi[q.lv].anh]; const thiu = q.day > 5; if (thiu) c.globalAlpha = .55 + .2 * Math.sin(T * 9); tinh(im, q.x, q.y, 56 * NHO_AN, 1, Math.sin(q.t * 2 + q.id) * .4); c.globalAlpha = 1; }
 
   // cá chết đói: lật ngửa bụng, mắt chữ X, nổi dần lên mặt nước rồi mờ đi
   for (let i = xac.length - 1; i >= 0; i--) { const q = xac[i]; q.t += dt; if (q.t > 7) { xac.splice(i, 1); continue; }
@@ -478,7 +479,7 @@ function ve(g, dt) {
   // tia nước
   for (let i = tia.length - 1; i >= 0; i--) { const t = tia[i]; t.t += dt;
     if (t.cot) { const p = t.t / .9; if (p > 1) { tia.splice(i, 1); continue; } const gr = c.createLinearGradient(0, t.y, 0, 480); gr.addColorStop(0, `rgba(200,250,255,${.75 * (1 - p)})`); gr.addColorStop(1, 'rgba(200,250,255,0)'); c.fillStyle = gr; c.beginPath(); c.moveTo(t.x - 34, t.y - 40); c.lineTo(t.x + 34, t.y - 40); c.lineTo(t.x + 190, 480); c.lineTo(t.x - 190, 480); c.fill(); if (Math.random() < .7) them(2, t.x, t.y - 60, { v: 160, len: 300, r: 9, s: .8 }); continue; }
-    const p = t.t / .3; if (p > 1) { tia.splice(i, 1); continue; } c.globalAlpha = 1 - p * p; tinh(A['w0' + (t.lv + 1)], t.x, t.y, (120 + t.lv * 26) * (.55 + p * .7), 1, t.a + p * .6); c.globalAlpha = 1; }
+    const p = t.t / .3; if (p > 1) { tia.splice(i, 1); continue; } c.globalAlpha = 1 - p * p; tinh(A['w0' + (t.lv + 1)], t.x, t.y, NHO_SUNG * (120 + t.lv * 26) * (.55 + p * .7), 1, t.a + p * .6); c.globalAlpha = 1; }
   veHat(dt);
   // nước đục phủ lên phần dưới nước
   const duc = mem('duc', Math.max(0, 1 - g.trong / 85), 2, dt);
