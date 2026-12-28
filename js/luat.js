@@ -161,9 +161,9 @@ const CONG = 112;   // cống nằm góc trái dưới, bên phải để dành 
 /* chấm sao cuối màn: đuổi đủ quái, còn đủ tiền, cân cá đủ ký; đạt mỗi thứ một sao, qua màn thì ít nhất một sao */
 const CAN = { C00: 1, C05: 1.5, C19: 2, C06: 3, C18: 3.5, C02: 4, C10: 4.5, C01: 5, C17: 5.5, C24: 6, C15: 6, C09: 6, C03: 8, C21: 9 }, KY_CO = [.1, .4, 1];   // cân nặng lúc lớn (ký); cá bột, cá giống nhẹ hơn
 // mỗi màn: tiền còn lại, số ký cá, phần quái phải đuổi được. Chọn theo kết quả máy chơi thử, cỡ người chơi khá đạt được.
-// Số ký bằng khoảng ba phần tư số ký mà máy chơi mức trung bình ('vua') nuôi được trong thời gian của màn, để còn dư mà bán
-const SAO = [[700, 16, .8], [1000, 20, .8], [800, 18, .8], [2000, 44, .8], [700, 14, .8], [1000, 15, .65], [1200, 16, .65], [3500, 42, .8], [1500, 21, .7], [2500, 26, .8],
-  [5000, 28, .75], [6500, 50, .8], [11000, 34, .6], [13000, 70, .55], [17000, 78, .5], [19000, 90, .8], [24000, 105, .65], [28000, 100, .55], [32000, 92, .45], [35000, 80, .7]];
+// Số ký bằng khoảng ba phần tư số ký mà máy chơi mức trung bình ('vua') nuôi được trong thời gian của màn, để còn dư mà bán. Từ màn 10 số ký gấp đôi mốc đó theo ý chủ dự án (28/12/2026)
+const SAO = [[700, 16, .8], [1000, 20, .8], [800, 18, .8], [2000, 44, .8], [700, 14, .8], [1000, 15, .65], [1200, 16, .65], [3500, 42, .8], [1500, 21, .7], [2500, 52, .8],
+  [5000, 56, .75], [6500, 100, .8], [11000, 68, .6], [13000, 140, .55], [17000, 156, .5], [19000, 180, .8], [24000, 210, .65], [28000, 200, .55], [32000, 184, .45], [35000, 160, .7]];
 // mốc trước 28/12/2026: ván lưu từ bản cũ chưa ghi mốc thì chơi tiếp với mốc này tới hết ván
 const SAO_CU = [[500, 16, .8], [600, 20, .8], [600, 18, .8], [1300, 42, .8], [500, 14, .8], [500, 15, .65], [500, 16, .65], [1300, 42, .8], [900, 21, .7], [1500, 26, .8],
   [1200, 28, .75], [3500, 48, .8], [1200, 34, .6], [1200, 70, .55], [2000, 78, .5], [5000, 90, .8], [8000, 92, .65], [10000, 92, .55], [12000, 92, .45], [10000, 80, .7]];
@@ -211,7 +211,7 @@ function taoVan(W, seed, chon) {
     pha: 'choi', mo: {}, sk: [], id: 1, dem: { an: 0, nhat: 0, vo: 0, hong: 0, mat: 0, doi: 0, moi: 0, qua: 0, quet: 0, duoi: 0, cuu: 0, thua: 0, kc: 0, hop: 0, deCa: 0, duoiLuot: 0 },   // duoiLuot: quái của năm lượt đã đuổi được, không tính quái lạc
     r() { const s = g.s = (g.s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; },
   };
-  g.cho = []; g.mocSao = SAO[man - 1].slice(); g.quaMoi = 11; if (chon.song) SG.dung(g, chon.song, chon.trai);
+  g.cho = []; g.mocSao = SAO[man - 1].slice(); g.quaMoi = 12; if (chon.song) SG.dung(g, chon.song, chon.trai);
   if (!g.song) for (let i = 0; i < 6; i++) {
     g.cho.push({ x: 186 + Math.sin(i * 1.9) * 26, y: 385 + i * 62, ben: 0, trung: null });
     g.cho.push({ x: W - 75 - [219, 226, 238, 244, 246, 240][i], y: 385 + i * 62, ben: 1, trung: null });   // bám theo cuống sen bên phải, né cột nút
@@ -836,9 +836,11 @@ const nangMau = (g, ma) => g.quaMoi > 4 && (g.quaMoi > 5 ? NANG_MAU : NANG_MAU_C
 /* goc: ván lưu trước khi mỗi cấp thêm 1 máu (quaMoi dưới 4) thì bớt lại 1 */
 const mauDu = (g, ma, b) => { const q = QUAI[ma], c = CAP[q.cap], moi = g.quaMoi > 2, goc = c.mau - (g.quaMoi > 3 ? 0 : 1); return TRUM(ma) ? (q.mau * Math.min(1, .55 + .09 * b) * khoMan(g) + goc + themMau(g)) * nangMau(g, ma) + themLuot(g) : moi ? Math.round((goc + c.tang * themMau(g)) * nangMau(g, ma)) + themLuot(g) : (MAU_CU[ma] || 5) + themMau(g); };
 const TRAN_TRUM = 110;                          // màn 1 tới 14: trùm nhiều nhất chừng này máu (súng cấp 2 bắn 55 phát), cho vừa tay phụ nữ và trẻ nhỏ; ván lưu trước đó (quaMoi dưới 7) giữ máu cũ
-const NHAN_MAU = 1.6;                           // từ màn 4 (cửa sông cũng vậy, triều vô tận thì từ đợt 4) mọi quái trâu hơn chừng này lần, nhân sau cùng; ván lưu trước đó (quaMoi dưới 11) giữ máu cũ
-const nhanMau = (g, so) => g.quaMoi > 10 && so > 3 ? NHAN_MAU : 1;
-const mauQuai = (g, ma, b) => { const m = mauDu(g, ma, b), n = nhanMau(g, g.man), k = TRUM(ma) && g.man < 15 && g.quaMoi > 6 ? Math.min(TRAN_TRUM, m) : m; return n > 1 ? Math.round(k * n) : k; };
+/* từ màn 4 mọi quái trâu hơn 1,6 lần, nhân sau cùng; các màn cuối (ao nhà từ 15, cửa sông từ 9) chỉ 1,3 cho trẻ nhỏ và người không quen chơi game còn qua được. Triều vô tận: 1,6 từ đợt 4.
+   Ván lưu trước đó (quaMoi dưới 11) giữ máu cũ, quaMoi 11 thì màn cuối vẫn 1,6 */
+const NHAN_MAU = 1.6, NHAN_CUOI = 1.3;
+const nhanMau = g => { if (g.quaMoi < 11 || (g.vo ? g.luot : g.song || g.man) < 4) return 1; return g.quaMoi > 11 && !g.vo && (g.song ? g.song > 8 : g.man > 14) ? NHAN_CUOI : NHAN_MAU; };
+const mauQuai = (g, ma, b) => { const m = mauDu(g, ma, b), n = nhanMau(g), k = TRUM(ma) && g.man < 15 && g.quaMoi > 6 ? Math.min(TRAN_TRUM, m) : m; return n > 1 ? Math.round(k * n) : k; };
 function vaoKhach(g, ma, i, lac) {
   g.lanKhach++; const q = QUAI[ma], b = bac(g), mau = mauQuai(g, ma, b);
   g.quai.push({ id: g.id++, loai: ma, x: q.cua === 'cong' ? 90 + i * 40 : q.cua === 'day' ? g.W - g.le : 350 + g.r() * (g.W - 700), y: q.cua === 'cong' ? g.congY - i * 45 : q.cua === 'day' ? 690 : 60,
