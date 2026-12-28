@@ -9,8 +9,9 @@ self.addEventListener('fetch', e => {
   e.respondWith(fetch(e.request).then(r => { if (r.status === 200) { const b = r.clone(); caches.open(KHO).then(c => c.put(e.request, b)); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true })));
 });
 /* game vào xong thì nhắn một tiếng, lúc đó mới lấy nốt những file chưa có, mỗi lần bốn file để không giành mạng */
-self.addEventListener('message', e => { if (e.data === 'luuHet') e.waitUntil(luuHet()); });
+let ngung = false, dang = null;                          // người chơi vào màn thì ngưng, ra ngoài thì lấy tiếp
+self.addEventListener('message', e => { if (e.data === 'dung') ngung = true; if (e.data === 'luuHet') { ngung = false; dang = dang || luuHet().finally(() => { dang = null; }); e.waitUntil(dang); } });
 async function luuHet() {
   const c = await caches.open(KHO), thieu = []; for (const f of FILE) if (!await c.match(f)) thieu.push(f);
-  while (thieu.length) await Promise.all(thieu.splice(0, 4).map(f => fetch(f).then(r => { if (r.status === 200) return c.put(f, r); }).catch(() => {})));
+  while (thieu.length && !ngung) await Promise.all(thieu.splice(0, 4).map(f => fetch(f).then(r => { if (r.status === 200) return c.put(f, r); }).catch(() => {})));
 }

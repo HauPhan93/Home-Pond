@@ -62,8 +62,10 @@ function dungMay() {
   // máy thu hồi bộ vẽ khi chuyển ứng dụng: tạm vẽ kiểu cũ, có lại thì dựng lại hết
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); khoi = {}; });
   cv.addEventListener('webglcontextrestored', () => { try { caiMay(); for (const t in anh) dungKhoi(t, ...anh[t]); } catch (e) { hong = true; } });
-  const o = { alpha: true, premultipliedAlpha: true, antialias: true, depth: true, stencil: false, preserveDrawingBuffer: false };
+  const o = { alpha: true, premultipliedAlpha: true, antialias: Math.min(innerWidth, innerHeight) >= 460, depth: true, stencil: false, preserveDrawingBuffer: false };
   gl = cv.getContext('webgl2', o) || cv.getContext('webgl', o); if (!gl) return false;
+  // gắn vào trang nhưng giấu đi: có bản Safari chép tấm vẽ nằm ngoài trang rất chậm. Điện thoại thì bỏ làm mịn viền (antialias ở trên), đỡ gần nửa công vẽ
+  cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:1px;visibility:hidden;pointer-events:none'; document.getElementById('khung').prepend(cv);
   caiMay(); return true;
 }
 function caiMay() {

@@ -15,7 +15,7 @@ function co() {
   // tai thỏ: chỉ né phần khung chạm mép màn hình
   const lech = (w - kw) / 2; r.setProperty('--l', `max(0px, env(safe-area-inset-${doc ? 'top' : 'left'}) - ${lech}px)`); r.setProperty('--p', `max(0px, env(safe-area-inset-${doc ? 'bottom' : 'right'}) - ${lech}px)`);
   const moiW = Math.round(900 * tl); if (!g) W = moiW; else if (moiW !== g.W) doiRong(moiW);
-  Ve.datCo(ao, g ? g.W : W, s, devicePixelRatio || 1); if (g) { doLe(); Ve.ve(g, 0); } if (window.Nuoi) Nuoi.doiRong(W);
+  datNet(); if (g) { doLe(); Ve.ve(g, 0); } if (window.Nuoi) Nuoi.doiRong(W);
 }
 // cột nút bên phải chiếm bao nhiêu thì đồ trong ao né bấy nhiêu, để tiền không trốn sau nút
 function doLe() { const k = $('khay'); if (!k.offsetWidth) return; Ve.leBien(g.song ? 9999 : k.offsetLeft / s - 34); if (g.song) { if (k.classList.contains('mo')) return; const t = Math.round((k.offsetLeft + k.offsetWidth) / s + 24); if (Math.abs(t - g.trai) > 1) SG.doRong(g, g.W, t); return; } g.le = Math.min(330, Math.max(190, Math.round(g.W - k.offsetLeft / s + 46))); }
@@ -376,8 +376,18 @@ function vanMoi() {
 }
 /* đầu màn cá còn ít: 2 phút đầu trên đồng hồ màn chạy nhanh 1,5 lần, 5 giây cuối giảm dần về tốc độ thường */
 const NHANH = 1.5, HET_NHANH = 120, tocDo = t => 1 + (NHANH - 1) * Math.max(0, Math.min(1, (HET_NHANH - t) / 5));
+/* máy vẽ không kịp thì tự bớt độ nét từng nấc; bớt hết mà không nhanh hơn (như lúc máy bật tiết kiệm pin, chỉ cho 30 hình một giây) thì trả lại nét như cũ */
+const NET = [2, 1.5, 1.25]; let net = 0, dem_ = 0, tong = 0, cham = 21, goc_ = 0, lui = 0;
+function datNet() { Ve.datCo(ao, g ? g.W : W, s, Math.min(NET[net], devicePixelRatio || 1)); }
+function doMuot(ms) {
+  if (!(ms > 0 && ms < 250)) return; tong += ms; if (++dem_ < 120) return; const tb = tong / dem_; dem_ = tong = 0;
+  if (goc_ && tb < goc_ * .88) goc_ = 0;                       // nấc vừa bớt có tác dụng, giữ
+  if (tb <= cham) { goc_ = 0; return; }
+  if (net < NET.length - 1) { if (!goc_) { goc_ = tb; lui = net; } net++; datNet(); }
+  else if (goc_) { net = lui; cham = tb * 1.25; goc_ = 0; datNet(); }
+}
 function lap(t) {
-  requestAnimationFrame(lap); const dt = Math.min(.05, (t - truoc) / 1000 || 0); truoc = t; if (window.Nuoi && Nuoi.mo) return Nuoi.khung(dt); if (!g) return;
+  requestAnimationFrame(lap); const dt = Math.min(.05, (t - truoc) / 1000 || 0); if (window.Nuoi && Nuoi.mo || g && !nghi) doMuot(t - truoc); truoc = t; if (window.Nuoi && Nuoi.mo) return Nuoi.khung(dt); if (!g) return;
   const di = dt * tocDo(g.t);
   if (!nghi) { if (di > .05) L.buoc(g, di / 2); L.buoc(g, di > .05 ? di / 2 : di); xuLy(); chayNhac(dt); if (++khung_ % 4 === 0) capNhat(); if ((henLuu += dt) > 5) luuVan(); }
   if (!nghi || khung_ % 6 === 0) Ve.ve(g, nghi ? 0 : di); if (nghi) khung_++;
@@ -395,7 +405,9 @@ const vaoAo = () => { $('mo').hidden = true; if (moVanCu()) return; if (songMo()
 const sangHai = () => { buocHai = true; hienDau(); };
 $('nChoi').onclick = () => { Am.mo(); Am.keu('nhat'); if (!ten_ && !luu.doc('daHoi', 0)) hoiTen(sangHai); else sangHai(); };   // chưa đặt tên thì hỏi một lần
 $('nTen').onclick = () => hoiTen(); $('nGiu').onclick = () => { Am.keu('nhat'); vaoAo(); };
-hienTen(); if (aoNay !== 'b01') Ve.datAo(aoNay); setTimeout(() => { new Image().src = 'hinh/u10.webp'; }, 3000);   // tải sẵn bản đồ ao để mở Tiệm là thấy ngay
+hienTen(); if (aoNay !== 'b01') Ve.datAo(aoNay); 
 Ve.nap(() => { $('nChoi').disabled = false; $('nChoi').firstChild.textContent = choiCu ? Dich('Chơi tiếp') : Dich('Thả cá'); sanSang = true; hienDau(); requestAnimationFrame(lap); }, p => { $('nChoi').firstChild.textContent = Dich('Đào ao ') + Math.round(p * 100) + '%'; });
-try { if (/^https?:$/.test(location.protocol)) { navigator.serviceWorker.register('sw.js').catch(() => {}); navigator.serviceWorker.ready.then(r => setTimeout(() => r.active.postMessage('luuHet'), 4000)); } } catch (e) {}
+/* tải ngầm bản đồ Tiệm ao và những hình chưa lưu: chỉ lúc không ở trong màn chơi, vào màn thì ngưng cho máy rảnh tay */
+let tho = null, dangTai = false, banDo = 0; try { if (/^https?:$/.test(location.protocol)) { navigator.serviceWorker.register('sw.js').catch(() => {}); navigator.serviceWorker.ready.then(r => { tho = r; }); } } catch (e) {}
+setInterval(() => { if (!sanSang) return; const ranh = !g || nghi; if (ranh && !banDo) { banDo = new Image(); banDo.src = 'hinh/u10.webp'; } if (tho && tho.active && ranh !== dangTai) { dangTai = ranh; tho.active.postMessage(ranh ? 'luuHet' : 'dung'); } }, 3000);
 })();
