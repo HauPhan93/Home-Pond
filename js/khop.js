@@ -42,11 +42,11 @@ const CON = {
 };
 const nho = {};
 /* xoay người: một nhịp gọn, chậm ở hai đầu, nhanh ở giữa, không lố rồi lắc lại. uon: đang ở giữa nhịp xoay */
-const XOAY = .36;
-function quay(d, huong, dt, nghi, sat = 1.12) {
+const XOAY = .36, XOAY_DAY = .48;                      // con có hình chính diện thì xoay hết vòng, chậm hơn chút cho kịp thấy mặt
+function quay(d, huong, dt, nghi, sat = 1.12, day) {
   if (d.h === undefined) { d.h = huong; d.p = 1; }
   if (d.h !== huong) { d.h = huong; d.p = 1 - d.p; }
-  d.p = Math.min(1, d.p + dt / XOAY); const e = d.p * d.p * (3 - 2 * d.p), s = d.h > 0 ? 1 - e : e; d.uon = sin(e * PI) * -d.h;
+  d.p = Math.min(1, d.p + dt / (day ? XOAY_DAY : XOAY)); const e = d.p * d.p * (3 - 2 * d.p), s = d.h > 0 ? 1 - e : e; d.uon = sin(e * PI) * -d.h; if (day) return nghi + (PI - 2 * nghi) * s;
   const k = Math.min(s, 1 - s) * 2, g = nghi + (sat - nghi) * k; return s < .5 ? g : PI - g;   // bỏ qua lúc quay đúng chính diện, vì nhìn thẳng thì thân mỏng dính
 }
 /* mấy con quái cá: miệng chỉ hé chút lúc lao tới, bắt cá bằng vây rồi kẹp nách. VAY: vùng bị kéo theo của cái vây, chỗ xoay */
@@ -72,7 +72,7 @@ function dang(loai, id, o, dt, T, lam, co) {
   d.v += (v - d.v) * em(6); d.di = kep(d.v / 110, 0, 1); d.buoc += b * d.v * .085; d.l += ((lam ? 1 : 0) - d.l) * em(lam ? 22 : 8);
   d.da = (d.da || 0) + ((o.da > 0 ? 1 : 0) - (d.da || 0)) * em(14); d.lao = (d.lao || 0) + ((o.lao > 0 ? 1 : 0) - (d.lao || 0)) * em(18);
   d.doc += (kep(Math.atan2(o.vy, Math.abs(o.vx) + 60), -.7, .7) * d.di - d.doc) * em(5);
-  const t = T + d.lech; d.quay = quay(d, o.huong, b, n.nghi + .05 * sin(t * .5), n.sat);
+  const t = T + d.lech; d.quay = quay(d, o.huong, b, n.nghi + .05 * sin(t * .5), n.sat, Khop.day && Khop.day(loai));
   const r = n.ve(d, t, d.l);
   return { x: o.x, y: o.y + (r.dy || 0), co, quay: d.quay, chui: r.chui || 0, pha: t * 5 + d.buoc, bien: r.bien || 0, cong: d.uon * .1, khop: r.k, dau: r.dau, nhom: r.nhom || 0, nx: (r.nx || 1) * (1 + d.lao * .05 - d.da * .05), ny: (r.ny || 1) * (1 + d.da * .04 - d.lao * .03), luon: r.luon || 0 };
 }
