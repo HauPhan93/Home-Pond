@@ -6,9 +6,9 @@ from PIL import Image
 D=os.path.dirname(os.path.abspath(__file__));H=os.path.join(D,'..','hinh');B=os.path.join(D,'..','..','11_Xoay_8_Huong');n=512
 GIU={'R01':(0.736,.40,0.522)}                      # con giữ hình ngang cũ (rô-bốt vươn tay): cỡ, chỗ trục xoay trên hình cũ
 NGANG_CU={'Q08','E19'};NGUONG={'E07':.7,'E19':.8}      # con giữ hình ngang đang có (chum tách lớp, cánh chuồn tách rời); con có dáng hơi khác hình cũ thì nhận mức trùng thấp hơn
-SONG={'E05':(0,1.06),'E10':(0,1.12),'E11':(0,0),'E12':(0,0),'E14b':(1,0),'E21':(0,0),'E22':(0,0),'E25':(1,0),'Q03b':(1,0),'Q06b':(0,0),'Q11':(0,0),'Q12':(0,.9),'Q14':(0,0),'Q15':(0,0),'D06':(0,0),'E15':(0,0),'E23':(1,0),'E24':(0,0),'Q13':(0,0),'E10h':(0,.82),'Q03h':(1,0),'Q06h':(1,0),'E05h':(0,.82),'E11h':(0,0),'E12h':(1,.94),'E13':(0,0),'Q11h':(1,.9),'Q12h':(1,0),'Q14h':(0,0)}   # quái và bạn (mã có h) ở cửa sông: so cỡ với hình ngang (0) hay hình chéo (1); số sau là cỡ tự chọn khi dáng khác quá, nhỏ hơn 1 là thu nhỏ quanh giữa thân
+SONG={'E05':(0,1.06),'E10':(0,1.12),'E11':(0,0),'E12':(0,0),'E14b':(1,0),'E21':(0,0),'E22':(0,0),'E25':(1,0),'Q03b':(1,0),'Q06b':(0,0),'Q11':(0,0),'Q12':(0,.9),'Q14':(0,0),'Q15':(0,0),'D06':(0,0),'E15':(0,0),'E23':(1,0),'E24':(0,0),'Q13':(0,0),'E10h':(0,.82),'Q03h':(1,0),'Q06h':(1,0),'E05h':(0,.82),'E11h':(0,0),'E12h':(1,.94),'E13':(0,0),'Q11h':(1,.9),'Q12h':(1,0),'Q14h':(0,0),'C16b':(0,0),'D06h':(1,0),'E14h':(1,0),'E15h':(1,0),'E21h':(0,0),'E22h':(0,0),'E24h':(0,0),'E25h':(1,0),'Q15h':(0,0)}   # quái và bạn (mã có h) ở cửa sông: so cỡ với hình ngang (0) hay hình chéo (1); số sau là cỡ tự chọn khi dáng khác quá, nhỏ hơn 1 là thu nhỏ quanh giữa thân
 VIEN=1.5                                           # hình xoay của quái cửa sông cao hơn hình ngang bấy nhiêu lần, chừa chỗ cho sừng, vây
-CAO_HON={'Q12':1.8,'Q15':1.8}                      # con có đuôi dài thì chừa nhiều hơn
+CAO_HON={'Q12':1.8,'Q15':1.8,'Q15h':1.8}                      # con có đuôi dài thì chừa nhiều hơn
 THAY={'Q03b','Q03h'}                                      # con thay luôn hình đứng bằng hình chéo mới (người trong dưa to hơn bản cũ); chỉ làm một lần
 TEN=lambda t:t+'_lon' if t[0]=='C' else t
 def bb(a,k=40):
@@ -51,7 +51,7 @@ def song(t):                                     # hình vẽ phẳng, không vu
     SG[t]=[0,round(ca/k2,3),round(float((d+k2/2-ca/2)/k2),3),round(k2/c.height,3)] if t in THAY else [round(float(w/2*s+tx-c.width/2)/c.height,3),round(ca/c.height,3)];print(t,'trùng %.2f'%trung,'trục lệch',SG[t],ra)
 for t in sys.argv[1:] or sorted(x[:-6] for x in os.listdir(B) if x.endswith('_xoay8')):
     if t in SONG:song(t);continue
-    if t=='E16b':print(t,'hàu đứng yên một chỗ, không quay người, giữ hình nhìn thẳng');continue
+    if t in('E16b','E16h'):print(t,'hàu đứng yên một chỗ, không quay người, giữ hình nhìn thẳng');continue
     if not os.path.exists(os.path.join(H,TEN(t)+'.webp')):print(t,'game chưa có con này, bỏ qua');continue
     im=[Image.open(f'{B}/{t}_xoay8/{t}_xoay8_{v}.png').convert('RGBA') for v in('0_phai','1_cheo_truoc_phai','2_truoc')];w,h=im[0].size;loi=''
     if t in GIU:s,u,v=GIU[t];trung=1;ty=v*n-h/2*s
