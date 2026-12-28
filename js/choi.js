@@ -129,7 +129,7 @@ const so = n => n.toLocaleString(Dich.vung);
 function dieuKien(g) {
   const m = L.muc(g), v = m.viec, [q, t, k] = m.cham;
   const qua = [{ chu: Dich`Giữ ao đủ ${Dich.so(g.dai / 60)} phút`, dat: m.con <= 0 }, { chu: Dich`Qua ${m.luot} lượt quái`, dat: m.qua >= m.luot }];
-  if (v) qua.push({ ma: 'nv', chu: `${{ lon: Dich('Nuôi'), loai: Dich('Nuôi'), kc: Dich('Nhặt'), du: Dich('Nuôi đủ') }[g.m.nv.kieu]} ${v.can} ${v.ten}`, nho: `${v.co}/${v.can} ${v.gon || v.ten}`, dat: v.xong });
+  if (v) qua.push({ ma: 'nv', chu: `${{ lon: Dich('Nuôi'), loai: Dich('Nuôi'), kc: Dich('Nhặt'), du: Dich('Nuôi đủ') }[g.m.nv.kieu]} ${v.can} ${v.ten}${L.dungGio(g) ? Dich(' trước khi hết giờ') : ''}`, nho: `${v.co}/${v.can} ${v.gon || v.ten}`, dat: v.xong });
   return { qua, sao: [{ ma: 'quai', nho: Dich`${q.co}/${q.can} quái`, chu: Dich`Đuổi được ${q.can} con quái`, ngan: Dich`${q.co}/${q.can} quái`, dat: q.dat }, { ma: 'tien', nho: Dich`${so(t.can)} xu`, chu: Dich`Còn lại ${so(t.can)} xu`, ngan: Dich`${so(t.co)}/${so(t.can)} xu`, dat: t.dat }, { ma: 'ky', nho: Dich`${Math.floor(k.co)}/${k.can} ký`, chu: Dich`Cân cá đủ ${k.can} ký`, ngan: Dich`${so(k.co)}/${k.can} ký`, dat: k.dat }] };
 }
 const khoaViec = () => khung.classList.contains('be') ? 'thuViecDt' : 'thuViec'; let thuViec = 0;   // điện thoại nhớ riêng, lúc đầu gập sẵn cho đỡ che ao; iPad lúc đầu mở
@@ -223,7 +223,7 @@ function xuLy() {
         luu.ghi('man', L.kepMan(Math.max(luu.doc('man', 1), g.man + 1))); { const s = luu.doc('sao', {}); s[g.man] = Math.max(s[g.man] || 0, g.sao); luu.ghi('sao', s); }
         const du = L.kyDu(g), ban = Math.round(du * L.GIA_KY); vi += ban; if (ban) luu.ghi('vi', vi);
         setTimeout(() => { nghi = true; bang(Dich('Qua màn ') + g.man + '! ' + '★'.repeat(g.sao) + '☆'.repeat(3 - g.sao), Dich`${tenAo()} kiếm được ${so(g.dem.nhat)} xu. ` + (kyLuc ? Dich('Kỷ lục mới!') : Dich('Kỷ lục: ') + so(cu) + Dich(' xu.')) + (ban ? Dich` Bán ${so(du)} ký cá dư: +${VND(ban)}.` : Dich(' Chưa dư ký cá nào để bán.')) + HANG.filter(m => L.CA[m].sau === g.man).map(m => Dich` Từ màn sau có thêm ${ten(m).toLowerCase().replace(/ /g, '\u00a0')}!`).join(''), [g.man < L.MAN.length ? [Dich('Màn ') + (g.man + 1), () => { man = g.man + 1; moBan(); }] : [Dich('Chọn màn'), moChon], [Dich('Chơi lại'), moBan]], 0, bangViec(), 1); }, 900); break; }
-      case 'thua': xoaVan(); setTimeout(() => { nghi = true; bang(Dich('Ao vắng quá'), Dich('Trong ao không còn con cá nào. ') + (g.dem.doi ? Dich`Có ${g.dem.doi} con chết đói. Thấy số đếm trên đầu cá thì cho ăn ngay.` : g.dem.mat ? Dich`Quái bắt mất ${g.dem.mat} con. Nâng súng nước sớm hơn nhé.` : Dich('Thử thả ít thức ăn hơn, và nhớ mở cống khi nước đục.')), [[Dich('Thử lại'), moBan], [Dich('Chọn màn'), moChon]]); }, 900); break;
+      case 'thua': xoaVan(); setTimeout(() => { nghi = true; bang(e.thieu ? Dich('Hết giờ rồi') : Dich('Ao vắng quá'), e.thieu ? Dich`Còn thiếu ${e.thieu} loài cá lớn. Lần sau mua đủ loài sớm hơn để cá kịp lớn nhé.` : Dich('Trong ao không còn con cá nào. ') + (g.dem.doi ? Dich`Có ${g.dem.doi} con chết đói. Thấy số đếm trên đầu cá thì cho ăn ngay.` : g.dem.mat ? Dich`Quái bắt mất ${g.dem.mat} con. Nâng súng nước sớm hơn nhé.` : Dich('Thử thả ít thức ăn hơn, và nhớ mở cống khi nước đục.')), [[Dich('Thử lại'), moBan], [Dich('Chọn màn'), moChon]]); }, 900); break;
     }
   }
   g.sk.length = 0;
