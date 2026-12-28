@@ -122,6 +122,11 @@ background:none;border:calc(var(--u)*8) solid transparent;border-image:var(--nRo
 .be .dan .oCa canvas{height:calc(var(--u)*58)}.be .day .oCa canvas{height:calc(var(--u)*44)}.be .day .oCa b,.be .day .oCa u{font-size:calc(var(--u)*28)}
 .be #huongDan>div{width:min(100% - var(--u)*110 - var(--l) - var(--p),var(--u)*1740)}.be #gDs p{font-size:calc(var(--u)*37);line-height:1.14}.be #gDs b{font-size:calc(var(--u)*42);line-height:1.1}.be #gDau button{font-size:calc(var(--u)*36);min-height:calc(var(--u)*92)}
 .be #tDo b{font-size:calc(var(--u)*34)}.be #tDo i{font-size:calc(var(--u)*32)}.be #tVi small,.be #rVi small{font-size:calc(var(--u)*28)}.be #tGiai{font-size:calc(var(--u)*34);line-height:1.08}.be #tXem p{font-size:calc(var(--u)*34);line-height:1.12}
+/* ---------- cụm bên trái lúc chơi, mọi máy: không khung, chỉ biểu tượng và chữ viền ---------- */
+#hud :is(#tien,#muc,#nuoc,#troi,#vNut){border:0;border-image:none;background:none;padding:0;color:#fff8e2}
+#hud :is(#tien b,#muc span,#nuoc span,#troi span,#vNut b){color:#fff8e2;-webkit-text-stroke:calc(var(--u)*5.5) #3a2412;paint-order:stroke fill}
+#hud #vNut u{border-color:#fff8e2;filter:drop-shadow(0 0 calc(var(--u)*2) #3a2412) drop-shadow(0 0 calc(var(--u)*2) #3a2412)}#hud #vNut i{filter:drop-shadow(0 0 calc(var(--u)*2) #fff8e2) drop-shadow(0 0 calc(var(--u)*2) #fff8e2)}
+#hud #muc{gap:calc(var(--u)*4)}#khung:not(.be) :is(#nuoc,#troi,#vNut){font-size:calc(var(--u)*27)}#khung:not(.be) #nuoc{left:calc(var(--l) + var(--u)*22)}#khung:not(.be) #vNut{left:calc(var(--l) + var(--u)*20)}#khung:not(.be) #vieclam{left:calc(var(--l) + var(--u)*22)}#khung:not(.be) #troi{left:calc(var(--l) + var(--u)*262)}
 /* ---------- màn chơi trên điện thoại: ít nút, ít khung cho thấy ao ----------
    Cài đặt, hướng dẫn, quay lại nằm trong bảng Nghỉ tay. Bên trái chỉ có biểu tượng và chữ viền. Thẻ cá chỉ còn hình và giá. Thuốc, chổi gập trong một nút */
 #khay #nTui,#phu .nutCai,#phu .nutHoi{display:none}
@@ -129,15 +134,13 @@ background:none;border:calc(var(--u)*8) solid transparent;border-image:var(--nRo
 .be #phu:has(#nTieng:not([hidden])) :is(.nutCai,.nutHoi){display:flex;--u:var(--uT)}
 /* ba nút xếp một hàng dọc, thẳng tâm, giữa mép màn hình và bảng */
 .be #phu :is(.nutCai,.nutHoi,.nutVe){left:calc(max(var(--l) + var(--u)*52,(var(--rong) - var(--u1)*900)/4) - var(--u)*46);right:auto;width:calc(var(--u)*92);height:calc(var(--u)*92);margin-top:calc(var(--u)*-46);background-position:center;background-size:contain}.be #phu .nutCai{top:33%}.be #phu .nutHoi,.be #phu .nutVe{top:54%}.be #phu:has(#nTieng:not([hidden])) .nutVe{top:75%}
-.be :is(#tien,#muc,#nuoc,#troi,#vNut),.be #troi.dem{border:0;border-image:none;background:none;padding:0;color:#fff8e2}
-.be :is(#tien b,#muc span,#troi span,#vNut b){color:#fff8e2;-webkit-text-stroke:calc(var(--u)*5.5) #3a2412;paint-order:stroke fill}
 .be #nNghi{left:calc(var(--l) + var(--u)*10);top:calc(var(--u)*8);width:calc(var(--u)*78);height:calc(var(--u)*78)}
 .be #tien{left:calc(var(--l) + var(--u)*98);top:calc(var(--u)*12);width:auto;height:calc(var(--u)*70);gap:calc(var(--u)*8);justify-content:flex-start}
 .be #muc{left:calc(var(--l) + var(--u)*318);top:calc(var(--u)*12);width:calc(var(--u)*124);height:calc(var(--u)*70);font-size:calc(var(--u)*26)}.be #muc .gio{font-size:calc(var(--u)*33)}
 .be :is(#nuoc,#troi,#vNut){top:calc(var(--u)*98);height:calc(var(--u)*46)}
 .be #nuoc{left:calc(var(--l) + var(--u)*20)}.be :is(#nuoc,#troi) span{display:none}.be #nuoc::before{width:calc(var(--u)*36);height:calc(var(--u)*40)}
 .be #troi{left:calc(var(--l) + var(--u)*186)}.be #troi i{width:calc(var(--u)*46)!important;height:calc(var(--u)*46)!important}
-.be #vNut{left:calc(var(--l) + var(--u)*20);top:calc(var(--u)*150);font-size:calc(var(--u)*30)}.be #vNut i{width:calc(var(--u)*38);height:calc(var(--u)*38);filter:drop-shadow(0 0 calc(var(--u)*2) #fff8e2) drop-shadow(0 0 calc(var(--u)*2) #fff8e2)}.be #vNut u{border-color:#fff8e2;filter:drop-shadow(0 0 calc(var(--u)*2) #3a2412) drop-shadow(0 0 calc(var(--u)*2) #3a2412)}.be #vNut::after{inset:calc(var(--u)*-6) calc(var(--u)*-50) calc(var(--u)*-44) calc(var(--u)*-20)}
+.be #vNut{left:calc(var(--l) + var(--u)*20);top:calc(var(--u)*150);font-size:calc(var(--u)*30)}.be #vNut i{width:calc(var(--u)*38);height:calc(var(--u)*38)}.be #vNut::after{inset:calc(var(--u)*-6) calc(var(--u)*-50) calc(var(--u)*-44) calc(var(--u)*-20)}
 .be #vieclam{left:calc(var(--l) + var(--u)*20);top:calc(var(--u)*202)}
 .be #hang{left:calc(var(--l) + var(--uT)*450);gap:calc(var(--u)*4)}.be .the{flex-basis:calc(var(--u)*108);aspect-ratio:1/1.02}.be .the span{display:none}.be .the img{left:4%;top:1%;width:92%;height:62%}.be .the .ra{left:auto;right:-4%;top:-4%;width:36%;height:34%}.be .the b{bottom:1%;font-size:33cqw}
 .be #khay{top:calc(var(--u)*150);border:0;border-image:none;padding:0;gap:calc(var(--u)*8)}
