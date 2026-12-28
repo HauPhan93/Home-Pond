@@ -28,4 +28,12 @@ def mot(m):
         try:KQ[m][0].wait(int(os.environ.get('CHO','420')))
         finally:subprocess.run(['taskkill','/PID',str(p.pid),'/T','/F'],capture_output=True)
     d=KQ[m][1];print(json.dumps(d,ensure_ascii=False) if d else f'{{"man":{m},"pha":"qua gio"}}',flush=True);return d
+def lay1(p):                                     # tải sẵn cả bản trên mạng, tám file một lúc, rồi mới chơi
+    for i in range(4):
+        try:NHO[p]=urllib.request.urlopen(MANG+p,timeout=30).read();return
+        except Exception:pass
+if THAT:
+    lay1('sw.js');ds=[x for x in NHO['sw.js'].decode().split('const FILE = [')[1].split('];')[0].replace("'",'').split(', ') if x!='./']
+    with F.ThreadPoolExecutor(8) as e:list(e.map(lay1,ds))
+    print('thieu',[x for x in ds if x not in NHO],'co',len(NHO),file=sys.stderr)
 with F.ThreadPoolExecutor(int(os.environ.get('KEM','4'))) as e:list(e.map(mot,MAN))
