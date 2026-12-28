@@ -1,4 +1,7 @@
-/* Máy tự chơi: node thu/may_choi.js [số ván] */
+/* Máy tự chơi: node thu/may_choi.js [số ván]
+   Tốc độ tay: mức khá (dungY) tính theo trẻ 7-11 tuổi và phụ nữ không phải game thủ. Một con quái thì bắn một tay, từ hai con thì hai tay.
+   Mỗi dòng xếp theo khá, trung bình, yếu; số là giây giữa hai lần chạm, trung: phần phát bắn trúng */
+const TAY = { mot: [.5, .65, .85], hai: [.22, .33, .5], trung: [.92, .85, .75], nhat: [.7, 1, 1.4], viec: [.95, 1.25, 1.6] };
 const { Luat: L } = require('../js/luat.js');
 const N = +process.argv[2] || 40, dt = 1 / 20;
 const DOI = ['E03', 'E06', 'E08'];
@@ -11,10 +14,11 @@ function choi(kieu, W, seed, man, doi) {
     tb += dt; tn += dt; tm += dt;
     const ks = g.quai.filter(q => q.tt !== 'di' && L.duoiNuoc(q)), tre = ks.find(q => q.loai === 'Q02' && q.tt === 'met'), k = ks.filter(q => q !== tre).sort((a, b) => b.bung.length - a.bung.length)[0] || tre;
     if (kieu === 'nhinThoi') continue;
-    const vung = kieu === 'vung', vua = kieu === 'vua'; if (g.hop.length) L.moHop(g, g.hop[0].x, g.hop[0].y);
-    if (tn > (vung ? 1.1 : vua ? .75 : .45)) { tn = 0; if (g.bot.length) { const b = g.bot[0]; L.nhat(g, b.x, b.y, 30); } }     // tay người: hai lần nhặt mỗi giây
-    if (k && tb > (vung ? .55 : vua ? .4 : .28) && (k.tt !== 'met' || k.loai === 'Q01')) { tb = 0; L.chamKhach(g, k.x, k.y); }
-    if (tm < (vung ? 1.2 : vua ? .95 : .7)) continue; tm = 0;
+    const vung = kieu === 'vung', vua = kieu === 'vua', bac = vung ? 2 : vua ? 1 : 0; if (g.hop.length) L.moHop(g, g.hop[0].x, g.hop[0].y);
+    if (tn > TAY.nhat[bac]) { tn = 0; if (g.bot.length) { const b = g.bot[0]; L.nhat(g, b.x, b.y, 30); } }
+    const nhip = TAY[ks.filter(q => q.tt !== 'met').length > 1 ? 'hai' : 'mot'][bac];
+    if (k && tb > nhip && (k.tt !== 'met' || k.loai === 'Q01')) { tb = Math.min(dt, tb - nhip); if (g.r() < TAY.trung[bac]) L.chamKhach(g, k.x, k.y); }
+    if (tm < TAY.viec[bac]) continue; tm = 0;
     if (kieu === 'dodam') { for (let i = 0; i < 3; i++) if (g.tien > 30) L.thaMoi(g, 200 + g.r() * (W - 400), 340); if (g.tien > 160) L.mua(g, 'C00'); continue; }
     if (tre) { if (Math.abs(tre.x - g.congX) < 270) L.moCong(g); else if (g.cam.length < 2) L.thaMoi(g, Math.max(tre.x - 220, g.congX), 560); }
     if ((vung && g.r() < .3) || (vua && g.r() < .13)) { L.thaMoi(g, 150 + g.r() * (W - 300), 400); continue; }

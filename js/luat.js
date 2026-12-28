@@ -201,7 +201,7 @@ function taoVan(W, seed, chon) {
     pha: 'choi', mo: {}, sk: [], id: 1, dem: { an: 0, nhat: 0, vo: 0, hong: 0, mat: 0, doi: 0, moi: 0, qua: 0, quet: 0, duoi: 0, cuu: 0, thua: 0, kc: 0, hop: 0, deCa: 0, duoiLuot: 0 },   // duoiLuot: quái của năm lượt đã đuổi được, không tính quái lạc
     r() { const s = g.s = (g.s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; },
   };
-  g.cho = []; g.mocSao = SAO[man - 1].slice(); g.quaMoi = 6;
+  g.cho = []; g.mocSao = SAO[man - 1].slice(); g.quaMoi = 7;
   for (let i = 0; i < 6; i++) {
     g.cho.push({ x: 186 + Math.sin(i * 1.9) * 26, y: 385 + i * 62, ben: 0, trung: null });
     g.cho.push({ x: W - 75 - [219, 226, 238, 244, 246, 240][i], y: 385 + i * 62, ben: 1, trung: null });   // bám theo cuống sen bên phải, né cột nút
@@ -771,7 +771,9 @@ const NANG_MAU = { thuong: [1.75, 1.3, 2, 1.42, 1.72, .92], trum: [1.5, 1.2, 1.6
 const NANG_MAU_CU = { thuong: [1.4, 1.35, 1.6, 1.25, 1.45, 1.15], trum: [1.25, 1.25, 1.4, 1.15, 1.3, 1.08] };
 const nangMau = (g, ma) => g.quaMoi > 4 && (g.quaMoi > 5 ? NANG_MAU : NANG_MAU_CU)[TRUM(ma) ? 'trum' : 'thuong'][g.man - 15] || 1;
 /* goc: ván lưu trước khi mỗi cấp thêm 1 máu (quaMoi dưới 4) thì bớt lại 1 */
-const mauQuai = (g, ma, b) => { const q = QUAI[ma], c = CAP[q.cap], moi = g.quaMoi > 2, goc = c.mau - (g.quaMoi > 3 ? 0 : 1); return TRUM(ma) ? (q.mau * Math.min(1, .55 + .09 * b) * khoMan(g) + goc + themMau(g)) * nangMau(g, ma) + themLuot(g) : moi ? Math.round((goc + c.tang * themMau(g)) * nangMau(g, ma)) + themLuot(g) : (MAU_CU[ma] || 5) + themMau(g); };
+const mauDu = (g, ma, b) => { const q = QUAI[ma], c = CAP[q.cap], moi = g.quaMoi > 2, goc = c.mau - (g.quaMoi > 3 ? 0 : 1); return TRUM(ma) ? (q.mau * Math.min(1, .55 + .09 * b) * khoMan(g) + goc + themMau(g)) * nangMau(g, ma) + themLuot(g) : moi ? Math.round((goc + c.tang * themMau(g)) * nangMau(g, ma)) + themLuot(g) : (MAU_CU[ma] || 5) + themMau(g); };
+const TRAN_TRUM = 110;                          // màn 1 tới 14: trùm nhiều nhất chừng này máu (súng cấp 2 bắn 55 phát), cho vừa tay phụ nữ và trẻ nhỏ; ván lưu trước đó (quaMoi dưới 7) giữ máu cũ
+const mauQuai = (g, ma, b) => { const m = mauDu(g, ma, b); return TRUM(ma) && g.man < 15 && g.quaMoi > 6 ? Math.min(TRAN_TRUM, m) : m; };
 function vaoKhach(g, ma, i, lac) {
   g.lanKhach++; const q = QUAI[ma], b = bac(g), mau = mauQuai(g, ma, b);
   g.quai.push({ id: g.id++, loai: ma, x: q.cua === 'cong' ? 90 + i * 40 : q.cua === 'day' ? g.W - g.le : 350 + g.r() * (g.W - 700), y: q.cua === 'cong' ? g.congY - i * 45 : q.cua === 'day' ? 690 : 60,
