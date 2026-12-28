@@ -95,7 +95,7 @@ function suKien(e) {
     case 'phanThan': them(22, e.x, e.y, { v: 170, k: 'sao', r: 10, s: 1 }); them(10, e.x, e.y, { v: 120, r: 9 }); chu.push({ x: e.x, y: e.y - 70, s: Dich('Phân thân!'), t: 0, m: '#bff6ff', lau: 1 }); break;
     case 'nhapThan': them(12, e.x, e.y, { v: 90, r: 8 }); them(5, e.x, e.y, { v: 90, k: 'sao', r: 7 }); break;
     case 'hat': them(5, e.x, e.y - 40, { v: 70, len: 90 }); break;
-    case 'chetDoi': xac.push({ im: ANHCA(e.ca), x: e.x, y: e.y, co: L.CA[e.ca.loai].co[e.ca.co], h: e.ca.huong, t: 0 }); chu.push({ x: e.x, y: e.y - 30, s: e.ten + Dich(' chết đói'), t: 0, m: '#ffd9c9', lau: 1 }); them(8, e.x, e.y, { v: 60 }); break;
+    case 'chetDoi': xac.push({ im: ANHCA(e.ca), x: e.x, y: e.y, co: coVe(e.ca), h: e.ca.huong, t: 0 }); chu.push({ x: e.x, y: e.y - 30, s: e.ten + Dich(' chết đói'), t: 0, m: '#ffd9c9', lau: 1 }); them(8, e.x, e.y, { v: 60 }); break;
     case 'vao': dapNuoc(e.x, e.ma === 'R01' ? 420 : 200, 5); if (e.ma === 'Q01' || e.ma === 'R01') them(16, e.x, L.MAT, { v: 150, len: 170, g: 420, k: 'giot', r: 8 }); break;
   }
 }
@@ -108,6 +108,9 @@ function hinhRieng(l, lon, h, m) {
   const t = napCa(l + (co || l === 'C09' ? '_lon' : l === 'C00' ? lon < .15 ? '_bot' : '_giong' : '_con')); if (!t || !CaHiem.can(hd)) return t;
   const k = `${l}_h${hd}${hd === 1 ? m : ''}`; if (!A[k]) { if (khoiMoi) return t; khoiMoi = 1; const o = CaHiem.hinh(A[t], l, hd, m); if (!o) return t; A[k] = o; Ca3D.dungKhoi(k, o); } return k;   // mỗi khung hình dựng nhiều nhất một bản để ao không khựng
 }
+/* cỡ vẽ của cá: lúc lớn vẽ nhỏ lại cho ao đỡ chật (lia thia vây xoè to nên nhỏ thêm chút); chỉ đổi hình, luật ăn và số ký vẫn theo cỡ trong luat.js */
+const NHO_LON = .85, NHO_RIENG = { C19: .8 };
+const coVe = f => L.CA[f.loai].co[f.co] * (f.co === 2 ? NHO_RIENG[f.loai] || NHO_LON : 1);
 const ANHCA = (f) => f.loai + '_' + (f.loai === 'C00' ? L.CO[f.co] : f.co === 2 ? 'lon' : 'con');
 
 function nenTroi() {
@@ -354,7 +357,7 @@ function ve(g, dt) {
     if (dt > 0 && f.h && Math.random() < dt * (f.h === 6 ? 5 : 1.6)) them(1, f.x + (Math.random() - .5) * co, y + (Math.random() - .5) * co * .6, { v: 14, len: 26, k: 'sao', r: f.h === 6 ? 8 : 6, s: .9 });
   } else
   for (const f of g.ca) {
-    const k = L.CA[f.loai], co = mem('c' + f.id, k.co[f.co], 5, dt), y = f.y + Math.sin(T * 1.7 + f.id) * 4, d = dang(f.id, f, dt, co * (1 + f.lo * .25), y - f.y);
+    const co = mem('c' + f.id, coVe(f), 5, dt), y = f.y + Math.sin(T * 1.7 + f.id) * 4, d = dang(f.id, f, dt, co * (1 + f.lo * .25), y - f.y);
     d.sau = mem('s' + f.id, f.doi > L.DOI ? 1 : .5 + .5 * Math.sin(f.id * 2.4 + T * .11), 1.5, dt);   // cá đói bơi ra gần cho dễ thấy
     d.co *= .86 + .22 * d.sau; d.ten = ANHCA(f); d.f = f; d.nhai = f.nhai ? Math.sin(f.nhai * 28) : 0; d.xa = (1 - d.sau) * .26; d.sac = f.doi > L.DOI ? DOI_ : null; dan.push(d);
     if (dt > 0 && (f.loai === 'C09' || f.loai === 'C00' && f.co === 2 && f.tuoi > L.HOA_RONG - 45) && Math.random() < dt * 2.2) them(1, f.x + (Math.random() - .5) * 130, y + (Math.random() - .5) * 90, { v: 14, len: 26, k: 'sao', r: 6, s: .9 });   // cá rồng, và cá vàng sắp hoá rồng, có ánh vàng lấp lánh
@@ -543,11 +546,11 @@ function veMoi(k, q, dt, trong) {
   const binh = i => Khop.diem(q, .47 + Math.cos(T * 1.1 + i * 2.1) * .05, .61 + Math.sin(T * 1.7 + i * 2.1) * .045, .17);
   if (k.rut) {                                         // ôm cá bỏ đi: cá bay về miệng rồi bị tha theo
     const b = Khop.diem(q, ...NGAM[k.loai], 0);
-    k.bung.forEach((m, i) => { m.bay = Math.min(1, (m.bay || (m.x0 === undefined ? 1 : 0)) + dt / .55); const e = m.bay * m.bay * (3 - 2 * m.bay), to = L.CA[m.ca.loai].co[m.ca.co], nho = Math.min(104, to * .75), x = b.x + Math.cos(q.quay) * nho * .2, y = b.y + (i ? 34 : -14), x0 = m.x0 === undefined ? x : m.x0, y0 = m.y0 === undefined ? y : m.y0; ca(m.ca, x0 + (x - x0) * e, y0 + (y - y0) * e - Math.sin(e * PI) * 50, to + (nho - to) * e, q.quay + PI, Math.sin(T * 11 + i * 2) * .22, .13); }); return;
+    k.bung.forEach((m, i) => { m.bay = Math.min(1, (m.bay || (m.x0 === undefined ? 1 : 0)) + dt / .55); const e = m.bay * m.bay * (3 - 2 * m.bay), to = coVe(m.ca), nho = Math.min(104, to * .75), x = b.x + Math.cos(q.quay) * nho * .2, y = b.y + (i ? 34 : -14), x0 = m.x0 === undefined ? x : m.x0, y0 = m.y0 === undefined ? y : m.y0; ca(m.ca, x0 + (x - x0) * e, y0 + (y - y0) * e - Math.sin(e * PI) * 50, to + (nho - to) * e, q.quay + PI, Math.sin(T * 11 + i * 2) * .22, .13); }); return;
   }
   k.bung.forEach((m, i) => {
     const f = m.ca, cuoi = i === n - 1; if (!R && !cuoi) return;
-    const p = bay && cuoi ? Math.min(1, bay.t / .24) : 1, e = p * p * (3 - 2 * p), mieng = Khop.diem(q, ...NGAM[k.loai], 0), to = L.CA[f.loai].co[f.co], nho = R ? 74 : Q ? 70 : Math.min(112, to * .8);
+    const p = bay && cuoi ? Math.min(1, bay.t / .24) : 1, e = p * p * (3 - 2 * p), mieng = Khop.diem(q, ...NGAM[k.loai], 0), to = coVe(f), nho = R ? 74 : Q ? 70 : Math.min(112, to * .8);
     if (p < 1) return ca(f, bay.x + (mieng.x - bay.x) * e, bay.y + (mieng.y - bay.y) * e, to + (nho - to) * e, q.quay + PI, Math.sin(T * 30) * .3, .14);
     if (R) { const s = bay && cuoi ? Math.min(1, (bay.t - .24) / .55) : 1, b = binh(i), g = s * s * (3 - 2 * s), xoay = Math.sin(T * 1.1 + i * 2.1) > 0 ? PI - .3 : .3; return ca(f, mieng.x + (b.x - mieng.x) * g, mieng.y + (b.y - mieng.y) * g - Math.sin(g * PI) * 60, nho, s < 1 ? q.quay + PI : xoay, s < 1 ? .5 : 0, .1); }
     ca(f, mieng.x + (Q ? 0 : Math.cos(q.quay) * nho * .2), mieng.y, nho, q.quay + PI, Math.sin(T * 9) * .14, .13);

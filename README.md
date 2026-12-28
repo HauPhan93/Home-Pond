@@ -69,6 +69,7 @@ Game nuôi cá trong ao quê Việt Nam, chạy trên trình duyệt iPad, đi�
 - Trong màn, ăn no xong thì cá bột 29 giây báo đói, cá giống 38 giây, cá lớn 64 giây (nước trong, không nắng; trời nắng hoặc nước đục thì mau hơn).
 - Từ cá bột tới cá lớn mất 90, 75, 60, 50, 40 giây theo năm bậc thức ăn (`lon` trong `AN`), tính từ miếng đầu tiên. Cá đang báo đói thì ngừng lớn.
 - Cá đói thì hiện số đếm ngược: cá bột 15 giây, cá giống 20 giây, cá lớn 25 giây. Hết giờ mà chưa ăn thì cá chết, ăn kịp một miếng là sống.
+- Cỡ hình cá lúc lớn trong màn: vẽ bằng 85% số `co` trong `CA`, riêng cá lia thia 80% (`coVe` trong `js/ve.js`). Tầm ăn và số ký vẫn theo số `co` gốc.
 - Cá bống tượng lúc nhỏ ăn như cá khác, lớn lên chỉ ăn cá bột và cá giống. Con cá vàng cuối cùng chỉ được chừa lại khi ao chưa có cá lớn nào khác và cá bống tượng chưa báo đói. Mỗi con cá ăn được đổi ra một thỏi vàng.
 - Súng nước có 5 bậc: sức bắn 1, 2, 3,5, 6, 10; giá nâng 750, 1750, 3750, 7000 xu. Từ bậc 3 tia nước bắn lan sang quái đứng gần. Quái lượt sau trâu hơn, nhanh hơn và bắt được nhiều cá hơn.
 - Thức ăn thừa thối làm nước đục. Chạm vào cống để thay nước.
