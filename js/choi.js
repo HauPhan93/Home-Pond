@@ -192,7 +192,7 @@ function xuLy() {
       case 'conThuoc': nhac(Dich`${L.THUOC[e.ma].ten} còn tác dụng ${Math.ceil(g.thuoc[e.ma])} giây nữa.`, 2, 0, 1); break;
       case 'deHop': mot('deHop', Dich('Ốc bươu đẻ hộp quà! Chạm vào hộp để mở.'), 5, 1); break;
       case 'deCa': mot('deCa', Dich('Cá vàng Mẹ vừa đẻ cá con. Nhớ cho cá bé ăn nhé.'), 5); break;
-      case 'chich': mot('chich', Dich('Lươn chích điện! Quái đứng im 2,5 giây, phun nước lẹ lên.'), 5); break;
+      case 'chich': mot('chich', Dich('Lươn chích điện! Quái đứng im 1,5 giây, phun nước lẹ lên.'), 5); break;
       case 'tha2': mot('tha2', Dich('Chuồn chuồn thả đồ ăn phụ bạn. Cá đông thì bạn vẫn phải cho ăn thêm.'), 5); break;
       case 'nhaTien': mot('nhaTien', Dich('Dộp nhả tiền! Mỗi lần một loại khác nhau, có khi ra vàng thỏi.'), 5); break;
       case 'congKet': nhac(Dich('Màn này cống bị kẹt, dùng chổi quét nhé.'), 2.5, 0, 1); break;

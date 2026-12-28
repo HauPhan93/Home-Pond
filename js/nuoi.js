@@ -45,7 +45,7 @@ function xepBan() {
 function den(o, x, y, v, dt) { const ex = x - o.x, ey = y - o.y, d = Math.hypot(ex, ey) || 1, m = Math.min(d, v * dt); o.x += ex / d * m; o.y += ey / d * m; if (Math.abs(ex) > 8 || Math.abs(ex / d * m) > 12 * dt) o.huong = ex > 0 ? 1 : -1; }
 function dao(b, dt) {
   const m = b.loai; b.lam = Math.max(0, b.lam - dt); if ((b.cho -= dt) < 0) { b.cho = 7 + R() * 9; if (m === 'E18' || m === 'E02' || m === 'E04') b.lam = m === 'E18' ? 1 : .4; }
-  if (m === 'E17') { b.x = NEO.E17; den(b, b.x, 560 + 100 * Math.sin(g.t * .14), 60, dt); } else if (DAO[m]) { const [x, y] = choDi(b, g.t); den(b, x, y, DAO[m][1], dt); } else b.x = NEO[m] < 1 ? NEO[m] * g.W : NEO[m];
+  if (m === 'E17') { b.x = NEO.E17; den(b, b.x, 560 + 100 * Math.sin(g.t * .14), 60, dt); } else if (DAO[m]) { const [x, y] = choDi(b, g.t); den(b, x, y, DAO[m][1], dt); } else if (m === 'E02') L.nhayLa(g, b, dt); else L.nhayDay(g, b, dt);
   if (b.dan) b.dan.forEach((t, i) => { t.lam = Math.max(0, t.lam - dt); den(t, b.x + (i % 3 - 1) * 78 - b.huong * (i >> 1) * 12, b.y + ((i >> 1) - 1) * 46 + 8 * Math.sin(g.t * 1.6 + i), 150, dt); });
 }
 function khung(dt) {
