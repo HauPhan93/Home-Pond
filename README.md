@@ -76,7 +76,7 @@ Game nuôi cá trong ao quê Việt Nam, chạy trên trình duyệt iPad, đi�
 - Súng nước có 5 bậc: sức bắn 1, 2, 3, 4, 5; giá nâng 350, 475, 600, 800 xu. Từ bậc 3 tia nước bắn lan sang quái đứng gần. Quái lượt sau trâu hơn, nhanh hơn và bắt được nhiều cá hơn.
 - Thức ăn thừa thối làm nước đục. Chạm vào cống để thay nước.
 - Khách háu ăn tới thì chạm liên tục vào nó để phun nước, cứu cá trong 8 giây.
-- Đuổi không kịp thì tới lượt quái kế, hoặc hết giờ, quái tự bỏ đi và mỗi con ôm theo 2 con cá bất kỳ (`quaiRut`, `RUT`), nên màn luôn kết thúc đúng giờ. Màn có nhiệm vụ thì chờ xong nhiệm vụ.
+- Đuổi không kịp thì tới lượt quái kế, hoặc hết giờ, quái tự bỏ đi và mỗi con ôm theo 2 con cá bất kỳ (`quaiRut`, `RUT`), nên màn luôn kết thúc đúng giờ. Từ màn 15, quái thường bơi hết giờ của nó (`o` trong `QUAI`) mà chưa bị đuổi thì cũng ôm 2 con cá đi (`omDi`). Màn có nhiệm vụ thì chờ xong nhiệm vụ.
 - Đuổi được quái thì quái rơi quà là xu và ngọc. Lượt sau và màn sau thì quà lớn hơn (`QUA` trong `js/luat.js`).
 - Chạm vào trứng để giục nở. Chạm gần tiền thì luôn nhặt tiền trước.
 - Quái sắp tới thì hiện bảng dấu chấm than và màn hình giật, không cho biết là quái nào. Máy đặt chế độ giảm chuyển động thì không giật.

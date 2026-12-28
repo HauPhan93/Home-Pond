@@ -201,7 +201,7 @@ function taoVan(W, seed, chon) {
     pha: 'choi', mo: {}, sk: [], id: 1, dem: { an: 0, nhat: 0, vo: 0, hong: 0, mat: 0, doi: 0, moi: 0, qua: 0, quet: 0, duoi: 0, cuu: 0, thua: 0, kc: 0, hop: 0, deCa: 0, duoiLuot: 0 },   // duoiLuot: quái của năm lượt đã đuổi được, không tính quái lạc
     r() { const s = g.s = (g.s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; },
   };
-  g.cho = []; g.mocSao = SAO[man - 1].slice(); g.quaMoi = 5;
+  g.cho = []; g.mocSao = SAO[man - 1].slice(); g.quaMoi = 6;
   for (let i = 0; i < 6; i++) {
     g.cho.push({ x: 186 + Math.sin(i * 1.9) * 26, y: 385 + i * 62, ben: 0, trung: null });
     g.cho.push({ x: W - 75 - [219, 226, 238, 244, 246, 240][i], y: 385 + i * 62, ben: 1, trung: null });   // bám theo cuống sen bên phải, né cột nút
@@ -679,13 +679,16 @@ function buocBan(g, b, dt) {
 /* gọi quái theo lượt rồi cho từng con đi săn */
 /* đuổi không kịp thì quái tự bỏ đi, mỗi con ôm theo 2 con cá bất kỳ; con nào ôm dư thì nhả lại. Luôn chừa trong ao ít nhất một con */
 const RUT = 2;
+function omDi(g, k) {
+  while (k.bung.length > RUT) nhaCa(g, k, k.bung.shift());
+  for (const m of k.bung) m.t = 9999;
+  while (k.bung.length < RUT && g.ca.length > 1) { const f = g.ca.splice(Math.floor(g.r() * g.ca.length), 1)[0]; f.toi = null; k.bung.push({ ca: f, t: 9999, x0: f.x, y0: f.y }); }
+  k.tt = 'di'; k.rut = 1; return k.bung.length;
+}
 function quaiRut(g, het) {
   let so = 0; const ds = g.quai.filter(k => k.tt !== 'di'); if (!ds.length) return;
   for (const k of ds) {
-    while (k.bung.length > RUT) nhaCa(g, k, k.bung.shift());
-    for (const m of k.bung) m.t = 9999;
-    while (k.bung.length < RUT && g.ca.length > 1) { const f = g.ca.splice(Math.floor(g.r() * g.ca.length), 1)[0]; f.toi = null; k.bung.push({ ca: f, t: 9999, x0: f.x, y0: f.y }); }
-    so += k.bung.length; k.tt = 'di'; k.rut = 1; k.te = k.hut = k.tau = k.choang = 0;
+    so += omDi(g, k); k.te = k.hut = k.tau = k.choang = 0;
   }
   g.dem.mat += so; g.dem.cuom = (g.dem.cuom || 0) + so; bao(g, 'quaiRut', { so, het });
 }
@@ -742,7 +745,8 @@ function buocKhach(g, k, dt) {
     else if (g.ca.length) for (const f of g.ca) if (kc(f, mieng()) < 100 && duoc(f) && !k.moi) { an(f); k.moi = 1; break; }
     if (!k.hut) k.moi = 0;
   } else {
-    if (k.t > q.o) { k.tt = 'di'; for (const m of k.bung) g.dem.mat++; if (k.bung.length) bao(g, 'matCa'); k.bung = []; k.tuDi = 1; }
+    if (k.t > q.o && g.quaMoi > 5 && g.man >= 15) { const so = omDi(g, k); k.tuDi = 1; g.dem.mat += so; g.dem.cuom = (g.dem.cuom || 0) + so; if (so) bao(g, 'matCa'); }   // từ màn 15: để sổng thì nó ôm cá đi
+    else if (k.t > q.o) { k.tt = 'di'; for (const m of k.bung) g.dem.mat++; if (k.bung.length) bao(g, 'matCa'); k.bung = []; k.tuDi = 1; }
     const duoi = g.quai.filter(o => o !== k).map(o => o.nham);   // mỗi con nhắm một con cá khác nhau
     const moi = g.ca.filter(f => duoc(f) && (k.loai !== 'Q04' || f.y > 540) && (!q.nho || f.co < 2 || bac(g) >= 2.8)).sort((a, b) => duoi.includes(a.id) - duoi.includes(b.id) || kc(a, k) - kc(b, k))[0]; k.nham = moi && k.nghi <= 0 ? moi.id : 0;
     if (moi && k.nghi <= 0) { if (vo(moi, q.v * (1 + .07 * (bac(g) - 1)))) an(moi); }
@@ -762,9 +766,10 @@ const VO = { da: .5, lao: 1.7, gan: 54, toc: .83 };   // vồ mồi: khựng l�
 /* máu quái: cứ hai màn thì mọi quái thêm 2 máu (màn 1, 2: thêm 0; màn 13, 14: thêm 12), từ màn 15 mỗi màn thêm 2 (màn 20: thêm 24). Trùm còn trâu dần theo lượt */
 const TRUM = ma => ma === 'Q02' || ma === 'R01', themMau = g => g.man < 15 ? 2 * Math.floor((g.man - 1) / 2) : g.quaMoi > 1 ? 12 + 4 * (g.man - 14) : 14 + 2 * (g.man - 15);   // từ màn 15 mỗi màn thêm 4 máu; ván lưu trước đó (quaMoi 0, 1) vẫn thêm 2
 const themLuot = g => g.quaMoi > 2 && g.man >= 15 ? Math.max(0, g.luot - 1) : 0;   // từ màn 15, qua mỗi lượt quái thì các lượt sau thêm 1 máu
-/* từ màn 15, máu nhân thêm theo từng màn (màn 15 đứng đầu): quái thường, rồi tới trùm. Màn 17 và 19 dễ hơn nên nhân nhiều hơn */
-const NANG_MAU = { thuong: [1.4, 1.35, 1.6, 1.25, 1.45, 1.15], trum: [1.25, 1.25, 1.4, 1.15, 1.3, 1.08] };
-const nangMau = (g, ma) => g.quaMoi > 4 && NANG_MAU[TRUM(ma) ? 'trum' : 'thuong'][g.man - 15] || 1;
+/* từ màn 15, máu nhân thêm theo từng màn (màn 15 đứng đầu): quái thường, rồi tới trùm. Màn dễ hơn thì nhân nhiều hơn, màn 20 đã có 20 con nên nhân ít. NANG_MAU_CU cho ván lưu từ bản trước (quaMoi 5) */
+const NANG_MAU = { thuong: [1.75, 1.3, 2, 1.42, 1.72, .92], trum: [1.5, 1.2, 1.65, 1.27, 1.45, .95] };
+const NANG_MAU_CU = { thuong: [1.4, 1.35, 1.6, 1.25, 1.45, 1.15], trum: [1.25, 1.25, 1.4, 1.15, 1.3, 1.08] };
+const nangMau = (g, ma) => g.quaMoi > 4 && (g.quaMoi > 5 ? NANG_MAU : NANG_MAU_CU)[TRUM(ma) ? 'trum' : 'thuong'][g.man - 15] || 1;
 /* goc: ván lưu trước khi mỗi cấp thêm 1 máu (quaMoi dưới 4) thì bớt lại 1 */
 const mauQuai = (g, ma, b) => { const q = QUAI[ma], c = CAP[q.cap], moi = g.quaMoi > 2, goc = c.mau - (g.quaMoi > 3 ? 0 : 1); return TRUM(ma) ? (q.mau * Math.min(1, .55 + .09 * b) * khoMan(g) + goc + themMau(g)) * nangMau(g, ma) + themLuot(g) : moi ? Math.round((goc + c.tang * themMau(g)) * nangMau(g, ma)) + themLuot(g) : (MAU_CU[ma] || 5) + themMau(g); };
 function vaoKhach(g, ma, i, lac) {
