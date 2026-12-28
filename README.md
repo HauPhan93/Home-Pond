@@ -4,7 +4,7 @@ Game nuôi cá trong ao quê Việt Nam, chạy trên trình duyệt iPad, đi�
 
 ## Cách chơi
 - Chạm xuống nước để thả thức ăn. Cá bột lớn thành cá giống rồi cá lớn.
-- Có 20 màn, mỗi màn một nét chơi riêng (mưa, đêm, nước xiết, cống kẹt, nhiệm vụ nuôi cá...), khai báo trong `MAN` ở `js/luat.js`. Màn 1 tới 5 dài 8 phút, từ màn 6 mỗi màn thêm 1,5 phút (`DAI`, `THEM`). Cá còn ít nên 2 phút đầu trên đồng hồ màn chạy nhanh 1,5 lần rồi về tốc độ thường (`NHANH`, `HET_NHANH` ở `js/choi.js`). Hàng thẻ cá hiện đủ các loài dùng trong màn: mua được thì sáng, chưa đủ cá lớn (`canMo`) hoặc thiếu xu thì xám. Màn thường có 3 lượt quái, lượt cuối có Trê Cụ; màn có rô-bốt có 5 lượt (`LUOT`). Màn 15 tới 20 đông hơn hẳn: 4 tới 6 lượt, số quái từng lượt ghi ở `dan` trong `MAN`. Quái tới càng trễ thì càng khoẻ (`bac`), màn sau đông hơn.
+- Có 20 màn, mỗi màn một nét chơi riêng (mưa, đêm, nước xiết, cống kẹt, nhiệm vụ nuôi cá...), khai báo trong `MAN` ở `js/luat.js`. Màn 1 tới 5 dài 8 phút, từ màn 6 mỗi màn thêm 1,5 phút (`DAI`, `THEM`). Cá còn ít nên 2 phút đầu trên đồng hồ màn chạy nhanh 1,5 lần rồi về tốc độ thường (`NHANH`, `HET_NHANH` ở `js/choi.js`). Hàng thẻ cá hiện đủ các loài dùng trong màn: mua được thì sáng, chưa đủ cá lớn (`canMo`) hoặc thiếu xu thì xám. Màn thường có 3 lượt quái, lượt cuối có Trê Cụ; màn có rô-bốt có 5 lượt (`LUOT`). Quái tới càng trễ thì càng khoẻ (`bac`), màn sau đông hơn.
 - Ngày 3 phút rồi đêm 3 phút; nắng 2 phút rồi mưa 2 phút. Nắng ban ngày làm cá đói nhanh gấp 1,25; mưa thì có thể có quái lạc vào ao. Mặt nước là một hàng cột nước nối nhau (`dapNuoc`, `nuoc` trong `js/ve.js`): giọt mưa hay cá rơi xuống đâu thì gợn sóng ở đó.
 - Màn 4, 8, 12, 16, 20 có trùm rô-bốt trộm cá (hình `hinh/R01.webp`). Nó gom 3 con cá rồi bay lên, bắn đủ mạnh lúc đó thì nó làm rơi hết cá.
 - Chấm sao: mỗi điều kiện đạt lúc hết màn được một sao, qua màn thì ít nhất một sao. Ba điều kiện là số quái đuổi được, số tiền còn lại, số ký cá trong ao. Mức của từng màn nằm trong `SAO` ở `js/luat.js` (ván đang chơi dở giữ mốc lúc bắt đầu ván, ván lưu từ trước 28/12/2026 dùng `SAO_CU`), cân nặng từng loài ở `CAN`.
@@ -33,7 +33,7 @@ Game nuôi cá trong ao quê Việt Nam, chạy trên trình duyệt iPad, đi�
 - Cá thấy quái thì tìm hướng trống mà né, nhưng luôn bơi chậm hơn quái rượt (`NE`, `duongNe`).
 - Quái rượt cá thì khựng lại lấy đà, lao tới rồi mới bắt được (`VO` trong `js/luat.js`).
 - Quái không nuốt cá mà bắt cá: quái cá kẹp nách dưới vây, bạch tuộc quàng xúc tu, cua kẹp càng, Bông Gòn giấu trong bông, Tí Tách và rô-bốt nhốt trong bình kính (`OM`, `TAY` và `veMoi` trong `js/ve.js`).
-- Quái thường có 9 loại: cá lóc, cá lau kiếng, Bông Gòn, Bạch Tuộc Chum, Tí Tách, Cua Đá, cá mặt trăng, Răng Sún, cá mõm dài. Mỗi ván bốc từ một túi trộn đều (`xepDot`) nên không lặp hoài một con. Màn sau thêm quái dần (`TANG`), nhiều nhất 5 con một lượt, tính cả trùm (`NHIEU`); màn 15 tới 20 theo `dan`, đông nhất 7 con.
+- Quái thường có 9 loại: cá lóc, cá lau kiếng, Bông Gòn, Bạch Tuộc Chum, Tí Tách, Cua Đá, cá mặt trăng, Răng Sún, cá mõm dài. Mỗi ván bốc từ một túi trộn đều (`xepDot`) nên không lặp hoài một con. Màn sau thêm quái dần (`TANG`), nhiều nhất 5 con một lượt, tính cả trùm (`NHIEU`). Mọi quái thêm 2 máu mỗi 2 màn, từ màn 15 mỗi màn thêm 4 máu (`themMau`).
 - Quái phải chạm nước thì súng mới bắn trúng.
 - Trước mỗi màn, chọn 3 trong 13 đồng đội, chia bốn chủng, không tốn tiền:
 

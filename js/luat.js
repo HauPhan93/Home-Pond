@@ -64,12 +64,12 @@ const LUON = { te: 2.5, nghi: 7.5, xa: 210 };   // lươn: quái tê mấy giây
 const CHUON = { nghi: 10, so: 2 };              // chuồn chuồn: mấy giây thả một lần, mỗi lần nhiều nhất mấy viên
 const DAN = { so: 6, nhip: 2.7 };               // đàn cá lìm kìm: mấy con, mỗi con mấy giây đâm một cái
 const SO_DOI = 3;
-// màn 1 tới 5 dài 8 phút, từ màn 6 mỗi màn thêm 1,5 phút. Màn thường có 3 lượt quái, màn có rô-bốt 5 lượt, lượt cuối có trùm. Màn 15 tới 20 ghi thẳng số quái từng lượt ở `dan`
-const DAI = 480, THEM = 90, LUOT = { 3: [.25, .55, .85], 4: [.25, .45, .65, .85], 5: [.15, .34, .52, .69, .84], 6: [.13, .28, .43, .58, .72, .86] };   // lúc quái tới, tính theo phần của màn
-const NHIEU = 5;                                // nhiều nhất bấy nhiêu quái cùng lúc trong ao (màn có `dan` thì theo `dan`)
+// màn 1 tới 5 dài 8 phút, từ màn 6 mỗi màn thêm 1,5 phút. Màn thường có 3 lượt quái, màn có rô-bốt 5 lượt, lượt cuối có trùm
+const DAI = 480, THEM = 90, LUOT = { 3: [.25, .55, .85], 4: [.25, .45, .65, .85], 5: [.15, .34, .52, .69, .84], 6: [.13, .28, .43, .58, .72, .86] };   // lúc quái tới, tính theo phần của màn. 4 và 6 lượt chỉ còn ở ván lưu ngày 28/12/2026, đừng bỏ
+const NHIEU = 5;                                // nhiều nhất bấy nhiêu quái cùng lúc trong ao
 /* 20 màn, mỗi màn một nét chơi. duc: nước tự đục thêm mỗi giây; doi: đói nhanh gấp mấy; gia: giá cá gấp mấy; xiet: dòng nước đẩy đồ trôi;
    dem, mua: tối suốt màn, mưa suốt màn (màn khác thì ngày đêm, nắng mưa tự đổi); robot: cuối màn có rô-bốt trộm cá; kep: cống kẹt; toiDa: sức chứa của ao; ca: cá có sẵn; quai: loại này chiếm nửa số quái; tre: lượt nào có mấy Trê Cụ, cuoi là lượt cuối;
-   dan: số quái của từng lượt, kể cả trùm (màn 15 tới 20 đông hơn hẳn); lich: giờ quái tới; nv: việc phải làm xong mới qua màn (hết giờ vẫn được làm tiếp) */
+   lich: giờ quái tới; nv: việc phải làm xong mới qua màn (hết giờ vẫn được làm tiếp) */
 const MAN = [
   { ten: 'Ao mới đào',      sp: 'Làm quen với ao. Cho cá ăn và đuổi quái.' },
   { ten: 'Mưa rào',         sp: 'Mưa làm nước mau đục, nhớ mở cống. Ao có sẵn 3 cá con.', mua: 1, duc: .04, ca: 3 },
@@ -85,16 +85,16 @@ const MAN = [
   { ten: 'Ao nhỏ',          sp: 'Ao chỉ chứa 13 con. Chọn cá quý mà nuôi. Coi chừng rô-bốt trộm cá!', robot: 1, toiDa: 13 },
   { ten: 'Đàn Răng Sún',    sp: 'Răng Sún đi cả đàn, bơi rất nhanh.', quai: 'Q09', them: 1 },
   { ten: 'Săn vàng thỏi',   sp: 'Nhặt 5 thỏi vàng từ cá bống tượng.', nv: { kieu: 'kc', can: 5 } },
-  { ten: 'Bão về',          sp: 'Mưa to, nước xiết và mau đục.', mua: 1, duc: .12, xiet: 60, dan: [3, 4, 5, 6] },
-  { ten: 'Đêm đói',         sp: 'Trời tối, cá đói nhanh hơn. Coi chừng rô-bốt trộm cá!', robot: 1, dem: 1, doi: 1.2, dan: [3, 4, 5, 6, 6] },
-  { ten: 'Chợ tăng giá',    sp: 'Cá mắc hơn nhiều, ao có sẵn 6 cá con. Giữ kỹ từng con.', gia: 1.25, ca: 6, dan: [3, 5, 6, 6] },
-  { ten: 'Ao bảy loài',     sp: 'Nuôi lớn 7 loài cá khác nhau.', nv: { kieu: 'du', can: 7 }, dan: [3, 4, 6, 6] },
-  { ten: 'Vây ao',          sp: 'Quái tới sát nhau và rất đông.', lich: [.45, .57, .69, .81], dan: [4, 5, 6, 7] },
-  { ten: 'Vua của ao',      sp: 'Đêm mưa. Trê Cụ tới trước, rồi cụ và rô-bốt cùng tới.', robot: 1, dem: 1, mua: 1, duc: .1, tre: { 2: 1, cuoi: 1 }, dan: [2, 4, 5, 6, 6, 6] },
+  { ten: 'Bão về',          sp: 'Mưa to, nước xiết và mau đục.', mua: 1, duc: .12, xiet: 60 },
+  { ten: 'Đêm đói',         sp: 'Trời tối, cá đói nhanh hơn. Coi chừng rô-bốt trộm cá!', robot: 1, dem: 1, doi: 1.2 },
+  { ten: 'Chợ tăng giá',    sp: 'Cá mắc hơn nhiều, ao có sẵn 6 cá con. Giữ kỹ từng con.', gia: 1.25, ca: 6 },
+  { ten: 'Ao bảy loài',     sp: 'Nuôi lớn 7 loài cá khác nhau.', nv: { kieu: 'du', can: 7 } },
+  { ten: 'Vây ao',          sp: 'Quái tới sát nhau và rất đông.', them: 3, lich: [.45, .6, .75] },
+  { ten: 'Vua của ao',      sp: 'Đêm mưa. Trê Cụ tới trước, rồi cụ và rô-bốt cùng tới.', robot: 1, dem: 1, mua: 1, duc: .1, tre: { 2: 1, cuoi: 1 } },
 ];
 const kepMan = n => Math.min(MAN.length, Math.max(1, n | 0));
 const daiMan = man => DAI + THEM * Math.max(0, man - 5);
-const soLuot = man => { const m = MAN[kepMan(man) - 1]; return m.dan ? m.dan.length : m.robot ? 5 : 3; };
+const soLuot = man => MAN[kepMan(man) - 1].robot ? 5 : 3;
 /* lượt thứ i tới lúc nào (giây), và nặng cỡ bậc mấy (1..5): quái tới càng trễ thì càng dữ, vì lúc đó người chơi đã có súng tốt hơn */
 const gioLuot = (g, i) => { const n = g.dot.length, l = g.m.lich; return (l && l.length === n ? l : LUOT[n] || LUOT[5])[i] * g.dai; };
 const bac = g => kep(1 + (gioLuot(g, Math.min(g.dot.length, Math.max(1, g.luot)) - 1) - 180) / 420, 1, 5);
@@ -198,7 +198,7 @@ function taoVan(W, seed, chon) {
     pha: 'choi', mo: {}, sk: [], id: 1, dem: { an: 0, nhat: 0, vo: 0, hong: 0, mat: 0, doi: 0, moi: 0, qua: 0, quet: 0, duoi: 0, cuu: 0, thua: 0, kc: 0, hop: 0, deCa: 0, duoiLuot: 0 },   // duoiLuot: quái của năm lượt đã đuổi được, không tính quái lạc
     r() { const s = g.s = (g.s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; },
   };
-  g.cho = []; g.mocSao = SAO[man - 1].slice(); g.quaMoi = 1;
+  g.cho = []; g.mocSao = SAO[man - 1].slice(); g.quaMoi = 2;
   for (let i = 0; i < 6; i++) {
     g.cho.push({ x: 186 + Math.sin(i * 1.9) * 26, y: 385 + i * 62, ben: 0, trung: null });
     g.cho.push({ x: W - 75 - [219, 226, 238, 244, 246, 240][i], y: 385 + i * 62, ben: 1, trung: null });   // bám theo cuống sen bên phải, né cột nút
@@ -219,19 +219,18 @@ function taoVan(W, seed, chon) {
 const TANG = .6;   // mỗi màn thêm bấy nhiêu quái
 function xepDot(g) {
   const lay = l => l[Math.floor(g.r() * l.length)], L = soLuot(g.man), cuoi = L - 1, tre = g.m.tre || (g.m.robot ? {} : { cuoi: 1 }), re = i => (tre[i] || 0) + (i === cuoi && tre.cuoi || 0), tru = i => re(i) + (g.m.robot && i === cuoi ? 1 : 0);
-  const n = L === 3 ? [1, 2, 1] : [1, 1, 2, 2, 0], d = Array.from({ length: L }, () => []); let tui = [];
+  const n = L === 3 ? [1, 2, 1] : [1, 1, 2, 2, 0], d = n.map(() => []); let tui = [];
   const boc = (nhe, co) => {
     const hop = m => !co.includes(m) && (!nhe || NHO.includes(m));
     if (!tui.some(hop)) { const moi = THUONG.slice(); while (moi.length) tui.push(moi.splice(Math.floor(g.r() * moi.length), 1)[0]); }
     const i = tui.findIndex(hop); return i < 0 ? lay(THUONG) : tui.splice(i, 1)[0];
   };
   const tran = L === 3 ? [g.man < 13 ? 1 : 2, g.man < 9 ? 3 : 4, NHIEU] : [2, 3, 5, NHIEU, NHIEU], thu = L === 3 ? [1, 2, 0] : [3, 2, 4, 1, 0];            // lượt đầu luôn vừa sức, càng về sau càng đông
-  for (let j = 0, con = g.m.dan ? 0 : Math.round((g.man - 1) * TANG) + (g.m.them || 0); j < 40 && con > 0; j++) { const i = thu[j % L]; if (n[i] + tru(i) < tran[i]) { n[i]++; con--; } }
-  const dan = g.m.dan, du = i => dan ? dan[i] : Math.min(NHIEU, n[i] + tru(i));
+  for (let j = 0, con = Math.round((g.man - 1) * TANG) + (g.m.them || 0); j < 40 && con > 0; j++) { const i = thu[j % L]; if (n[i] + tru(i) < tran[i]) { n[i]++; con--; } }
   for (let i = 0; i < L; i++) {
     for (let j = 0; j < re(i); j++) d[i].push('Q02');
     if (g.m.robot && i === cuoi) d[i].unshift('R01');
-    while (d[i].length < du(i)) d[i].push(g.m.quai && d[i].length % 2 === 0 ? g.m.quai : boc(i === 0 && g.man < 6, d[i]));
+    while (d[i].length < Math.min(NHIEU, n[i] + tru(i))) d[i].push(g.m.quai && d[i].length % 2 === 0 ? g.m.quai : boc(i === 0 && g.man < 6, d[i]));
   }
   return d;
 }
@@ -756,8 +755,8 @@ function buocKhach(g, k, dt) {
 const MIENG = { D01: [95, 12], Q08: [85, 14], D04: [105, 40], Q05: [74, 18], Q10: [129, 0], Q07: [72, 0], Q04: [103, 53], Q01: [56, -8], Q09: [100, 30], Q02: [152, 10], R01: [250, -45] };
 const VO = { da: .5, lao: 1.7, gan: 54, toc: .83 };   // vồ mồi: khựng lại mấy giây, lao nhanh gấp mấy, gần cỡ nào thì trúng, tốc độ rượt
 /* máu quái: cứ hai màn thì mọi quái thêm 2 máu (màn 1, 2: thêm 0; màn 13, 14: thêm 12), từ màn 15 mỗi màn thêm 2 (màn 20: thêm 24). Trùm còn trâu dần theo lượt */
-const TRUM = ma => ma === 'Q02' || ma === 'R01', themMau = man => man < 15 ? 2 * Math.floor((man - 1) / 2) : 14 + 2 * (man - 15);
-const mauQuai = (g, ma, b) => QUAI[ma].mau * (TRUM(ma) ? Math.min(1, .55 + .09 * b) * khoMan(g) : 1) + themMau(g.man);
+const TRUM = ma => ma === 'Q02' || ma === 'R01', themMau = g => g.man < 15 ? 2 * Math.floor((g.man - 1) / 2) : g.quaMoi > 1 ? 12 + 4 * (g.man - 14) : 14 + 2 * (g.man - 15);   // từ màn 15 mỗi màn thêm 4 máu; ván lưu trước đó (quaMoi 0, 1) vẫn thêm 2
+const mauQuai = (g, ma, b) => QUAI[ma].mau * (TRUM(ma) ? Math.min(1, .55 + .09 * b) * khoMan(g) : 1) + themMau(g);
 function vaoKhach(g, ma, i, lac) {
   g.lanKhach++; const q = QUAI[ma], b = bac(g), mau = mauQuai(g, ma, b);
   g.quai.push({ id: g.id++, loai: ma, x: q.cua === 'cong' ? 90 + i * 40 : q.cua === 'day' ? g.W - g.le : 350 + g.r() * (g.W - 700), y: q.cua === 'cong' ? g.congY - i * 45 : q.cua === 'day' ? 690 : 60,
