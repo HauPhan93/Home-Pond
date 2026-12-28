@@ -4,7 +4,7 @@ from PIL import Image
 t = ''.join(open(f'js/{f}.js', encoding='utf8').read() for f in ('luat', 'luatsong', 'luatnuoi'))
 V = {}
 for m in sorted(set(re.findall(r"^  ([A-Z]\d\d[a-z]?): \{ (?:ten|von):", t, re.M))):
-    for d in ('', '_lon', '_con', '_giong'):
+    for d in ('', '_lon', '_con', '_giong') + (('_quy',) if m == 'C02' else ()):   # C02_quy: hình minh hoạ cá hiếm
         p = f'hinh/{m}{d}.webp'
         if not os.path.exists(p): continue
         i = Image.open(p).convert('RGBA'); x, y, r, b = i.getchannel('A').point(lambda v: 255 * (v > 20)).getbbox()

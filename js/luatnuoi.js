@@ -28,10 +28,9 @@ const CA = {
   C30: { von: 69000, ngay: 5,   ky: 3.5, lech: .15, gia: 35500, rieng: 'Áo long bào', ten: 'Cá anh vũ', tang: [520, 760], co: [88, 120, 182], v: 62 },
 };
 const LOAI = Object.keys(CA);
-// cá hiếm: tỉ lệ (cộng lại đúng 10%), giá gấp mấy, ký gấp mấy; RIENG là dạng quý riêng của từng loài, khó gặp nhất. Số thứ tự được lưu trong máy người chơi, đừng đổi
-const HIEM = [null, { ten: 'Màu lạ', ti: .025, gia: 2, ky: 1 }, { ten: 'Vây đẹp', ti: .02, gia: 2, ky: 1 }, { ten: 'Đuôi to', ti: .02, gia: 2, ky: 1 }, { ten: 'Khổng lồ', ti: .015, gia: 1, ky: 1.3 }, { ten: 'Cá mẹ', ti: .012, gia: 1, ky: 1 }, { ten: '', ti: .008, gia: 5, ky: 1 }], ME = 5, RIENG = 6;
+// cá hiếm (tỉ lệ ở bocHiem trong luat.js): giá gấp mấy, ký gấp mấy; RIENG là dạng quý riêng của từng loài, khó gặp nhất. Số thứ tự được lưu trong máy người chơi, đừng đổi
+const HIEM = [null, { ten: 'Màu lạ', gia: 2, ky: 1 }, { ten: 'Vây đẹp', gia: 2, ky: 1 }, { ten: 'Đuôi to', gia: 2, ky: 1 }, { ten: 'Khổng lồ', gia: 1, ky: 1.3 }, { ten: 'Cá mẹ', gia: 1, ky: 1 }, { ten: '', gia: 5, ky: 1 }], ME = 5, RIENG = 6;
 const MAX_KY = 1.5;                                      // hên cỡ nào cũng không quá bấy nhiêu lần ký chuẩn
-const SO_MAU = 5, TRUNG_MAU = { C00: 0, C01: 0, C03: 1, C02: 3, C10: 3, C17: 3, C19: 2, C18: 4, C09: 1, C27: 4, C29: 3, C30: 4 };   // màu lạ: 0 vàng kim, 1 lục ngọc, 2 tím hồng, 3 trắng ngọc, 4 lam ngọc; bỏ màu giống màu gốc
 const DO = 24 * GIO, SACH = .1;                           // quét xong thì bấy lâu ao mới dơ hẳn; ao sạch hẳn cá lớn nhanh thêm bấy nhiêu, ao dơ thì lớn như thường
 const SO_BAN = 6;                                        // mỗi ao thả tối đa mấy đồng đội
 const VUNG = { b01: 'C00', b06: 'C06', b07: 'C25', b08: 'C21', b12: 'C26', b09: 'C27', b13: 'C28', b10: 'C01', b14: 'C29', b11: 'C30', b21: 'C24' };   // loài hợp vùng của mỗi ao
@@ -40,8 +39,7 @@ const kep = (v, a, b) => v < a ? a : v > b ? b : v;
 const tao = now => ({ ao: {}, lan: now, no: 0, id: 1, tang: 0, quet: now, ban: {} });   // ban: đồng đội thả cho đẹp ở mỗi ao, không ảnh hưởng gì tới cá
 const dan = (n, ao) => n.ao[ao] || (n.ao[ao] = []);
 function themCa(n, ao, l, r, now) {
-  const k = CA[l]; let x = r(), h = 0; for (let i = 1; i < HIEM.length; i++) { if (x < HIEM[i].ti) { h = i; break; } x -= HIEM[i].ti; }
-  let m = 0; if (h === 1) { const ds = [0, 1, 2, 3, 4].filter(i => i !== TRUNG_MAU[l]); m = ds[Math.floor(r() * ds.length)]; }
+  const k = CA[l], [h, m] = root.Luat.bocHiem(l, r);
   const f = { id: n.id++, l, h, m, cai: h === ME || r() < .5 ? 1 : 0, k: Math.min(MAX_KY, (1 + (r() + r() - 1) * k.lech) * (h ? HIEM[h].ky : 1)), lon: 0, de: 0, s: now };
   dan(n, ao).push(f); return f;
 }
@@ -86,7 +84,7 @@ const duKy = (n, ao) => dan(n, ao).filter(f => f.lon >= 1 && !f.h);   // nút B�
 const GOC = Date.UTC(2026, 0, 1), so36 = (v, d) => Math.max(0, Math.round(v)).toString(36).padStart(d, '0').slice(-d);
 const dongCa = f => so36(LOAI.indexOf(f.l), 1) + f.h + f.m + f.cai + so36(f.k * 1000, 3) + so36(f.lon * 40000, 4) + so36(f.de * 10000, 3) + so36((f.s - GOC) / 6e4, 5);
 function moCa(s, id) {
-  const p = (a, b) => parseInt(s.slice(a, b), 36), l = LOAI[p(0, 1)], h = +s[1], m = +s[2]; if (!l || !(h >= 0 && h < HIEM.length) || !(m >= 0 && m < SO_MAU)) return null;
+  const p = (a, b) => parseInt(s.slice(a, b), 36), l = LOAI[p(0, 1)], h = +s[1], m = +s[2]; if (!l || !(h >= 0 && h < HIEM.length) || !(m >= 0 && m < root.Luat.SO_MAU)) return null;
   const f = { id, l, h, m, cai: +s[3] ? 1 : 0, k: p(4, 7) / 1000, lon: p(7, 11) / 40000, de: p(11, 14) / 10000, s: GOC + p(14, 19) * 6e4 };
   return [f.k, f.lon, f.de, f.s].every(Number.isFinite) ? Object.assign(f, { k: kep(f.k, .5, MAX_KY), lon: kep(f.lon, 0, 1), de: kep(f.de, 0, DE) }) : null;
 }

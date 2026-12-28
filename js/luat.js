@@ -32,6 +32,14 @@ const CA = {
   // không bán: cá vàng nuôi đủ lâu thì tự hoá thành. Tính sao và nhiệm vụ như cá vàng
   C09: { ten: 'Cá chép rồng', tang: [400, 700], co: [150, 170, 206], v: 78, tien: 'f09', nhip: 14, tra: .7, hoa: 'C00', sp: 'Nhả xu vàng' },
 };
+/* cá hiếm: 10 con ra 1 con, chung cho màn chơi và ao riêng (luatnuoi.js). TI_HIEM: tỉ lệ từng dạng, số thứ tự như HIEM ở luatnuoi.js và được lưu trong máy người chơi, đừng đổi.
+   Màu lạ: 0 vàng kim, 1 lục ngọc, 2 tím hồng, 3 trắng ngọc, 4 lam ngọc; TRUNG_MAU: màu giống màu gốc của loài thì bỏ. HIEM_XU: trong màn, đồng tiền cá hiếm nhả ra đáng giá gấp mấy */
+const TI_HIEM = [0, .025, .02, .02, .015, .012, .008], SO_MAU = 5, TRUNG_MAU = { C00: 0, C01: 0, C03: 1, C02: 3, C10: 3, C17: 3, C19: 2, C18: 4, C09: 1, C27: 4, C29: 3, C30: 4 }, HIEM_XU = 1.2;
+function bocHiem(l, r) {
+  let x = r(), h = 0, m = 0; for (let i = 1; i < TI_HIEM.length; i++) { if (x < TI_HIEM[i]) { h = i; break; } x -= TI_HIEM[i]; }
+  if (h === 1) { const ds = [0, 1, 2, 3, 4].filter(i => i !== TRUNG_MAU[l]); m = ds[Math.floor(r() * ds.length)]; } return [h, m];
+}
+const xuCa = (f, a, tra) => Math.round(TIEN[a] * (tra || 1) * (f.h ? HIEM_XU : 1));   // một đồng tiền con cá này nhả ra đáng giá mấy xu
 const HOA_RONG = 300;                           // cá vàng sống đủ bấy nhiêu giây (5 phút) và đã lớn thì hoá rồng
 const LOAI = Object.keys(CA).filter(l => !CA[l].hoa);   // các loài mua được
 // bốn chủng đồng đội, mỗi chủng giúp một kiểu; chọn 3 bạn trước mỗi màn, không tốn tiền
@@ -203,7 +211,7 @@ function taoVan(W, seed, chon) {
     pha: 'choi', mo: {}, sk: [], id: 1, dem: { an: 0, nhat: 0, vo: 0, hong: 0, mat: 0, doi: 0, moi: 0, qua: 0, quet: 0, duoi: 0, cuu: 0, thua: 0, kc: 0, hop: 0, deCa: 0, duoiLuot: 0 },   // duoiLuot: quái của năm lượt đã đuổi được, không tính quái lạc
     r() { const s = g.s = (g.s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; },
   };
-  g.cho = []; g.mocSao = SAO[man - 1].slice(); g.quaMoi = 8; if (chon.song) SG.dung(g, chon.song, chon.trai);
+  g.cho = []; g.mocSao = SAO[man - 1].slice(); g.quaMoi = 9; if (chon.song) SG.dung(g, chon.song, chon.trai);
   if (!g.song) for (let i = 0; i < 6; i++) {
     g.cho.push({ x: 186 + Math.sin(i * 1.9) * 26, y: 385 + i * 62, ben: 0, trung: null });
     g.cho.push({ x: W - 75 - [219, 226, 238, 244, 246, 240][i], y: 385 + i * 62, ben: 1, trung: null });   // bám theo cuống sen bên phải, né cột nút
@@ -263,6 +271,7 @@ const bacNuoc = g => g.trong >= 70 ? 3 : g.trong >= 45 ? 2 : g.trong >= 22 ? 1 :
 function themCa(g, loai, doi) {
   const k = CA[loai], f = { id: g.id++, loai, co: 0, lon: 0, doi: doi === undefined ? 45 : doi,
     x: g.song ? NG(g, .3 + .5 * g.r()) : 300 + g.r() * (g.W - 600), y: MAT + 30, vx: 0, vy: 60, huong: g.r() < .5 ? -1 : 1, dx: 0, dy: 0, cho: 0, de: 5, ngoc: k.nhip || 0, so: 0, nhai: 0, lo: 0 };
+  if (g.quaMoi > 8) [f.h, f.m] = bocHiem(loai, g.r);   // ván lưu từ trước thì không có cá hiếm
   f.dx = f.x; f.dy = k.tang[0] + 60; f.cho = 1.5; g.ca.push(f); bao(g, 'tha', { x: f.x }); return f;
 }
 /* phải có mấy cá lớn thì loài này mới bán: càng nhiều cá lớn thì càng mở loài đắt hơn */
@@ -458,7 +467,7 @@ function buoc(g, dt) {
       g.trung.splice(i, 1); e.cho.trung = null;
       if (!bacNuoc(g)) { g.dem.hong++; bao(g, 'hong', { x: e.x, y: e.y }); }   // nước đục hẳn thì trứng hỏng
       else {
-        g.bot.push({ id: g.id++, x: e.x + (e.cho.ben ? -34 : 34), y: e.y, anh: CA.C00.tien, gia: TIEN[CA.C00.tien], t: 0, noi: 0, nam: e.nam });
+        g.bot.push({ id: g.id++, x: e.x + (e.cho.ben ? -34 : 34), y: e.y, anh: CA.C00.tien, gia: xuCa(e, CA.C00.tien), t: 0, noi: 0, nam: e.nam });
         bao(g, 'no', { x: e.x, y: e.y });
       }
     }
@@ -500,8 +509,8 @@ function buocCa(g, f, i, dt) {
   if (f.doi <= DOI) f.keu = 0; else if (!f.keu) { f.keu = 1; bao(g, 'doi', { ma: f.loai, san: k.san && f.co === 2 }); }
   if (conSong(f, g) <= 0) { if (SG && SG.cuuSong(g, f)) return; g.ca.splice(i, 1); g.dem.mat++; g.dem.doi++; bao(g, 'chetDoi', { x: f.x, y: f.y, ten: k.ten, ca: f }); return; }
   f.tuoi = (f.tuoi || 0) + dt; if (g.thuoc.tien > 0) f.beo = 1;   // uống Tăng sản lượng thì cá trong ao nặng thêm, giữ tới hết màn, mỗi con một lần
-  if (f.loai === 'C00' && f.co === 2 && f.tuoi >= HOA_RONG) { f.loai = 'C09'; f.toi = null; f.ngoc = 6; f.lo = 1.4; f.doi = Math.min(f.doi, 40); g.dem.rong = (g.dem.rong || 0) + 1; bao(g, 'hoaRong', { x: f.x, y: f.y }); return; }
-  if (f.co < 2 && f.ngon !== undefined && f.doi <= DOI && (f.lon += CAN_LON[f.co] * dt / (AN.moi[f.ngon].lon * CHIA[f.co])) >= CAN_LON[f.co]) { f.lon = 0; f.co++; f.lo = 1; if (k.san && f.co === 2) f.doi = 62; bao(g, 'lon', { x: f.x, y: f.y, co: f.co, ma: f.loai }); }
+  if (f.loai === 'C00' && f.co === 2 && f.tuoi >= HOA_RONG) { f.loai = 'C09'; if (f.h === 1 && f.m === TRUNG_MAU.C09) f.m = 0; f.toi = null; f.ngoc = 6; f.lo = 1.4; f.doi = Math.min(f.doi, 40); g.dem.rong = (g.dem.rong || 0) + 1; bao(g, 'hoaRong', { x: f.x, y: f.y }); return; }
+  if (f.co < 2 && f.ngon !== undefined && f.doi <= DOI && (f.lon += CAN_LON[f.co] * dt / (AN.moi[f.ngon].lon * CHIA[f.co])) >= CAN_LON[f.co]) { f.lon = 0; f.co++; f.lo = 1; if (k.san && f.co === 2) f.doi = 62; bao(g, 'lon', { x: f.x, y: f.y, co: f.co, ma: f.loai }); if (f.h && f.co === 1) bao(g, 'hiem', { x: f.x, y: f.y, ma: f.loai, h: f.h }); }
   let toc = k.v * (f.benh ? .6 : 1), muc = null;
   // sợ khách
   if (kh && !(kh.te > 0) && kc(f, kh) < (conSong(f, g) < 12 && g.cam.length ? 130 : NE.xa) && (f.co < 2 || kh.loai !== 'Q02')) {   // sắp chết đói mà có thức ăn thì liều đi ăn
@@ -535,7 +544,7 @@ function buocCa(g, f, i, dt) {
       }
     }
   }
-  if (f.kc) { f.kc = Math.max(0, f.kc - dt * raTien(g, f)); if (!f.kc) { g.bot.push({ id: g.id++, x: f.x, y: f.y, anh: k.tien, gia: TIEN[k.tien], t: 0, noi: 0 }); bao(g, 'ngoc', { x: f.x, y: f.y, ma: k.tien }); } }
+  if (f.kc) { f.kc = Math.max(0, f.kc - dt * raTien(g, f)); if (!f.kc) { g.bot.push({ id: g.id++, x: f.x, y: f.y, anh: k.tien, gia: xuCa(f, k.tien), t: 0, noi: 0 }); bao(g, 'ngoc', { x: f.x, y: f.y, ma: k.tien }); } }
   const yen = f.co === 2 && f.doi < 85 && !f.so;
   if (yen && f.loai === 'C00') {
     f.de -= dt * raTien(g, f);
@@ -543,13 +552,13 @@ function buocCa(g, f, i, dt) {
       if (!f.toi || f.toi.trung) f.toi = g.cho.filter(c => !c.trung && !g.ca.some(o => o !== f && o.toi === c)).sort((a, b) => kc(a, f) - kc(b, f))[0] || null;
       if (f.toi) {
         f.dx = f.toi.x + (f.toi.ben ? -40 : 40); f.dy = f.toi.y; f.cho = 1; toc *= 1.4;
-        if (Math.hypot(f.dx - f.x, f.dy - f.y) < 55) { const c = f.toi; c.trung = { id: g.id++, x: c.x, y: c.y, t: 0, cho: c }; g.trung.push(c.trung); f.toi = null; f.de = 9; bao(g, 'de', { x: c.x, y: c.y }); }
+        if (Math.hypot(f.dx - f.x, f.dy - f.y) < 55) { const c = f.toi; c.trung = { id: g.id++, x: c.x, y: c.y, t: 0, cho: c, h: f.h }; g.trung.push(c.trung); f.toi = null; f.de = 9; bao(g, 'de', { x: c.x, y: c.y }); }
       }
     }
   } else f.toi = null;
   if (yen && k.nhip) {
     f.ngoc -= dt * raTien(g, f) * (f.loai === 'C02' && g.ca.filter(o => o.loai === 'C02' && o.co === 2).length >= 3 ? 1.6 : 1);
-    if (f.ngoc <= 0) { f.ngoc = k.nhip; g.bot.push({ id: g.id++, x: f.x, y: f.y, anh: k.tien, gia: Math.round(TIEN[k.tien] * (k.tra || 1)), t: 0, noi: 0 });   // tra: cá rồng chỉ trả bấy nhiêu phần của đồng xu
+    if (f.ngoc <= 0) { f.ngoc = k.nhip; g.bot.push({ id: g.id++, x: f.x, y: f.y, anh: k.tien, gia: xuCa(f, k.tien, k.tra), t: 0, noi: 0 });   // tra: cá rồng chỉ trả bấy nhiêu phần của đồng xu
       bao(g, 'ngoc', { x: f.x, y: f.y, ma: k.tien }); }
   }
   if (!muc && f.cho <= 0) { f.dx = TR(g) + 110 + g.r() * (g.W - g.le - 150 - TR(g)); f.dy = k.tang[0] + g.r() * (k.tang[1] - k.tang[0]); f.cho = 2.5 + g.r() * 4; if (!f.toi) toc *= .8; }
@@ -860,7 +869,7 @@ function moGoi(chu) {
   } catch (e) { return null; }
 }
 const DICH_TEN = {}; for (const m in QUAI) DICH_TEN[m] = QUAI[m].ten;
-root.Luat = { nhayDay, nhayLa, laEch, dungGio, duoiNuoc, troiGio, dangLuot, conThieu, MAN, kepMan, CHUNG, AN, THUOC, giaThuoc, uong, HOA_RONG, LOAI, viec, sucChua, giaChoi, moHop, taoVan, dongGoi, moGoi, dangDanh, SO_DOI, QUAI, daiMan, soLuot, timQuai,  buoc, thaMoi, mua, canMo, gia, moCong, nhat, quet, giucTrung, chamKhach, muc, bacNuoc, soLon, CA, BAN, CHOI, TIA, DICH_TEN, CUU, DOI, HAN, TIEN, conSong, coLon, SAO, CAP, chamSao, MIENG, kyCa, kyDu, GIA_KY, AO, H, MAT, DAY, CO,
+root.Luat = { bocHiem, SO_MAU, nhayDay, nhayLa, laEch, dungGio, duoiNuoc, troiGio, dangLuot, conThieu, MAN, kepMan, CHUNG, AN, THUOC, giaThuoc, uong, HOA_RONG, LOAI, viec, sucChua, giaChoi, moHop, taoVan, dongGoi, moGoi, dangDanh, SO_DOI, QUAI, daiMan, soLuot, timQuai,  buoc, thaMoi, mua, canMo, gia, moCong, nhat, quet, giucTrung, chamKhach, muc, bacNuoc, soLon, CA, BAN, CHOI, TIA, DICH_TEN, CUU, DOI, HAN, TIEN, conSong, coLon, SAO, CAP, chamSao, MIENG, kyCa, kyDu, GIA_KY, AO, H, MAT, DAY, CO,
   /* luatsong.js gọi hàm này để mượn đồ nghề và gắn luật cửa sông */
   gan(f) { SG = f({ thaMoi, kep, kc, bao, di, nhan, TR, PH, NG, themCa, themMoi, roiTien, roiQua, nhaCa, thuTien, danh, sucBan, denGan, gioLuot, kyCa, sucChua, TIEN, CA, QUAI, QUA, MAT, DAY, CO, dangLuot }); root.Luat.song = SG; return SG; } };
 })(typeof module !== 'undefined' && module.exports ? module.exports : window);
