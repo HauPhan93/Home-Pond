@@ -121,7 +121,7 @@ const NHO = ['D01', 'D04', 'Q05', 'Q08'], THUONG = [...NHO, 'Q01', 'Q04', 'Q07',
 const AN = {
   moi: [
     { ten: 'Thức ăn cá',    anh: 'f01', bo: 26, lon: 90, gia: 4, nang: 0 },
-    { ten: 'Sơ ri',         anh: 'f18', bo: 34, lon: 75, gia: 5, nang: 180 },
+    { ten: 'Sơ ri',         anh: 'f18', bo: 34, lon: 75, gia: 5, nang: 150 },
     { ten: 'Rau cải',       anh: 'f20', bo: 44, lon: 60, gia: 6, nang: 400 },
     { ten: 'Sa-bô-chê',     anh: 'f13', bo: 56, lon: 50, gia: 7, nang: 750 },
     { ten: 'Hủ tăng trọng', anh: 'f22', bo: 74, lon: 40, gia: 9, nang: 1300 },
@@ -137,10 +137,10 @@ const CHOI = { ten: 'Chổi quét', anh: 'f15', gia: 100, sach: 10 };   // mỗi
 // súng nước: mỗi bậc thêm 1 máu, súng cuối 5 máu; bậc cao đẩy xa hơn; từ Hoa sen trở lên bắn lan sang quái đứng gần (lan = tầm lan, quái bị lan chịu nửa sức)
 const TIA = [
   { ten: 'Ống tre',    st: 1,   day: 26, lan: 0,   nang: 0,    sp: 'Bắn từng tia nhỏ' },
-  { ten: 'Ống đôi',    st: 2,   day: 40, lan: 0,   nang: 300,  sp: 'Mạnh gấp 2' },
-  { ten: 'Hoa sen',    st: 3,   day: 55, lan: 190, nang: 425,  sp: 'Mạnh gấp 3, bắn lan ra quái đứng gần' },
-  { ten: 'Sấm ngọc',   st: 4,   day: 75, lan: 260, nang: 550,  sp: 'Mạnh gấp 4, lan rộng hơn' },
-  { ten: 'Long châu',  st: 5,   day: 95, lan: 360, nang: 750, sp: 'Mạnh gấp 5, lan gần nửa ao' },
+  { ten: 'Ống đôi',    st: 2,   day: 40, lan: 0,   nang: 350,  sp: 'Mạnh gấp 2' },
+  { ten: 'Hoa sen',    st: 3,   day: 55, lan: 190, nang: 475,  sp: 'Mạnh gấp 3, bắn lan ra quái đứng gần' },
+  { ten: 'Sấm ngọc',   st: 4,   day: 75, lan: 260, nang: 600,  sp: 'Mạnh gấp 4, lan rộng hơn' },
+  { ten: 'Long châu',  st: 5,   day: 95, lan: 360, nang: 800,  sp: 'Mạnh gấp 5, lan gần nửa ao' },
 ];
 const QUA = { D01: 38, D04: 42, Q08: 45, Q05: 45, Q10: 56, Q09: 60, Q01: 68, Q07: 68, Q04: 70, Q02: 360, R01: 600 };   // quà khi đuổi được quái, lượt sau thêm 20%, màn sau thêm 4%
 const QUA_CU = { D01: 58, D04: 63, Q08: 69, Q05: 69, Q10: 86, Q09: 92, Q01: 104, Q07: 104, Q04: 109, Q02: 690, R01: 1150 };   // quà trước 28/12/2026, ván lưu từ bản cũ dùng tới hết ván
@@ -754,8 +754,8 @@ function buocKhach(g, k, dt) {
 /* miệng (hay càng) của quái nằm cách giữa thân bao xa; quái chỉ bắt được con cá chạm đúng chỗ này */
 const MIENG = { D01: [95, 12], Q08: [85, 14], D04: [105, 40], Q05: [74, 18], Q10: [129, 0], Q07: [72, 0], Q04: [103, 53], Q01: [56, -8], Q09: [100, 30], Q02: [152, 10], R01: [250, -45] };
 const VO = { da: .5, lao: 1.7, gan: 54, toc: .83 };   // vồ mồi: khựng lại mấy giây, lao nhanh gấp mấy, gần cỡ nào thì trúng, tốc độ rượt
-/* máu quái: cứ hai màn thì mọi quái thêm 1 máu (màn 1, 2: thêm 0; màn 19, 20: thêm 9). Trùm còn trâu dần theo lượt */
-const TRUM = ma => ma === 'Q02' || ma === 'R01', themMau = man => Math.floor((man - 1) / 2);
+/* máu quái: cứ hai màn thì mọi quái thêm 2 máu (màn 1, 2: thêm 0; màn 13, 14: thêm 12), từ màn 15 mỗi màn thêm 2 (màn 20: thêm 24). Trùm còn trâu dần theo lượt */
+const TRUM = ma => ma === 'Q02' || ma === 'R01', themMau = man => man < 15 ? 2 * Math.floor((man - 1) / 2) : 14 + 2 * (man - 15);
 const mauQuai = (g, ma, b) => QUAI[ma].mau * (TRUM(ma) ? Math.min(1, .55 + .09 * b) * khoMan(g) : 1) + themMau(g.man);
 function vaoKhach(g, ma, i, lac) {
   g.lanKhach++; const q = QUAI[ma], b = bac(g), mau = mauQuai(g, ma, b);
