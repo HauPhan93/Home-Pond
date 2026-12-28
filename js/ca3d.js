@@ -2,7 +2,7 @@
    Mỗi khung hình vẽ hết cá lên một tấm riêng (Ca3D.canvas), ve.js chép tấm đó vào ao. Máy không có WebGL thì ve.js vẽ cá kiểu cũ. */
 (function () {
 'use strict';
-const N = 40, DO = 64;                                 // lưới N x N ô mỗi bên thân; bản đồ độ dày DO x DO điểm
+const N = 40, THUA = 2, GAN = 190, DO = 64;                                 // lưới N x N ô mỗi bên thân; con vẽ nhỏ hơn GAN thì dùng lưới thưa, gộp THUA x THUA ô làm một, để ao đông nhẹ máy; bản đồ độ dày DO x DO điểm
 let gl = null, cv = null, P = null, U = {}, khoi = {}, W = 1600, H = 900, hong = false, lop = 0;
 const anh = {};
 
@@ -99,7 +99,7 @@ function dungKhoi(ten, im, deu, che) {
   try {
     if (!gl && !dungMay()) { hong = true; return; }
     anh[ten] = [im, deu, che]; if (gl.isContextLost()) return;
-    const z = doDay(im, deu), dinh = [], tam = [], e = 1 / N;
+    const z = doDay(im, deu), dinh = [], tam = [], thua = [], e = 1 / N;
     const k = document.createElement('canvas'); k.width = k.height = 512; const x = k.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(che || im, 0, 0, 512, 512);
     const d = x.getImageData(0, 0, 512, 512).data, co = new Uint8Array(N * N);                 // chỉ giữ ô có hình
     for (let j = 0; j < 512; j += 2) for (let i = 0; i < 512; i += 2) if (d[(j * 512 + i) * 4 + 3] > 4) co[((j * N / 512) | 0) * N + ((i * N / 512) | 0)] = 1;
@@ -110,10 +110,11 @@ function dungKhoi(ten, im, deu, che) {
         dinh.push(u - .5, w - .5, ben * h, -gx / l, -gy / l, ben / l);
       }
       for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (co[j * N + i]) { const a = dau + j * (N + 1) + i, b = a + 1, c = a + N + 1, f = c + 1; if (ben > 0) tam.push(a, c, b, b, c, f); else tam.push(a, b, c, b, f, c); }
+      for (let j = 0; j < N; j += THUA) for (let i = 0; i < N; i += THUA) { let day = 0; for (let y = 0; y < THUA; y++) for (let x = 0; x < THUA; x++) day |= co[(j + y) * N + i + x]; if (day) { const a = dau + j * (N + 1) + i, b = a + THUA, c = a + THUA * (N + 1), f = c + THUA; if (ben > 0) thua.push(a, c, b, b, c, f); else thua.push(a, b, c, b, f, c); } }
     }
-    const q = { v: gl.createBuffer(), i: gl.createBuffer(), n: tam.length, t: gl.createTexture() };
+    const q = { v: gl.createBuffer(), i: gl.createBuffer(), n: tam.length, i2: gl.createBuffer(), n2: thua.length, t: gl.createTexture() };
     gl.bindBuffer(gl.ARRAY_BUFFER, q.v); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(dinh), gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, q.i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(tam), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, q.i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(tam), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, q.i2); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(thua), gl.STATIC_DRAW);
     gl.bindTexture(gl.TEXTURE_2D, q.t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, k); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     khoi[ten] = q;
@@ -128,9 +129,9 @@ function moKhung(rong, cao, pxRong, pxCao, gio) {
 /* q: x, y, co, quay, chui, pha, bien, cong, nhai, xa, trong, sac, mo; con có khớp thì thêm khop, nx, ny, luon */
 const VUNG = new Float32Array(24), GOC = new Float32Array(24);
 function ve(ten, q) {
-  const k = khoi[ten]; if (!k) return; const s = q.sac || [0, 0, 0, 0];
+  const k = khoi[ten]; if (!k) return; const nho = !q.khop && q.co < GAN, s = q.sac || [0, 0, 0, 0];
   gl.bindBuffer(gl.ARRAY_BUFFER, k.v); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, k.i); gl.bindTexture(gl.TEXTURE_2D, k.t);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, nho ? k.i2 : k.i); gl.bindTexture(gl.TEXTURE_2D, k.t);
   gl.uniform1f(U.lop, lop = Math.min(124, lop + 1)); gl.uniform3f(U.cho, q.x, q.y, q.co); gl.uniform4f(U.boi, q.pha, q.bien, q.cong || 0, q.nhai || 0); gl.uniform2f(U.goc, q.quay, q.chui || 0);
   if (q.khop) {
     for (let i = 0; i < 6; i++) { const j = q.khop[i], o = i * 4; if (j) { VUNG[o] = j[0]; VUNG[o + 1] = j[1]; VUNG[o + 2] = j[2]; VUNG[o + 3] = j[3]; GOC[o] = j[4]; GOC[o + 1] = j[5]; GOC[o + 2] = j[6]; GOC[o + 3] = j[7] || 0; } else { VUNG[o] = VUNG[o + 1] = 9; VUNG[o + 2] = VUNG[o + 3] = 1; GOC[o + 2] = GOC[o + 3] = 0; } }
@@ -138,7 +139,7 @@ function ve(ten, q) {
   } else gl.uniform4f(U.than, 1, 1, 0, 0);
   gl.uniform1f(U.mo, q.mo === undefined ? 1 : q.mo);
   gl.uniform4f(U.sac, s[0], s[1], s[2], s[3]); gl.uniform2f(U.xa, q.xa || 0, q.trong === undefined ? 1 : q.trong);
-  gl.drawElements(gl.TRIANGLES, k.n, gl.UNSIGNED_SHORT, 0);
+  gl.drawElements(gl.TRIANGLES, nho ? k.n2 : k.n, gl.UNSIGNED_SHORT, 0);
 }
 window.Ca3D = { dungKhoi, moKhung, ve, co: t => !hong && !!khoi[t] && !gl.isContextLost(), get canvas() { return cv; } };
 })();

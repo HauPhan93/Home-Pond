@@ -4,14 +4,14 @@
 'use strict';
 const L = window.Luat, SG = L.song, PI = Math.PI; if (!SG || !window.Ve || !Ve.gan) return;
 Ve.gan(K => {
-const { A, tinh, uon, mem, them, chuVe, vongCho, vuong, sao, bong, bongNoi, dapNuoc, nuoc, coVe, ANHCA, hinh } = K;
+const { A, tinh, uon, mem, them, chuVe, vongCho, vuong, sao, bong, bongNoi, dapNuoc, nuoc, coVe, ANHCA, hinh, NHO } = K;
 const TEN = 'b20 Q06b Q06c E12 E12b E12c E05 E05b E05c E13 E13b E15 E15b E15c Q11 Q11b D06 D06b E16b E16c E22 E22b E14b E21 E11 E11b E11c E11d E23 E23b E25 E25b E25c E25d E25e E10 E10b E24 E24b Q03b Q12 Q12b Q13 Q13b Q14 Q14b Q15 C16b f30 f31 f32a f32b f32c f33 f35 f36 f38 f39 f40 f42 t03 t04 t05'.split(' ');
 const LO = [0, 'f32a', 'f32b', 'f32c'], THUOC = { dom: 't03', hat: 't04', ngu: 't05' };
 /* mặt của từng con ở bảng màn, vòng tim, bảng chọn bạn */
 const MAT = { coDai: 'Q06b', ghe: 'E12', gongVo: 'E05b', caNgua: 'E13', caNoc: 'E15', luong: 'Q11', raiCa: 'D06', hau: 'E16b', tomTich: 'E22', saoBien: 'E14b', sua: 'E21', muc: 'E11', duoi: 'E23', bot: 'E25', caCuong: 'E10', oc: 'E24', dua: 'Q03b', vuaRong: 'Q12', bua: 'Q14', duoiDai: 'Q15', daiCa: 'Q13' };
-const CAO = { coDai: 165, ghe: 140, gongVo: 165, caNgua: 140, caNoc: 175, luong: 285, raiCa: 150, hau: 170, tomTich: 140, saoBien: 105, sua: 185, muc: 160, duoi: 125, bot: 300, caCuong: 225, oc: 135, dua: 215, vuaRong: 290, bua: 165, duoiDai: 175, daiCa: 240 };
+const CAO = { coDai: 165, ghe: 140, gongVo: 165, caNgua: 140, caNoc: 175, luong: 285, raiCa: 150, hau: 170, tomTich: 140, saoBien: 105, sua: 185, muc: 160, duoi: 125, bot: 300, caCuong: 225, oc: 135, dua: 215, vuaRong: 290, bua: 165, duoiDai: 175, daiCa: 240 }; for (const k in CAO) CAO[k] *= NHO;
 const ANHBAN = { C16b: 'C16b' }, CU = {}; for (const c in SG.CON) { const b = SG.CON[c].ban; ANHBAN[b] = b; CU[b] = MAT[c]; }   // dáng hiền lành của từng con, nam đội mũ quấn khăn, nữ cài hoa
-const CAOBAN = { C16b: 118, Q06h: 128, E12h: 92, E05h: 124, E13h: 116, E15h: 100, Q11h: 150, D06h: 100, E16h: 96, E22h: 92, E14h: 96, E21h: 118, E11h: 92, E23h: 74, E25h: 128, E10h: 116, E24h: 92, Q03h: 116, Q12h: 142, Q13h: 118, Q14h: 98, Q15h: 108 };
+const CAOBAN = { C16b: 118, Q06h: 128, E12h: 92, E05h: 124, E13h: 116, E15h: 100, Q11h: 150, D06h: 100, E16h: 96, E22h: 92, E14h: 96, E21h: 118, E11h: 92, E23h: 74, E25h: 128, E10h: 116, E24h: 92, Q03h: 116, Q12h: 142, Q13h: 118, Q14h: 98, Q15h: 108 }; for (const k in CAOBAN) CAOBAN[k] *= NHO;
 const anh = t => { let i = A[t]; if (!i) { i = A[t] = new Image(); i.onerror = () => setTimeout(() => { if (A[t] === i) delete A[t]; }, 2500); i.src = hinh(t); } return i.width ? i : null; };
 function nap(xong, tien) { let con = TEN.length; const het = () => { if (tien) tien(1 - con / TEN.length); if (!con && xong) { const f = xong; xong = null; f(); } }; for (const t of TEN) { const i = A[t] || (anh(t), A[t]); if (i.complete && i.width) { con--; continue; } const x = () => { con--; het(); }; i.addEventListener('load', x, { once: true }); i.addEventListener('error', x, { once: true }); } for (const b in CU) anh(b); het(); }
 const duHinh = () => TEN.every(t => A[t] && A[t].width);
@@ -26,8 +26,9 @@ let CN = null, CNW = 0; const canh = () => { if (CNW !== K.W) { CNW = K.W; CN = 
 const bien0 = () => canh().X(1640), de0 = () => canh().X(1549), KY = (900 - L.MAT) / (1080 - 436);
 function nen() { const c = K.c, q = canh(), b = A.b20, s = b.width / 1920, u0 = Math.max(0, -q.x0 / q.k); c.drawImage(b, u0 * s, 0, (1920 - u0) * s, b.height, q.X(u0), q.Y(0), (1920 - u0) * q.k, 1080 * KY); }
 function matNuoc() {                                     // mặt ao nhấp nhô; mặt biển còn dâng lên, rút xuống theo triều. Khúc đê đứng yên
-  const c = K.c, q = canh(), b = A.b20, s = b.width / 1920, M = L.MAT, W = K.W, w = 12;
-  for (let x = 0; x < W; x += w) { const bi = x + w > bien0() + 4; if (!bi && x + w > de0()) continue; const x1 = bi ? Math.max(x, bien0() + 4) : x, ww = Math.min(w, W - x1) + 1, y = nuoc(x + w / 2), tren = bi ? 74 : 34, duoi = 120, sx = (x1 - q.x0) / q.k * s, sw = Math.min(ww / q.k * s, b.width - sx); if (sw <= 0) break;
+  const c = K.c, q = canh(), b = A.b20, s = b.width / 1920, M = L.MAT, W = K.W, hd = de0(), hb = bien0() + 4;
+  for (let x = 0, w; x < W; x += w) { w = 12; const bi = x + w > hb; if (!bi && x + w > hd) continue; const y = nuoc(x + 6); if (!bi || x >= hb) while (w < 48 && x + w + 12 <= (bi ? W : hd) && Math.abs(nuoc(x + w + 6) - y) < .8) w += 12;   // chỗ nước phẳng vẽ mảnh rộng cho nhẹ máy
+    const x1 = bi ? Math.max(x, hb) : x, ww = Math.min(w, W - x1) + 1, tren = bi ? 74 : 34, duoi = 120, sx = (x1 - q.x0) / q.k * s, sw = Math.min(ww / q.k * s, b.width - sx); if (sw <= 0) break;
     c.drawImage(b, sx, (436 - tren / KY) * s, sw, tren / KY * s, x1, M - tren, ww, y - M + tren); c.drawImage(b, sx, 436 * s, sw, duoi / KY * s, x1, y, ww, M + duoi - y); }
 }
 const trieu = g => 26 * (g.nuocBien || 0);
