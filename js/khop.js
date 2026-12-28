@@ -49,14 +49,16 @@ function quay(d, huong, dt, nghi, sat = 1.12) {
   d.p = Math.min(1, d.p + dt / XOAY); const e = d.p * d.p * (3 - 2 * d.p), s = d.h > 0 ? 1 - e : e; d.uon = sin(e * PI) * -d.h;
   const k = Math.min(s, 1 - s) * 2, g = nghi + (sat - nghi) * k; return s < .5 ? g : PI - g;   // bỏ qua lúc quay đúng chính diện, vì nhìn thẳng thì thân mỏng dính
 }
-/* hàm của mấy con quái cá: há ra lúc lao tới, khép lại lúc đã ngậm mồi */
+/* mấy con quái cá: miệng chỉ hé chút lúc lao tới, bắt cá bằng vây rồi kẹp nách. VAY: vùng bị kéo theo của cái vây, chỗ xoay */
+const VAY = { D01: [.55, .69, .16, .12, .6, .6], D04: [.58, .75, .14, .13, .67, .66], Q02: [.55, .63, .15, .12, .63, .57], Q07: [.48, .53, .14, .13, .54, .53], Q09: [.49, .74, .16, .12, .57, .67], Q10: [.5, .61, .12, .09, .545, .56] };
 const HAM = { D04: [[.9, .7, .1, .08, .8, .62], [.9, .57, .17, .12, .72, .54]], Q07: [[.76, .56, .11, .08, .64, .52], [.77, .45, .11, .08, .64, .5]], Q10: [[.86, .53, .2, .035, .67, .51], [.86, .475, .2, .035, .67, .5]],
   D01: [[.9, .64, .16, .11, .74, .55], [.88, .42, .22, .16, .7, .54]], Q09: [[.88, .73, .18, .13, .7, .62], [.9, .5, .16, .12, .74, .58]], Q02: [[.9, .62, .16, .14, .74, .54], [.92, .45, .14, .1, .76, .52]] };
 function ham(loai, id, o, dt, dang) {
-  const ma = 'h' + loai + id, d = nho[ma] || (nho[ma] = { da: 0, lao: 0, ha: 0 }), b = Math.min(dt, .05), em = k => 1 - Math.exp(-k * b), [duoi, tren] = HAM[loai];
-  d.da += ((o.da > 0 ? 1 : 0) - d.da) * em(14); d.lao += ((o.lao > 0 ? 1 : 0) - d.lao) * em(18); const ha = o.lao > 0 || o.hut ? 1 : o.nuot > 0 ? .5 + .5 * sin(o.nuot * 26) : o.bung.length ? .45 : 0; d.ha += (ha - d.ha) * em(16);
+  const ma = 'h' + loai + id, d = nho[ma] || (nho[ma] = { da: 0, lao: 0, ha: 0, om: 0, t: 0 }), b = Math.min(dt, .05), em = k => 1 - Math.exp(-k * b), [duoi, tren] = HAM[loai];
+  d.da += ((o.da > 0 ? 1 : 0) - d.da) * em(14); d.lao += ((o.lao > 0 ? 1 : 0) - d.lao) * em(18); const ha = o.hut ? .5 : o.lao > 0 ? .3 : 0; d.t += b; d.om += ((o.bung.length ? 1 : 0) - d.om) * em(10);
+  const vay = -d.lao * .5 + d.da * .3 + (o.nuot > 0 ? sin(o.nuot * 22) * .22 : 0) + sin(d.t * (o.bung.length ? 3.4 : 2.2)) * (.1 - .05 * d.om); d.ha += (ha - d.ha) * em(16);
   dang.quay = quay(d, o.huong, b, .22); dang.cong = d.uon * .16; dang.bien *= .4; dang.chui = dang.chui * .6 - d.da * .1;
-  dang.khop = [[...duoi, d.ha * .34], [...tren, d.ha * -.16]]; dang.nx = 1 + d.lao * .08 - d.da * .06; dang.ny = 1 - d.lao * .05 + d.da * .05; dang.luon = 0; return dang;
+  dang.khop = [[...duoi, d.ha * .34], [...tren, d.ha * -.16], [...VAY[loai], vay]]; dang.nx = 1 + d.lao * .08 - d.da * .06; dang.ny = 1 - d.lao * .05 + d.da * .05; dang.luon = 0; return dang;
 }
 /* một điểm trên hình (0..1) đang nằm ở đâu trong ao */
 function diem(q, u, w, day) {

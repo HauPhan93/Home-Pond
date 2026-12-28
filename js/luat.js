@@ -43,7 +43,7 @@ const CHUNG = {
 };
 const BAN = {
   E08: { ten: 'Cá cờ',         chung: 'danh', sp: 'Lao vào đâm quái liên tục' },
-  E09: { ten: 'Ba ba',         chung: 'danh', sp: 'Húc quái, bắt nhả cá bị nuốt' },
+  E09: { ten: 'Ba ba',         chung: 'danh', sp: 'Húc quái, bắt thả cá ra' },
   E01: { ten: 'Tôm càng xanh', chung: 'danh', sp: 'Phân thân đánh quái, rảnh thì thả đồ ăn' },
   E04: { ten: 'Cua đồng',      chung: 'danh', sp: 'Nhảy lên cạp quái, rảnh thì gắp đồ ăn thừa' },
   E07: { ten: 'Lươn',          chung: 'danh', sp: 'Chích điện, quái đứng im 2,5 giây' },
@@ -145,7 +145,7 @@ const TIA = [
 ];
 const QUA = { D01: 58, D04: 63, Q08: 69, Q05: 69, Q10: 86, Q09: 92, Q01: 104, Q07: 104, Q04: 109, Q02: 690, R01: 1150 };   // quà khi đuổi được quái, lượt sau thêm 30%, màn sau thêm 6%
 const anToiDa = g => 2 + Math.round(bac(g)) + Math.floor(g.man / 5);   // mỗi con quái bắt được nhiều nhất bấy nhiêu cá, lượt sau tham hơn
-const CUU = 8;   // giây còn cứu được cá đã bị nuốt
+const CUU = 8;   // giây còn cứu được cá đã bị bắt
 const CONG = 112;   // cống nằm góc trái dưới, bên phải để dành cho cột nút
 /* chấm sao cuối màn: đuổi đủ quái, còn đủ tiền, cân cá đủ ký; đạt mỗi thứ một sao, qua màn thì ít nhất một sao */
 const CAN = { C00: 1, C05: 1.5, C19: 2, C06: 3, C18: 3.5, C02: 4, C10: 4.5, C01: 5, C17: 5.5, C24: 6, C15: 6, C09: 6, C03: 8, C21: 9 }, KY_CO = [.1, .4, 1];   // cân nặng lúc lớn (ký); cá bột, cá giống nhẹ hơn
@@ -592,7 +592,7 @@ function cuaCap(g, b, dt) {
   if (b.y < DAY - 8) { b.y = Math.min(DAY - 6, b.y + 420 * dt); return true; }
   b.y = DAY - 6; return false;
 }
-/* lươn: trườn lại gần con đang ngậm cá hoặc gần nhất rồi phóng điện, quái đứng im một lúc */
+/* lươn: trườn lại gần con đang ôm cá hoặc gần nhất rồi phóng điện, quái đứng im một lúc */
 function luonDien(g, b, dt) {
   const k = denGan(g, b).filter(q => !q.te).sort((p, q) => !!q.bung.length - !!p.bung.length)[0];
   if (k && b.cho <= 1.2) {
@@ -670,7 +670,7 @@ function buocBan(g, b, dt) {
 }
 
 /* gọi quái theo lượt rồi cho từng con đi săn */
-/* đuổi không kịp thì quái tự bỏ đi, mỗi con ôm theo 2 con cá bất kỳ; con nào ngậm dư thì nhả lại. Luôn chừa trong ao ít nhất một con */
+/* đuổi không kịp thì quái tự bỏ đi, mỗi con ôm theo 2 con cá bất kỳ; con nào ôm dư thì nhả lại. Luôn chừa trong ao ít nhất một con */
 const RUT = 2;
 function quaiRut(g, het) {
   let so = 0; const ds = g.quai.filter(k => k.tt !== 'di'); if (!ds.length) return;

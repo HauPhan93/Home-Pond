@@ -43,6 +43,7 @@ const T = {
   canh: t => [0, .24, .48, .72].forEach((k, i) => { not(i % 2 ? 196 : 262, t + k, .22, .3, 'sawtooth', 0, i % 2 ? 165 : 220); not(70, t + k, .2, .4, 'sine', 0, 40); }),
   bao: t => [0, .3].forEach(k => { not(330, t + k, .2, .22, 'triangle', 0, 262); }),
   nuot: t => not(330, t, .25, .25, 'sine', 0, 90),
+  bat: t => { not(300, t, .12, .22, 'triangle', 0, 460); not(520, t + .11, .16, .16, 'triangle', 0, 390); },
   cuu: t => [659, 880, 1175].forEach((f, i) => not(f, t + i * .06, .25, .16, 'triangle')),
   met: t => not(700, t, .5, .16, 'sine', 0, 220),
   thang: t => [523, 587, 784, 880, 1047, 1175, 1568].forEach((f, i) => not(f, t + i * .13, .6, .2, 'triangle')),

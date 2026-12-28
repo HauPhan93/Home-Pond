@@ -91,13 +91,14 @@ function doDay(im, deu) {
 }
 
 /* deu: thân dày đều, không thuôn về phía đuôi như cá (ếch, trai, rô-bốt...) */
-function dungKhoi(ten, im, deu) {
+/* che: tấm hình chỉ giữ lại một phần của im (cái vây, cái càng), vẽ đè lên thân đúng chỗ cũ vì vẫn dùng độ dày của im */
+function dungKhoi(ten, im, deu, che) {
   if (hong || !im || !im.width) return;
   try {
     if (!gl && !dungMay()) { hong = true; return; }
-    anh[ten] = [im, deu]; if (gl.isContextLost()) return;
+    anh[ten] = [im, deu, che]; if (gl.isContextLost()) return;
     const z = doDay(im, deu), dinh = [], tam = [], e = 1 / N;
-    const k = document.createElement('canvas'); k.width = k.height = 512; const x = k.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, 512, 512);
+    const k = document.createElement('canvas'); k.width = k.height = 512; const x = k.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(che || im, 0, 0, 512, 512);
     const d = x.getImageData(0, 0, 512, 512).data, co = new Uint8Array(N * N);                 // chỉ giữ ô có hình
     for (let j = 0; j < 512; j += 2) for (let i = 0; i < 512; i += 2) if (d[(j * 512 + i) * 4 + 3] > 4) co[((j * N / 512) | 0) * N + ((i * N / 512) | 0)] = 1;
     for (const ben of [1, -1]) {

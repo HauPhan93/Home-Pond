@@ -31,7 +31,8 @@ Game nuôi cá trong ao quê Việt Nam, chạy trên trình duyệt iPad, đi�
 - Ao nuôi tối đa 38 con (màn Ao nhỏ 13 con). Đông hơn 22 con (`DONG`) thì mỗi con ra tiền chậm lại.
 - Ban đêm, kể cả đêm mưa, có đèn bão ở đầu nhà rọi xuống ao và ánh trăng chiếu thành vệt trong nước.
 - Cá thấy quái thì tìm hướng trống mà né, nhưng luôn bơi chậm hơn quái rượt (`NE`, `duongNe`).
-- Quái rượt cá thì khựng lại lấy đà, lao tới rồi mới ngậm được (`VO` trong `js/luat.js`).
+- Quái rượt cá thì khựng lại lấy đà, lao tới rồi mới bắt được (`VO` trong `js/luat.js`).
+- Quái không nuốt cá mà bắt cá: quái cá kẹp nách dưới vây, bạch tuộc quàng xúc tu, cua kẹp càng, Bông Gòn giấu trong bông, Tí Tách và rô-bốt nhốt trong bình kính (`OM`, `TAY` và `veMoi` trong `js/ve.js`).
 - Quái thường có 9 loại: cá lóc, cá lau kiếng, Bông Gòn, Bạch Tuộc Chum, Tí Tách, Cua Đá, cá mặt trăng, Răng Sún, cá mõm dài. Mỗi ván bốc từ một túi trộn đều (`xepDot`) nên không lặp hoài một con. Màn sau thêm quái dần (`TANG`), nhiều nhất 5 con một lượt, tính cả trùm (`NHIEU`).
 - Quái phải chạm nước thì súng mới bắn trúng.
 - Trước mỗi màn, chọn 3 trong 13 đồng đội, chia bốn chủng, không tốn tiền:
