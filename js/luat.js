@@ -77,7 +77,7 @@ const DAI = 480, THEM = 90, LUOT = { 3: [.25, .55, .85], 4: [.25, .45, .65, .85]
 const NHIEU = 5;                                // nhiều nhất bấy nhiêu quái cùng lúc trong ao
 /* 20 màn, mỗi màn một nét chơi. duc: nước tự đục thêm mỗi giây; doi: đói nhanh gấp mấy; gia: giá cá gấp mấy; xiet: dòng nước đẩy đồ trôi;
    dem, mua: tối suốt màn, mưa suốt màn (màn khác thì ngày đêm, nắng mưa tự đổi); robot: cuối màn có rô-bốt trộm cá; kep: cống kẹt; toiDa: sức chứa của ao; ca: cá có sẵn; quai: loại này chiếm nửa số quái; tre: lượt nào có mấy Trê Cụ, cuoi là lượt cuối;
-   lich: giờ quái tới; nv: việc phải làm xong mới qua màn (hết giờ vẫn được làm tiếp, riêng kiểu du là nuôi đủ số loài cá lớn thì hết giờ mà thiếu là thua) */
+   lich: giờ quái tới; nv: việc phải làm xong trước khi hết giờ, thiếu là thua (lon: đủ số cá lớn, loai: đủ số con của một loài, kc: đủ thỏi vàng, du: đủ số loài cá lớn) */
 const MAN = [
   { ten: 'Ao mới đào',      sp: 'Làm quen với ao. Cho cá ăn và đuổi quái.' },
   { ten: 'Mưa rào',         sp: 'Mưa làm nước mau đục, nhớ mở cống. Ao có sẵn 3 cá con.', mua: 1, duc: .04, ca: 3 },
@@ -211,7 +211,7 @@ function taoVan(W, seed, chon) {
     pha: 'choi', mo: {}, sk: [], id: 1, dem: { an: 0, nhat: 0, vo: 0, hong: 0, mat: 0, doi: 0, moi: 0, qua: 0, quet: 0, duoi: 0, cuu: 0, thua: 0, kc: 0, hop: 0, deCa: 0, duoiLuot: 0 },   // duoiLuot: quái của năm lượt đã đuổi được, không tính quái lạc
     r() { const s = g.s = (g.s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; },
   };
-  g.cho = []; g.mocSao = SAO[man - 1].slice(); g.quaMoi = 9; if (chon.song) SG.dung(g, chon.song, chon.trai);
+  g.cho = []; g.mocSao = SAO[man - 1].slice(); g.quaMoi = 10; if (chon.song) SG.dung(g, chon.song, chon.trai);
   if (!g.song) for (let i = 0; i < 6; i++) {
     g.cho.push({ x: 186 + Math.sin(i * 1.9) * 26, y: 385 + i * 62, ben: 0, trung: null });
     g.cho.push({ x: W - 75 - [219, 226, 238, 244, 246, 240][i], y: 385 + i * 62, ben: 1, trung: null });   // bám theo cuống sen bên phải, né cột nút
@@ -296,7 +296,7 @@ function viec(g) {
   const co = v.kieu === 'lon' ? soLon(g) : v.kieu === 'loai' ? g.ca.filter(f => laLoai(f, v.ma) && f.co === 2).length : v.kieu === 'kc' ? g.dem.kc : LOAI.filter(l => coLon(g, l)).length;
   return { co: Math.min(co, v.can), can: v.can, xong: co >= v.can, ten: { lon: Dich('cá lớn'), loai: v.ma && CA[v.ma].ten.toLowerCase() + Dich(' lớn'), kc: Dich('vàng thỏi'), du: Dich('loài lớn') }[v.kieu], gon: v.kieu === 'loai' ? Dich`${CA[v.ma].ten.toLowerCase()} lớn` : '' };
 }
-const dungGio = g => !!(g.quaMoi > 4 && g.m.nv && g.m.nv.kieu === 'du');   // việc phải xong trước khi hết giờ; ván lưu từ bản trước thì vẫn được làm tiếp
+const dungGio = g => !!(g.m.nv && g.quaMoi > (g.m.nv.kieu === 'du' ? 4 : 9));   // việc phải xong trước khi hết giờ; ván lưu từ bản trước thì vẫn được làm tiếp
 /* tình hình màn chơi: còn bao nhiêu giây, qua được mấy lượt quái, được mấy sao */
 function muc(g) {
   const so = soLon(g), cham = chamSao(g);
@@ -482,9 +482,12 @@ function buoc(g, dt) {
   moKhoa(g);
   // hết sạch tiền thì hàng xóm cho cám, tối đa ba lần mỗi ván
   if (g.tien < 5 && !g.cam.length && !g.bot.length && !g.trung.length && g.ca.length) { g.can = (g.can || 0) + dt; if (g.can > 6 && (g.xin || 0) < 3) { g.xin = (g.xin || 0) + 1; g.can = 0; g.tien += 40; bao(g, 'hangXom'); } } else g.can = 0;
-  if (dungGio(g) && g.t >= g.dai && g.luot >= g.dot.length && !dangDanh(g) && !viec(g).xong) { g.pha = 'thua'; bao(g, 'thua', { thieu: g.m.nv.can - viec(g).co }); return; }   // hết giờ mà thiếu loài: thua
+  const gom = () => { for (const b of g.bot) { if (b.nam) continue; g.tien += b.gia; g.dem.nhat += b.gia; if (b.anh === 'f14') g.dem.kc++; } g.bot = []; };   // hết màn thì tiền còn nổi trong ao cũng tính là đã nhặt
+  if (dungGio(g) && g.t >= g.dai && g.luot >= g.dot.length && !dangDanh(g)) {   // hết giờ mà chưa đủ cá, đủ loài hay đủ thỏi vàng: thua
+    if (g.m.nv.kieu === 'kc') gom(); const v = viec(g); if (!v.xong) { g.pha = 'thua'; bao(g, 'thua', { thieu: v.can - v.co, kieu: g.m.nv.kieu, ten: v.ten }); return; }
+  }
   if (g.t >= g.dai && g.luot >= g.dot.length && !dangDanh(g) && (!g.m.nv || viec(g).xong) && g.ca.length) {   // đủ giờ và hết các lượt quái: qua màn
-    for (const b of g.bot) { if (b.nam) continue; g.tien += b.gia; g.dem.nhat += b.gia; if (b.anh === 'f14') g.dem.kc++; } g.bot = [];
+    gom();
     g.sao = muc(g).sao; g.pha = 'thang'; bao(g, 'thang'); return;
   }
   const trongAo = !g.ca.length && !g.quai.some(k => k.bung.length); g.vang = trongAo ? g.vang + dt : 0;
