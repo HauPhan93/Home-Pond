@@ -6,7 +6,7 @@
 const L = root.Luat; if (!L || !L.gan) return;
 const Dich = typeof window !== 'undefined' && window.Dich || (s => s);
 L.gan(D => {
-const { kep, kc, bao, di, TR, PH, NG, themMoi, roiTien, roiQua, nhaCa, thuTien, danh, sucBan, denGan, gioLuot, kyCa, TIEN, QUAI, QUA, MAT, DAY, dangLuot } = D;
+const { kep, kc, bao, di, TR, PH, NG, themMoi, roiTien, roiQua, nhaCa, thuTien, danh, sucBan, denGan, gioLuot, kyCa, TIEN, QUAI, QUA, MAT, DAY, dangLuot, nhanMau } = D;
 const VO_TAN = 13;                              // "màn 13" là triều vô tận
 const SONG = {
   phut: [8, 8, 8, 8, 12, 12, 12, 12, 15, 15, 15, 15, 999],
@@ -14,7 +14,7 @@ const SONG = {
   dot: [3, 3, 1, 0, 3, 6, 3, 8, 11, 3, 70, 25, 2],
   loai: [4, 4, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0],
   giam: [1, 1, 1, 1, 1, 1, 1, 1, .85, .85, 1, 1, 1],   // nhân vào máu cuối cùng của con thường (sau mức trần); màn 9, 10 bớt 15% cho khó lên từ từ
-  tranMau: 50,                                  // con thường không bao giờ quá mức này (súng cấp 2 bắn 25 phát)
+  tranMau: 50,                                  // con thường không bao giờ quá mức này, chưa tính phần nhân 1,6 của nhanMau trong luat.js (súng cấp 2 bắn 40 phát)
   va: [30, 60, 120], thuoc: 50, nam: 15, tran: 3, benhMax: 5, mien: 12,   // giá vá nứt, thủng, vỡ; một lần thuốc; tiền trừ khi nhặt đồng dính nấm; số quái cùng lúc; số cá bệnh cùng lúc; chữa xong miễn bệnh mấy giây
 };
 const TEN = [
@@ -127,8 +127,8 @@ function doRong(g, w, trai) {                           // đổi cỡ màn hìn
 
 const conBan = (g, m) => g.ban.some(b => b.loai === m);
 const mauSong = (g, c) => {
-  const q = CON[c], r = g.song - 1, cong = r => 2 * Math.floor((r - 1) / 2); if (c === 'dua') return 3; if (q.co) return Math.round(q.co * (g.vo ? 1 + .04 * Math.max(0, g.luot - 6) : 1));
-  return Math.max(1, Math.round(SONG.giam[r] * Math.min(SONG.tranMau + (g.vo ? Math.max(0, g.luot - 12) * 2 : 0), Math.round((q.mau + cong(g.vo ? q.tu : g.song) - cong(q.tu)) * SONG.nang[r]) + SONG.dot[r] * Math.max(0, g.luot - 1))));
+  const q = CON[c], r = g.song - 1, cong = r => 2 * Math.floor((r - 1) / 2); if (c === 'dua') return 3; const n = nhanMau(g, g.vo ? g.luot : g.song); if (q.co) return Math.round(n * q.co * (g.vo ? 1 + .04 * Math.max(0, g.luot - 6) : 1));
+  return Math.max(1, Math.round(n * SONG.giam[r] * Math.min(SONG.tranMau + (g.vo ? Math.max(0, g.luot - 12) * 2 : 0), Math.round((q.mau + cong(g.vo ? q.tu : g.song) - cong(q.tu)) * SONG.nang[r]) + SONG.dot[r] * Math.max(0, g.luot - 1))));
 };
 const conQuai = g => new Set(g.quai.filter(k => k.tt !== 'di' && k.loai !== 'saoBien').map(k => k.nhom)).size;
 const choXoay = g => TR(g) + 150 + g.r() * Math.max(60, PH(g) - TR(g) - 300);
