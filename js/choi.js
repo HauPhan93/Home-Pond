@@ -114,7 +114,7 @@ function capNhat() {
     else if (L.THUOC[k]) { const con = Math.ceil(g.thuoc[k]), chu = con ? con + 's' : L.giaThuoc(g, k) + ''; if (b.lastC !== chu) { b.lastC = chu; b.querySelector('b').textContent = chu; b.classList.toggle('dang', con > 0); } b.classList.toggle('kho', !con && g.tien < L.giaThuoc(g, k)); }
   }
   const du = NANG.filter(m => g.mo[m] && L.gia(g, m) !== null && g.tien >= L.gia(g, m)).length, e = $('nNang').querySelector('em'); e.hidden = !du; e.textContent = du; $('nNang').hidden = !NANG.some(m => g.mo[m]);
-  $('mNuoc').style.transform = 'scaleX(' + g.trong / 100 + ')'; const bn = L.bacNuoc(g); $('mNuoc').style.background = ['#8a6a2a', '#a98a3a', '#7fb87a', '#4fc3b4'][bn];
+  $('mNuoc').style.transform = 'scaleX(' + g.trong / 100 + ')'; const bn = L.bacNuoc(g); $('khay').classList.toggle('duc', bn < 2); $('mNuoc').style.background = ['#8a6a2a', '#a98a3a', '#7fb87a', '#4fc3b4'][bn];
   const tr = L.troiGio(g), k = (tr.dem ? 'dem' : 'ngay') + (tr.mua ? ' mua' : ''), o = $('troi'); if (o.className !== k) { o.className = k; o.lastChild.textContent = tr.dem ? (tr.mua ? Dich('Đêm mưa') : Dich('Đêm')) : tr.mua ? Dich('Mưa') : Dich('Nắng'); }
   dungMuc();
 }
@@ -132,9 +132,9 @@ function dieuKien(g) {
   if (v) qua.push({ ma: 'nv', chu: `${{ lon: Dich('Nuôi'), loai: Dich('Nuôi'), kc: Dich('Nhặt'), du: Dich('Nuôi đủ') }[g.m.nv.kieu]} ${v.can} ${v.ten}`, nho: `${v.co}/${v.can} ${v.gon || v.ten}`, dat: v.xong });
   return { qua, sao: [{ ma: 'quai', nho: Dich`${q.co}/${q.can} quái`, chu: Dich`Đuổi được ${q.can} con quái`, ngan: Dich`${q.co}/${q.can} quái`, dat: q.dat }, { ma: 'tien', nho: Dich`${so(t.can)} xu`, chu: Dich`Còn lại ${so(t.can)} xu`, ngan: Dich`${so(t.co)}/${so(t.can)} xu`, dat: t.dat }, { ma: 'ky', nho: Dich`${Math.floor(k.co)}/${k.can} ký`, chu: Dich`Cân cá đủ ${k.can} ký`, ngan: Dich`${so(k.co)}/${k.can} ký`, dat: k.dat }] };
 }
-let thuViec = luu.doc('thuViec', 0);
-function veNutViec() { const n = $('vNut'); n.classList.toggle('thu', !!thuViec); n.setAttribute('aria-expanded', !thuViec); n.setAttribute('aria-label', Dich`${thuViec ? Dich('Mở ra') : Dich('Thu lại')} nhiệm vụ, đã đủ ${n.children[1].textContent}`); }
-$('vNut').onclick = () => { Am.mo(); thuViec = thuViec ? 0 : 1; luu.ghi('thuViec', thuViec); veNutViec(); };
+const khoaViec = () => khung.classList.contains('be') ? 'thuViecDt' : 'thuViec'; let thuViec = 0;   // điện thoại nhớ riêng, lúc đầu gập sẵn cho đỡ che ao; iPad lúc đầu mở
+function veNutViec() { const n = $('vNut'), o = khoaViec(); thuViec = luu.doc(o, o === 'thuViecDt' ? 1 : 0); n.classList.toggle('thu', !!thuViec); n.setAttribute('aria-expanded', !thuViec); n.setAttribute('aria-label', Dich`${thuViec ? Dich('Mở ra') : Dich('Thu lại')} nhiệm vụ, đã đủ ${n.children[1].textContent}`); }
+$('vNut').onclick = () => { Am.mo(); luu.ghi(khoaViec(), thuViec ? 0 : 1); veNutViec(); };
 function dungViec(m) {                                 // danh sách nhỏ bên trái: đủ thì tự tick, tụt xuống thì tự bỏ tick
   const h = $('vieclam'), d = dieuKien(g), ds = [...d.qua.filter(x => x.ma), ...d.sao], k = ds.map(x => x.ma + x.nho + x.dat).join('|'); if (h.dataset.k === k) return; h.dataset.k = k;
   if (h.children.length !== ds.length || h.dataset.van !== String(g.man)) { h.dataset.van = g.man; h.textContent = ''; for (const x of ds) { const o = document.createElement('div'); o.innerHTML = '<i></i><span></span>'; h.append(o); } }
@@ -148,7 +148,7 @@ function bangViec(tinh) {                              // hai cột điều ki�
 }
 function dungMoi() {                                   // cột nút bên phải: thức ăn, nâng cấp, hai lọ thuốc, chổi
   const h = $('moi'), an = L.AN.moi[g.anLv.moi]; h.textContent = '';
-  const nut = (k, lop, anh, chu, gia, ten, bam) => { const b = document.createElement('button'); b.className = lop; b.dataset.k = k; b.setAttribute('aria-label', ten); b.innerHTML = `<img src="hinh/${anh}.webp" alt=""><span${chu.length > 9 ? ' class="dai"' : ''}>${chu}</span><b>${gia}</b>` + (k === 'moi' ? '<em hidden></em>' : ''); b.onclick = () => { Am.mo(); if (!nghi) bam(); }; h.append(b); return b; };
+  const nut = (k, lop, anh, chu, gia, ten, bam) => { const b = document.createElement('button'); b.className = lop; b.dataset.k = k; b.setAttribute('aria-label', ten); b.innerHTML = `<img src="hinh/${anh}.webp" alt=""><span${chu.length > 9 ? ' class="dai"' : ''}>${chu}</span><b>${gia}</b>` + (k === 'moi' ? '<em hidden></em>' : ''); b.onclick = () => { Am.mo(); if (!nghi) { tui(false); bam(); } }; h.append(b); return b; };
   const chon = k => () => { moi = k; dungMoi(); capNhat(); nhac(k === 'moi' ? Dich`${an.ten}: con nào cũng ăn được, mỗi lần ${an.gia} xu` : Dich`Chổi quét: chạm xuống nước để quét, mỗi nhát ${L.giaChoi(g)} xu`, 2.2); };
   nut('moi', 'an' + (moi === 'moi' ? ' chon' : ''), an.anh, Dich('Cho ăn'), an.gia, an.ten, chon('moi')).setAttribute('aria-pressed', moi === 'moi');
   for (const k in L.THUOC) { const d = L.THUOC[k]; nut(k, 'thuoc ' + k, d.anh, d.nut, L.giaThuoc(g, k), d.ten, () => { if (!L.uong(g, k) && !g.thuoc[k]) nhac(Dich`${d.ten}: ${d.sp}, giá ${L.giaThuoc(g, k)} xu`, 3, 0, 1); xuLy(); capNhat(); }); }
@@ -167,6 +167,9 @@ function dungNang() {
     h.append(o);
   }
 }
+/* điện thoại: thuốc và chổi nằm trong ngăn gập; lọ đang dùng, chổi đang cầm hoặc lúc nước đục thì vẫn hiện */
+function tui(mo) { $('khay').classList.toggle('mo', mo); $('nTui').setAttribute('aria-expanded', mo); }
+$('nTui').onclick = () => { Am.mo(); Am.keu('nhat'); tui(!$('khay').classList.contains('mo')); };
 $('nNang').onclick = moNang; $('nDong').onclick = dongNang; $('nang').addEventListener('click', e => { if (e.target === $('nang')) dongNang(); });
 function bang(tieude, noi, nut, coTieng, them, coTiem) { $('nTieng').hidden = !coTieng; $('bTiem').hidden = !coTiem; $('bTen').textContent = tieude.replace(/[★☆]+/, ''); if (/[★☆]/.test(tieude)) { const o = document.createElement('i'); o.innerHTML = tieude.replace(/[^★☆]/g, '').replace(/★/g, '<u class="co"></u>').replace(/☆/g, '<u></u>'); $('bTen').append(o); } $('bNoi').textContent = noi; if (them) $('bNoi').append(them); $('bNut').textContent = ''; for (const [t, f] of nut) { const b = document.createElement('button'); b.className = 'nut'; b.textContent = t; b.onclick = () => { $('phu').hidden = true; f(); }; $('bNut').append(b); } $('phu').hidden = false; }
 function tamNghi() { if (nghi || !g) return; nghi = true; giauCanh(); luuVan(); bang(Dich('Nghỉ tay'), Dich`Màn ${g.man}, ${g.m.ten}. Ván này được tự lưu.`, [[Dich('Chơi tiếp'), () => { nghi = false; }], [Dich('Màn khác'), moChon]], 1, bangViec()); }

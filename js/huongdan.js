@@ -29,6 +29,6 @@ const dong = () => { $('huongDan').hidden = true; };
 $('gDong').onclick = () => { Am.keu('nhat'); dong(); }; $('huongDan').onclick = e => { if (e.target === $('huongDan')) dong(); };
 for (const b of $('gDau').querySelectorAll('button')) b.onclick = () => { Am.keu('nhat'); ve(b.dataset.trang); };
 /* đang chơi thì tạm nghỉ trước, giống nút Cài đặt */
-for (const m of ['mo', 'dsMan', 'chon', 'hud', 'nuoi']) { const b = document.createElement('button'); b.className = 'nutHoi'; b.setAttribute('aria-label', Dich('Hướng dẫn')); b.onclick = () => { if (m === 'hud') K.tamNghi(); mo(m === 'nuoi' ? 'nuoi' : 'man'); }; $(m === 'nuoi' ? 'rAo' : m).prepend(b); }
+for (const m of ['mo', 'dsMan', 'chon', 'hud', 'nuoi', 'phu']) { const b = document.createElement('button'); b.className = 'nutHoi'; b.setAttribute('aria-label', Dich('Hướng dẫn')); b.onclick = () => { if (m === 'hud') K.tamNghi(); mo(m === 'nuoi' ? 'nuoi' : 'man'); }; $(m === 'nuoi' ? 'rAo' : m).prepend(b); }
 window.HuongDan = { mo };
 })();

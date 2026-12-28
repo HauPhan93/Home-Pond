@@ -7,7 +7,7 @@ function hien() { $('kTen').textContent = K.ten || Dich('Chưa đặt tên'); $(
 function dong() { clearInterval(dem); $('caiDat').hidden = true; }
 function mo() { Am.keu('nhat'); hien(); $('kBang').hidden = false; $('kChac').hidden = true; $('caiDat').hidden = false; }
 /* nút bánh răng luôn ở bên trái, màn nào cũng có; đang chơi thì tạm nghỉ trước */
-for (const m of ['mo', 'dsMan', 'chon', 'hud', 'nuoi', 'tDau']) { const b = document.createElement('button'); b.className = 'nutCai'; b.setAttribute('aria-label', Dich('Cài đặt')); b.onclick = () => { if (m === 'hud') K.tamNghi(); mo(); }; $(m).prepend(b); }
+for (const m of ['mo', 'dsMan', 'chon', 'hud', 'nuoi', 'tDau', 'phu']) { const b = document.createElement('button'); b.className = 'nutCai'; b.setAttribute('aria-label', Dich('Cài đặt')); b.onclick = () => { if (m === 'hud') K.tamNghi(); mo(); }; $(m).prepend(b); }
 /* nút quay lại: ở bảng chọn màn, trong màn chơi, lúc tạm nghỉ và trong Tiệm ao đều về thẳng màn hình chọn hai kiểu chơi */
 for (const m of ['dsMan', 'hud', 'tDau', 'phu']) { const b = document.createElement('button'); b.className = 'nutVe'; b.textContent = '‹'; b.setAttribute('aria-label', Dich('Về màn hình chọn kiểu chơi')); b.onclick = () => { Am.mo(); Am.keu('nhat'); K.veNha(); }; const c = $(m).querySelector('.nutCai'); if (c) c.after(b); else $(m).prepend(b); }
 $('kDong').onclick = () => { Am.keu('nhat'); dong(); }; $('caiDat').onclick = e => { if (e.target === $('caiDat')) dong(); };
