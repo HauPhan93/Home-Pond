@@ -204,3 +204,17 @@ background:none;border:calc(var(--u)*8) solid transparent;border-image:var(--nRo
 .be .the span{display:flex;left:-6%;right:-6%;top:41%;height:26%;font-size:23.5cqw;line-height:1;white-space:nowrap;letter-spacing:-.01em}.be .the span br{display:none}.be .the b{bottom:0;font-size:23cqw}
 html .be .the span.dai{font-size:20cqw;letter-spacing:-.02em}html .be .the span.hai{top:39%;height:31%;font-size:18cqw;line-height:.84;white-space:normal}.be .the span.hai br{display:inline}   /* tên dài thì chữ nhỏ hơn; dài nữa (tiếng Anh) thì hai dòng */
 #khung:not(.be) .the span{top:38%}#khung:not(.be) .the b{font-size:min(var(--u)*26,26cqw)}
+/* ---------- iPad, máy tính: gom cụm bên trái và thẻ cá cho gọn ----------
+   hàng 1: cài đặt, nghỉ, quay lại, tiền, màn và giờ; hàng 2: nước, thời tiết; dưới nữa là nhiệm vụ. hDau, hTroi chỉ để xếp hàng, điện thoại không dùng */
+#khung:not(.be) #hud :is(.nutCai,.nutVe),#khung:not(.be) #nNghi{top:calc(var(--u)*10);width:calc(var(--u)*62);height:calc(var(--u)*62)}#khung:not(.be) #hud .nutCai{left:calc(var(--l) + var(--u)*12)}#khung:not(.be) #nNghi{left:calc(var(--l) + var(--u)*78)}#khung:not(.be) :is(#hud,#phu) .nutVe{left:calc(var(--l) + var(--u)*140)}
+#khung:not(.be) #hDau{position:absolute;left:calc(var(--l) + var(--u)*212);top:calc(var(--u)*10);height:calc(var(--u)*62);display:flex;align-items:center;gap:calc(var(--u)*20)}
+#khung:not(.be) #hTroi{position:absolute;left:calc(var(--l) + var(--u)*20);top:calc(var(--u)*80);height:calc(var(--u)*36);display:flex;align-items:center;gap:calc(var(--u)*20)}
+#khung:not(.be) :is(#hDau,#hTroi)>div{position:relative;left:auto;top:auto;width:auto;height:auto}#khung:not(.be) #tien{gap:calc(var(--u)*6)}
+#khung:not(.be) #vNut{top:calc(var(--u)*120);height:calc(var(--u)*36)}#khung:not(.be) #vieclam{top:calc(var(--u)*158);gap:0}
+#khung:not(.be) #hang{left:calc(var(--l) + var(--u)*500)}#khung:not(.be) .the{flex-basis:calc(var(--u)*102);aspect-ratio:1/.98}#khung:not(.be) .the img{left:3%;top:-8%;width:94%;height:59%}#khung:not(.be) .the .ra{left:auto;right:-3%;top:-4%;width:32%;height:28%}
+#khung:not(.be) .the span{left:-6%;right:-6%;top:43%;height:27%;font-size:23.5cqw;line-height:1;white-space:nowrap;letter-spacing:-.01em}#khung:not(.be) .the span br{display:none}#khung:not(.be) .the b{bottom:2%;font-size:24cqw}
+html #khung:not(.be) .the span.dai{font-size:20cqw;letter-spacing:-.02em}html #khung:not(.be) .the span.hai{top:41%;height:32%;font-size:18cqw;line-height:.84;white-space:normal}#khung:not(.be) .the span.hai br{display:inline}
+#khung:not(.be) #hud .nutHoi{top:calc(var(--u)*126);width:calc(var(--u)*66);height:calc(var(--u)*66)}
+#khung:not(.be) #khay{top:calc(var(--u)*206);padding:0;gap:0}#khung:not(.be) #khay button{width:calc(var(--u)*98);height:calc(var(--u)*92);padding-bottom:calc(var(--u)*5)}#khung:not(.be) #khay img,#khung:not(.be) #nNang u{width:calc(var(--u)*52);height:calc(var(--u)*52)}#khung:not(.be) #khay button:has(.dai) img{width:calc(var(--u)*39);height:calc(var(--u)*39)}#khung:not(.be) #khay span{line-height:1;font-size:calc(var(--u)*20.5)}#khung:not(.be) #khay span.dai{font-size:calc(var(--u)*18);line-height:.88}
+#khung.song:not(.be) #khay{top:calc(var(--u)*290)}#khung.song:not(.be) #khay b{left:auto;right:calc(var(--u)*-8)}#khung.song:not(.be) #khay em{right:auto;left:calc(var(--u)*-10)}
+#khung:not(.be) #nhac{top:calc(var(--u)*122)}   /* thông báo nằm giữa hàng cá và biển tên ao, không che biển */
