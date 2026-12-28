@@ -103,3 +103,22 @@ background:none;border:calc(var(--u)*8) solid transparent;border-image:var(--nRo
 #nhac,#rNhac{padding:calc(var(--u)*7) calc(var(--u)*22) calc(var(--u)*9);line-height:1.12}
 /* máy còn giữ bản cũ của file js trong vài phút sau khi cập nhật thì không hiện hai hình chồng nhau */
 .nutCai svg,.nutHoi svg{display:none}
+
+/* ---------- điện thoại (#khung.be, khung ao thấp hơn 460px): chữ và nút to hơn, iPad không đổi ----------
+   Mọi cỡ tính theo --u, nên muốn phóng to cả một cụm thì đổi --u của cụm đó. */
+#khung.be{--u1:calc(var(--u)*1.12);--u2:calc(var(--u)*1.18);--u3:min(var(--u)*1.26,(var(--rong) - 2*max(var(--l),var(--p)))/1350);--uT:calc(var(--u)*1.18)}#khung.be.hep{--uT:calc(var(--u)*1.03)}
+.be :is(#tien,#nNghi,#muc,#nuoc,#troi,#vNut,#vieclam),.be #hud :is(.nutCai,.nutVe),.be #phu .nutVe{--u:var(--uT)}.be #khay,.be #hud .nutHoi{--u:var(--u2)}
+.be :is(#mo,#dsMan,#chon,#nuoi,#tDau)>:is(.nutCai,.nutVe,.nutHoi),.be :is(#rLui,#rVi,#rAo,#bang,#rThe,#kBang,#kChac,#rChon>div){--u:var(--u1)}
+.be #nBang{--u:var(--u3)}.be #phu .nutVe{left:calc(var(--l) + var(--u)*14);top:calc(var(--u)*315)}
+.be #hang{left:calc(var(--l) + var(--uT)*607)}.be .the{flex-basis:calc(var(--u)*128)}.be .the span{font-size:27cqw}.be .the b{font-size:31cqw}html[lang=en] .be .the span{font-size:20cqw;letter-spacing:-.02em}
+.be #khay{top:calc(var(--u)*192)}.be #khay button{width:calc(var(--u)*122);height:calc(var(--u)*102)}.be #khay img{width:calc(var(--u)*54);height:calc(var(--u)*54)}.be #khay button:has(.dai) img{width:calc(var(--u)*42);height:calc(var(--u)*42)}
+.be #khay span{font-size:calc(var(--u)*25.5);letter-spacing:-.01em;line-height:1.05}.be #khay span.dai{font-size:calc(var(--u)*23);line-height:.9}.be #khay b{font-size:calc(var(--u)*24)}.be #nNang u{width:calc(var(--u)*54);height:calc(var(--u)*54)}
+.be #hud .nutHoi{top:calc(var(--u)*198);right:calc(var(--p) + var(--u)*160)}
+.be #nhac{left:calc(var(--l) + var(--u)*470);right:calc(var(--p) + var(--u)*290);top:calc(var(--u)*236);font-size:calc(var(--u)*34)}
+.be #oMan{grid-template-columns:repeat(5,calc(var(--u)*266))}.be #oMan b{font-size:calc(var(--u)*58)}.be #oMan span{font-size:calc(var(--u)*34);line-height:1.05}.be #oMan em{font-size:calc(var(--u)*28)}
+.be #chon{gap:calc(var(--u)*7)}.be #cMo{font-size:calc(var(--u)*34)}.be #cBan{width:min(100% - var(--u)*30 - var(--l) - var(--p),var(--u)*1800)}.be #cBan button{height:calc(var(--u)*244);padding:0 calc(var(--u)*7)}.be #cBan img{width:calc(var(--u)*110);height:calc(var(--u)*88);margin-top:0}.be #cBan b{font-size:calc(var(--u)*32);line-height:1.05}.be #cBan span{font-size:calc(var(--u)*30);line-height:1.04}.be #cVao{height:calc(var(--u)*108)}
+.be #rKhay{top:calc(var(--u)*118)}.be #rKhay button{width:calc(var(--u)*142)}.be #rKhay span{font-size:calc(var(--u)*31);line-height:1}.be #rKhay img{height:calc(var(--u)*62)}.be #rThe.phai{right:calc(var(--p) + var(--u)*178)}
+.be #rBang>div{width:min(100% - var(--u)*110 - var(--l) - var(--p),var(--u)*1720)}.be #bLoi{font-size:calc(var(--u)*33)}.be .oCa canvas{height:calc(var(--u)*68)}.be .oCa b,.be .oCa u{font-size:calc(var(--u)*34);line-height:1.02}.be .oCa small{font-size:calc(var(--u)*28)}
+.be .dan .oCa canvas{height:calc(var(--u)*58)}.be .day .oCa canvas{height:calc(var(--u)*44)}.be .day .oCa b,.be .day .oCa u{font-size:calc(var(--u)*28)}
+.be #huongDan>div{width:min(100% - var(--u)*110 - var(--l) - var(--p),var(--u)*1740)}.be #gDs p{font-size:calc(var(--u)*37);line-height:1.14}.be #gDs b{font-size:calc(var(--u)*42);line-height:1.1}.be #gDau button{font-size:calc(var(--u)*36);min-height:calc(var(--u)*92)}
+.be #tDo b{font-size:calc(var(--u)*34)}.be #tDo i{font-size:calc(var(--u)*32)}.be #tVi small,.be #rVi small{font-size:calc(var(--u)*28)}.be #tGiai{font-size:calc(var(--u)*34);line-height:1.08}.be #tXem p{font-size:calc(var(--u)*34);line-height:1.12}

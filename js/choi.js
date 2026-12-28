@@ -8,9 +8,9 @@ const luu = { doc(k, d) { try { const v = localStorage.getItem('aonha.' + k); re
 function co() {
   if ((!$('hoiTen').hidden || !$('saoLuu').hidden) && innerWidth === rongCu) return;   // bàn phím đang mở làm màn hình co lại: giữ nguyên ao
   rongCu = innerWidth; const doc = innerHeight > innerWidth, w = doc ? innerHeight : innerWidth, h = doc ? innerWidth : innerHeight, tl = Math.max(4 / 3, Math.min(2.17, w / h)); let kw = w, kh = w / tl; if (kh > h) { kh = h; kw = h * tl; }
-  s = kh / 900; khung.style.width = kw + 'px'; khung.style.height = kh + 'px'; khung.classList.toggle('doc', xoay = doc); khung.classList.toggle('hep', tl < 1.75);   // máy đang dọc thì xoay cả ao nằm ngang
+  s = kh / 900; khung.style.width = kw + 'px'; khung.style.height = kh + 'px'; khung.classList.toggle('doc', xoay = doc); khung.classList.toggle('hep', tl < 1.75); khung.classList.toggle('be', kh < 460);   // máy đang dọc thì xoay cả ao nằm ngang; 'be' là màn hình điện thoại, chữ và nút to hơn (cuối giaodien.css)
   for (const o of [$('hoiTen'), $('saoLuu')]) { o.classList.toggle('doc', doc); o.style.width = doc ? w + 'px' : ''; o.style.height = doc ? h + 'px' : ''; o.style.left = doc ? h + 'px' : ''; }   // bảng nhập tên nằm ngang cùng chiều với ao
-  const r = document.documentElement.style; r.setProperty('--u', s + 'px');
+  const r = document.documentElement.style; r.setProperty('--u', s + 'px'); r.setProperty('--rong', kw + 'px');
   // tai thỏ: chỉ né phần khung chạm mép màn hình
   const lech = (w - kw) / 2; r.setProperty('--l', `max(0px, env(safe-area-inset-${doc ? 'top' : 'left'}) - ${lech}px)`); r.setProperty('--p', `max(0px, env(safe-area-inset-${doc ? 'bottom' : 'right'}) - ${lech}px)`);
   const moiW = Math.round(900 * tl); if (!g) W = moiW; else if (moiW !== g.W) doiRong(moiW);
@@ -22,7 +22,9 @@ function doiRong(w) { const k = w / g.W; g.ca.concat(g.cam, g.bot, g.ban, g.hop)
   g.cho.forEach(c => { if (c.ben) c.x += w - g.W; if (c.trung) c.trung.x = c.x; }); g.ban.forEach(b => { if (b.loai === 'E17') b.x = b.ben ? w - 316 : 186; }); g.W = W = w; }
 
 /* ---------- lời nhắc: hiện đúng lúc, mỗi điều một lần ---------- */
-function nhac(chu, giay, gap) { hangDoi.push({ chu, giay: giay || 5, gap }); if (gap) { hangDoi = hangDoi.filter(x => x.gap); nhacT = 0; } }
+/* bảng hướng dẫn chỉ tự hiện ở 3 màn đầu; từ màn 4 chỉ còn câu trả lời ngắn (dap) khi người chơi bấm mà chưa làm được */
+const MAN_NHAC = 3;
+function nhac(chu, giay, gap, dap) { if (!dap && g && g.man > MAN_NHAC) return; hangDoi.push({ chu, giay: giay || 5, gap }); if (gap) { hangDoi = hangDoi.filter(x => x.gap); nhacT = 0; } }
 function mot(k, chu, giay, gap) { if (daNhac[k]) return; daNhac[k] = 1; nhac(chu, giay, gap); }
 function chayNhac(dt) { nhacT -= dt; const n = $('nhac'); if (nhacT <= 0) { const q = hangDoi.shift(); if (q) { n.textContent = q.chu; n.className = 'co' + (q.gap ? ' gap' : ''); nhacT = q.giay; } else n.className = ''; } }
 
@@ -95,7 +97,7 @@ function dungHang() {
 }
 function theMoi(m) {
   const b = document.createElement('button'); b.className = 'the'; b.dataset.ma = m; b.innerHTML = `<img alt=""><span>${tenNgan(m)}</span><b></b>` + (L.CA[m] ? `<img class="ra" src="${Ve.hinh(L.CA[m].tien)}" alt="">` : ''); const h = $('hang'), sau = [...h.children].find(x => HANG.indexOf(x.dataset.ma) > HANG.indexOf(m)); h.insertBefore(b, sau || null);
-  b.addEventListener('click', () => { Am.mo(); if (nghi) return; if (!g.mo[m]) return nhac(Dich`${ten(m)}: nuôi đủ ${L.canMo(g, m)} cá lớn mới mua được.`, 2.5); if (!L.mua(g, m)) { const t = $('tien'); t.classList.remove('thieu'); void t.offsetWidth; t.classList.add('thieu'); nhac(ten(m) + ': ' + mota(m), 2.5); } });
+  b.addEventListener('click', () => { Am.mo(); if (nghi) return; if (!g.mo[m]) return nhac(Dich`${ten(m)}: nuôi đủ ${L.canMo(g, m)} cá lớn mới mua được.`, 2.5, 0, 1); if (!L.mua(g, m)) { const t = $('tien'); t.classList.remove('thieu'); void t.offsetWidth; t.classList.add('thieu'); nhac(ten(m) + ': ' + mota(m), 2.5); } });
 }
 const tenNgan = m => { const n = L.CA[m].ten.replace(/^Cá /, ''); return (n[0].toUpperCase() + n.slice(1)).replace(' ', '<br>'); };   // bỏ chữ Cá cho gọn; tên hai chữ thì mỗi chữ một dòng
 const bacKe = m => m === 'tia' ? L.TIA[g.tiaLv + 1] : L.AN[m][g.anLv[m] + 1];
@@ -149,7 +151,7 @@ function dungMoi() {                                   // cột nút bên phải
   const nut = (k, lop, anh, chu, gia, ten, bam) => { const b = document.createElement('button'); b.className = lop; b.dataset.k = k; b.setAttribute('aria-label', ten); b.innerHTML = `<img src="hinh/${anh}.webp" alt=""><span${chu.length > 9 ? ' class="dai"' : ''}>${chu}</span><b>${gia}</b>` + (k === 'moi' ? '<em hidden></em>' : ''); b.onclick = () => { Am.mo(); if (!nghi) bam(); }; h.append(b); return b; };
   const chon = k => () => { moi = k; dungMoi(); capNhat(); nhac(k === 'moi' ? Dich`${an.ten}: con nào cũng ăn được, mỗi lần ${an.gia} xu` : Dich`Chổi quét: chạm xuống nước để quét, mỗi nhát ${L.giaChoi(g)} xu`, 2.2); };
   nut('moi', 'an' + (moi === 'moi' ? ' chon' : ''), an.anh, Dich('Cho ăn'), an.gia, an.ten, chon('moi')).setAttribute('aria-pressed', moi === 'moi');
-  for (const k in L.THUOC) { const d = L.THUOC[k]; nut(k, 'thuoc ' + k, d.anh, d.nut, L.giaThuoc(g, k), d.ten, () => { if (!L.uong(g, k) && !g.thuoc[k]) nhac(Dich`${d.ten}: ${d.sp}, giá ${L.giaThuoc(g, k)} xu`, 3); xuLy(); capNhat(); }); }
+  for (const k in L.THUOC) { const d = L.THUOC[k]; nut(k, 'thuoc ' + k, d.anh, d.nut, L.giaThuoc(g, k), d.ten, () => { if (!L.uong(g, k) && !g.thuoc[k]) nhac(Dich`${d.ten}: ${d.sp}, giá ${L.giaThuoc(g, k)} xu`, 3, 0, 1); xuLy(); capNhat(); }); }
   nut('choi', 'cong' + (moi === 'choi' ? ' chon' : ''), L.CHOI.anh, Dich('Quét'), L.giaChoi(g), L.CHOI.ten, chon('choi')).setAttribute('aria-pressed', moi === 'choi');
 }
 /* ---------- bảng nâng cấp: ao đứng yên trong lúc xem ---------- */
@@ -179,16 +181,16 @@ function xuLy() {
       case 'mua': if (L.AN[e.ma]) dungMoi(); break;
       case 'hoaRong': mot('hoaRong', Dich('Cá vàng nuôi đủ 5 phút đã hoá rồng! Từ giờ nó nhả xu vàng.'), 6, 1); break;
       case 'thuoc': nhac(Dich`${L.THUOC[e.ma].ten}: ${L.THUOC[e.ma].sp}.`, 3); break;
-      case 'conThuoc': nhac(Dich`${L.THUOC[e.ma].ten} còn tác dụng ${Math.ceil(g.thuoc[e.ma])} giây nữa.`, 2); break;
+      case 'conThuoc': nhac(Dich`${L.THUOC[e.ma].ten} còn tác dụng ${Math.ceil(g.thuoc[e.ma])} giây nữa.`, 2, 0, 1); break;
       case 'deHop': mot('deHop', Dich('Ốc bươu đẻ hộp quà! Chạm vào hộp để mở.'), 5, 1); break;
       case 'deCa': mot('deCa', Dich('Cá vàng Mẹ vừa đẻ cá con. Nhớ cho cá bé ăn nhé.'), 5); break;
       case 'chich': mot('chich', Dich('Lươn chích điện! Quái đứng im 2,5 giây, phun nước lẹ lên.'), 5); break;
       case 'tha2': mot('tha2', Dich('Chuồn chuồn thả đồ ăn phụ bạn. Cá đông thì bạn vẫn phải cho ăn thêm.'), 5); break;
       case 'nhaTien': mot('nhaTien', Dich('Dộp nhả tiền! Mỗi lần một loại khác nhau, có khi ra vàng thỏi.'), 5); break;
-      case 'congKet': nhac(Dich('Màn này cống bị kẹt, dùng chổi quét nhé.'), 2.5); break;
+      case 'congKet': nhac(Dich('Màn này cống bị kẹt, dùng chổi quét nhé.'), 2.5, 0, 1); break;
       case 'an': mot('an', Dich('Cá ăn no sẽ lớn. Chỉ cá vàng lớn mới đẻ trứng vàng.'), 5); break;
       case 'doi': if (e.san) mot('doiSan', Dich('Cá bống tượng đói! Mua cá vàng bột thả xuống cho nó ăn.'), 5, 1); else mot('doi', Dich('Cá đói rồi! Cho ăn trước khi số đếm về 0, không thì cá chết.'), 5, 1); break;
-      case 'nuocTrong': nhac(Dich('Nước đang trong rồi, khỏi quét.'), 2); break;
+      case 'nuocTrong': nhac(Dich('Nước đang trong rồi, khỏi quét.'), 2, 0, 1); break;
       case 'duc': mot('duc', Dich('Nước đục: cá mau đói, lâu ra tiền. Lấy chổi quét hoặc mở cống.'), 5, 1); break;
       case 'qua': mot('qua', Dich('Đuổi được khách thì có quà! Chạm nhặt xu và ngọc nhé.'), 4, 1); break;
       case 'giuc': mot('giuc', Dich('Đây là trứng, chưa phải xu. Chạm để giục trứng nở nhanh hơn.'), 4); break;
@@ -208,8 +210,8 @@ function xuLy() {
       case 'met': nhac(e.ma === 'Q01' ? Dich('Chạm ba lần cho bầu kính nổi lên!') : Dich('Cụ mệt rồi. Rải thức ăn dụ cụ về phía cống, rồi chạm vào cống.'), 6, 1); break;
       case 'hoiSuc': nhac(L.DICH_TEN[e.ma] + Dich(' lại sức rồi, phun tiếp!'), 3, 1); break;
       case 'hangXom': nhac(Dich('Hàng xóm sang cho 40 xu mua thức ăn.'), 4); break;
-      case 'chat': nhac(Dich`Ao chật rồi, tối đa ${L.sucChua(g)} con.`, 2.5); break;
-      case 'chuaCong': nhac(Dich('Cống vừa mở, chờ ') + Math.ceil(g.cong) + Dich(' giây nữa.'), 2); break;
+      case 'chat': nhac(Dich`Ao chật rồi, tối đa ${L.sucChua(g)} con.`, 2.5, 0, 1); break;
+      case 'chuaCong': nhac(Dich('Cống vừa mở, chờ ') + Math.ceil(g.cong) + Dich(' giây nữa.'), 2, 0, 1); break;
       case 'quaiRut': nhac((e.het ? Dich('Hết giờ! ') : Dich('Đuổi không kịp! ')) + (e.so ? Dich`Quái ôm ${e.so} con cá bỏ đi.` : Dich('Quái bỏ đi.')), 4, 1); break;
       case 'matCa': nhac(Dich('Mất một con cá rồi. Lần sau phun sớm hơn nhé.'), 3); break;
       case 'thang': {
@@ -235,7 +237,7 @@ ao.addEventListener('pointerdown', e => {
   if (!L.timQuai(g, x, y) && L.giucTrung(g, x, y, Math.max(56, 28 / s))) return;
   if (g.quai.some(k => k.loai === 'Q02' && k.tt === 'met') && Math.hypot(x - g.congX, y - g.congY) < 105) { L.moCong(g); return; }
   if (L.chamKhach(g, x, y)) return;
-  if (L.timQuai(g, x, y, 0, 1)) { nhac(Dich('Nó chưa chạm nước, chờ nó xuống rồi hãy bắn.'), 2, 1); return; }
+  if (L.timQuai(g, x, y, 0, 1)) { nhac(Dich('Nó chưa chạm nước, chờ nó xuống rồi hãy bắn.'), 2, 1, 1); return; }
   if (Math.hypot(x - g.congX, y - g.congY) < 100) { L.moCong(g); return; }
   if (moi === 'choi') { if (y > 280) L.quet(g, x, y); return; }
   if (y > 215) L.thaMoi(g, x, Math.min(y, 640));

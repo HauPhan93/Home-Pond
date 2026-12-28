@@ -122,7 +122,7 @@ Ao nuôi riêng, lâu dài, không liên quan tới 20 màn. Luật ở `js/luat
 | Cá bống tượng | 42.000đ | 6 ngày | 6 ký | 16.000đ |  | Cẩm thạch |
 
 ## Cài đặt
-Khung, nút và biểu tượng nằm chung ở `js/giaodien.css` (nạp sau `kieu.css`): khung co giãn bằng `border-image` từ `hinh/n_*` (nút đỏ, xanh, rơm), `o_*` (ô vuông), `t_*` (nhãn gỗ), `k_bang` (bảng lớn), biểu tượng `hinh/i_*`. Tựa và nút viết hoa. Các hình này nạp sẵn trong `TEN` ở `js/ve.js`.
+Khung, nút và biểu tượng nằm chung ở `js/giaodien.css` (nạp sau `kieu.css`): khung co giãn bằng `border-image` từ `hinh/n_*` (nút đỏ, xanh, rơm), `o_*` (ô vuông), `t_*` (nhãn gỗ), `k_bang` (bảng lớn), biểu tượng `hinh/i_*`. Tựa và nút viết hoa. Các hình này nạp sẵn trong `TEN` ở `js/ve.js`. Khung ao thấp hơn 460px (điện thoại) có lớp `be`: chữ và nút to hơn, khai báo ở cuối file.
 
 Nút Cài đặt (hình bánh răng) nằm bên trái ở mọi màn hình (`js/caidat.js`). Đang chơi mà bấm thì ván tạm nghỉ và được lưu.
 
@@ -144,7 +144,7 @@ Mở game có mạng một lần, chờ khoảng một phút, máy sẽ lưu đ�
 | `js/khop.js` | Khớp chân, càng, tay máy, hàm và cách xoay người của quái và đồng đội |
 | `js/ve.js` | Vẽ ao, dáng bơi, chiều sâu, hiệu ứng |
 | `js/am.js` | Nhạc và tiếng động tạo bằng code |
-| `js/choi.js` | Tay chạm, giao diện, lời nhắc |
+| `js/choi.js` | Tay chạm, giao diện, lời nhắc (chỉ tự hiện ở 3 màn đầu, `MAN_NHAC`) |
 | `js/luatnuoi.js` | Luật ao nuôi riêng: loài, giá, cá hiếm, lớn theo giờ thật |
 | `js/nuoi.js` | Màn hình ao nuôi riêng |
 | `js/caidat.js` | Bảng Cài đặt |
