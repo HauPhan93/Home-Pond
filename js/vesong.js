@@ -190,7 +190,7 @@ function banMoi(b, dt) {
 function tim(x, y, r) { const c = K.c; c.save(); c.translate(x, y); c.beginPath(); c.moveTo(0, r); c.bezierCurveTo(-r * 2, -r * .4, -r * .9, -r * 1.5, 0, -r * .5); c.bezierCurveTo(r * .9, -r * 1.5, r * 2, -r * .4, 0, r); c.fillStyle = '#ef6a78'; c.strokeStyle = '#7a2430'; c.lineWidth = 3; c.stroke(); c.fill(); c.restore(); }
 function bao(g) {
   const c = K.c, T = K.T, b = g.bao, p = .5 + .5 * Math.sin(T * 9), x = (g.trai + g.W - g.le) / 2, y = 420, len = g.trieu[g.luot - 1] === 'L';
-  c.fillStyle = `rgba(200,54,31,${.75 + p * .25})`; c.beginPath(); c.arc(x, y, 62 + p * 6, 0, 7); c.fill(); c.lineWidth = 6; c.strokeStyle = '#fff4d8'; c.stroke(); chuVe(Math.ceil(b.t) + '', x, y + 32, 92, '#fff4d8'); chuVe(len ? Dich('Triều lên') : b.rong ? Dich('Nước ròng!') : Dich('Triều xuống'), x, y + 118, b.rong ? 58 : 46, len ? '#9fe8ff' : '#ffe0a8'); if (b.rong) chuVe(Dich('Quái bơi lẹ hơn, nhanh tay lên!'), x, y + 164, 36, '#fff4d8');
+  K.demNguoc(b.t, x, y); chuVe(len ? Dich('Triều lên') : b.rong ? Dich('Nước ròng!') : Dich('Triều xuống'), x, y + 118, b.rong ? 58 : 46, len ? '#9fe8ff' : '#ffe0a8'); if (b.rong) chuVe(Dich('Quái bơi lẹ hơn, nhanh tay lên!'), x, y + 164, 36, '#fff4d8');
 }
 /* ---------- sự kiện ---------- */
 const bun = (x, y, n) => { for (let i = 0; i < n; i++) dats.push({ x: x - 20 + Math.random() * 40, y: y + (Math.random() - .5) * 60, vx: -40 - Math.random() * 200, vy: -140 * Math.random(), t: 0, r: 4 + Math.random() * 8, m: ['#6b4423', '#8a5a30', '#4f3018'][i % 3] }); };

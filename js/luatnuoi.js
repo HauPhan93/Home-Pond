@@ -33,7 +33,8 @@ const HIEM = [null, { ten: 'Màu lạ', gia: 2, ky: 1 }, { ten: 'Vây đẹp', g
 const MAX_KY = 1.5;                                      // hên cỡ nào cũng không quá bấy nhiêu lần ký chuẩn
 const DO = 24 * GIO, SACH = .1;                           // quét xong thì bấy lâu ao mới dơ hẳn; ao sạch hẳn cá lớn nhanh thêm bấy nhiêu, ao dơ thì lớn như thường
 const SO_BAN = 6;                                        // mỗi ao thả tối đa mấy đồng đội
-const VUNG = { b01: 'C00', b06: 'C06', b07: 'C25', b08: 'C21', b12: 'C26', b09: 'C27', b13: 'C28', b10: 'C01', b14: 'C29', b11: 'C30', b21: 'C24' };   // loài hợp vùng của mỗi ao
+const VUNG = { b01: 'C00', b06: 'C06', b07: 'C25', b08: 'C21', b12: 'C26', b09: 'C27', b13: 'C28', b10: 'C01', b14: 'C29', b11: 'C30', b21: 'C24',
+  b22: 'C10', b23: 'C19', b24: 'C18', b25: 'C17', b26: 'C03', b27: 'C05', b28: 'C02', b29: 'C09' };   // loài hợp vùng của mỗi ao
 
 const kep = (v, a, b) => v < a ? a : v > b ? b : v;
 const tao = now => ({ ao: {}, lan: now, no: 0, id: 1, tang: 0, quet: now, ban: {} });   // ban: đồng đội thả cho đẹp ở mỗi ao, không ảnh hưởng gì tới cá

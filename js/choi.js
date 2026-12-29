@@ -20,7 +20,7 @@ function co() {
 // cột nút bên phải chiếm bao nhiêu thì đồ trong ao né bấy nhiêu, để tiền không trốn sau nút
 function doLe() { const k = $('khay'); if (!k.offsetWidth) return; Ve.leBien(g.song ? 9999 : k.offsetLeft / s - 34); if (g.song) { if (k.classList.contains('mo')) return; const t = Math.round((k.offsetLeft + k.offsetWidth) / s + 24); if (Math.abs(t - g.trai) > 1) SG.doRong(g, g.W, t); return; } g.le = Math.min(330, Math.max(190, Math.round(g.W - k.offsetLeft / s + 46))); }
 function doiRong(w) { if (g.song) { SG.doRong(g, w, g.trai); W = w; return; } const k = w / g.W; g.ca.concat(g.cam, g.bot, g.ban, g.hop).forEach(o => { o.x *= k; if (o.dx) o.dx *= k; }); g.quai.forEach(q => { q.x *= k; q.dich = null; });
-  g.cho.forEach(c => { if (c.ben) c.x += w - g.W; if (c.trung) c.trung.x = c.x; }); g.ban.forEach(b => { if (b.loai === 'E17') b.x = b.ben ? w - 316 : 186; }); g.W = W = w; }
+  g.cho.forEach(c => { if (c.ben) c.x += w - g.W; if (c.trung) c.trung.x = c.x; }); g.ban.forEach(b => { if (b.loai === 'E17') b.x = b.ben ? w - 241 : 120; }); g.W = W = w; }
 
 /* ---------- lời nhắc: hiện đúng lúc, mỗi điều một lần ---------- */
 /* bảng hướng dẫn chỉ tự hiện ở 3 màn đầu; từ màn 4 chỉ còn câu trả lời ngắn (dap) khi người chơi bấm mà chưa làm được */
@@ -33,7 +33,7 @@ function chayNhac(dt) { nhacT -= dt; const n = $('nhac'); if (nhacT <= 0) { cons
 let henCanh = 0;
 function canhBao() {                                   // không nói là quái nào: người chơi phải tự nhìn mà ứng phó
   giauCanh(); void khung.offsetWidth;                  // bật lại từ đầu nếu hai quái tới sát nhau
-  $('canh').hidden = false; khung.classList.add('giat'); Am.keu('canh'); if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
+  $('canh').classList.toggle('song', !!(g && g.song)); $('canh').style.left = g && g.song ? (g.trai + g.W - g.le) / 2 / g.W * 100 + '%' : ''; $('canh').hidden = false; khung.classList.add('giat'); Am.keu('canh'); if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
   henCanh = setTimeout(giauCanh, 2600);
 }
 function giauCanh() { clearTimeout(henCanh); $('canh').hidden = true; khung.classList.remove('giat'); }
@@ -54,9 +54,9 @@ $('fTen').addEventListener('submit', e => { e.preventDefault(); ten_ = sachTen($
 $('boTen').onclick = dongTen;
 
 /* ---------- tiệm ao: tiền bán cá dư đem mua cảnh ao mới, mua rồi thì đổi qua đổi lại thoải mái ---------- */
-const VND = n => Math.round(n).toLocaleString(Dich.vung) + 'đ';
+const VND = n => Math.round(n).toLocaleString(Dich.vung) + '\u00a0Q', QUAN = n => VND(n) + 'uan';   // tiền ngoài màn chơi: tổng ngân lượng ghi Quan, giá cả ghi Q; trong màn chơi là xu
 let vi = Math.max(0, +luu.doc('vi', 0) || 0), aoCo = ['b01', ...[].concat(luu.doc('aoCo', [])).filter(m => m !== 'b01' && L.AO[m])], aoNay = luu.doc('aoNay', 'b01'); if (!aoCo.includes(aoNay)) aoNay = 'b01';
-const VUNG = { b01: [2, 9, 7, 21, 40, 114], b06: [13, 37, 8.3, 27, 56, 113], b07: [17.3, 16, 9.5, 24, 58, 110], b08: [21.3, 52, 11.3, 38, 50, 109], b12: [35, 4, 13.6, 46, 45, 107], b09: [46, 37, 12, 56, 56, 103], b13: [53.2, 8, 12.8, 43, 52, 104], b10: [68, 9, 12.2, 30, 50, 111], b14: [67.6, 55, 13.6, 42, 50, 94], b11: [80, 10, 20, 84, 46, 96], b21: [1.2, 55, 10.6, 38, 52, 104] };   // chỗ mỗi ao trên bản đồ dài (phần trăm) và chỗ đặt nhãn, xếp từ bé tới to
+const VUNG = { b01: [0.31, 16.93, 3.87, 27.34, 59.46, 124.76], b06: [5.44, 18.23, 4.4, 33.85, 42.86, 118.46], b08: [9.32, 52.08, 5.03, 40.36, -26.04, 77.42], b22: [14.66, 52.08, 4.4, 36.46, 47.62, 91.79], b21: [19.16, 39.06, 3.87, 31.25, 54.05, 146.67], b23: [24.81, 37.76, 3.66, 40.36, 43.71, 118.39], b12: [28.48, 39.06, 3.87, 27.34, 45.95, 124.76], b24: [29.84, 13.02, 5.03, 27.34, 93.75, 171.43], b13: [38.74, 18.23, 2.93, 28.65, 0.0, 124.55], b25: [41.77, 15.62, 5.44, 36.46, 123.46, 76.79], b14: [43.55, 55.99, 4.19, 32.55, -29.5, 68.8], b09: [49.62, 45.57, 4.61, 41.67, 45.45, 106.25], b11: [54.12, 32.55, 6.7, 55.99, 63.75, -10.93], b26: [61.87, 19.53, 5.23, 67.71, 78.8, 105.77], b27: [66.58, 10.42, 5.86, 39.06, 50.71, 112.67], b10: [68.47, 65.1, 4.29, 24.74, 129.02, 47.37], b07: [75.17, 44.27, 4.19, 26.04, 52.5, -12.0], b28: [80.51, 50.78, 5.23, 37.76, 79.0, 107.59], b29: [88.78, 9.11, 11.1, 83.33, 1.89, 96.88] };   // chỗ mỗi ao trên bản đồ dài (phần trăm) và chỗ đặt nhãn, xếp từ bé tới to
 function moTiem() { Am.mo(); $('tiem').hidden = false; $('tXem').hidden = true; dungTiem(); denAo(aoNay); }
 /* bản đồ ao dài hơn màn hình: kéo tay, lăn chuột hoặc bấm mũi tên để xem tiếp. Tự cuộn vì máy cầm dọc thì cả khung đang xoay ngang */
 const cuon = $('tCuon'); let keoDo = null, daKeo = 0, traiDo = 0, henDo = 0;
@@ -74,9 +74,9 @@ cuon.addEventListener('scroll', () => { if (Math.abs(cuon.scrollLeft - traiDo) >
 for (const [i, d] of [['tTrai', -1], ['tPhai', 1]]) $(i).onclick = () => { Am.keu('nhat'); truotDo(traiDo + d * cuon.clientWidth * .7); };
 addEventListener('resize', () => { if (!$('tiem').hidden) datDo(traiDo); });
 function dungTiem() {
-  $('soVi').textContent = VND(vi); $('tGiai').textContent = Dich`Mỗi ao nuôi được ${LuatNuoi.SUC} con cá riêng của bạn. Qua màn, cá dư bán ${VND(L.GIA_KY)} một ký.`; const h = $('tDo'); h.textContent = '';
+  $('soVi').textContent = QUAN(vi); $('tGiai').textContent = Dich`Mỗi ao nuôi được ${LuatNuoi.SUC} con cá. Cá dư bán ${VND(L.GIA_KY)}/ký.`; const h = $('tDo'); h.textContent = '';
   for (const m in VUNG) { const a = L.AO[m], [x, y, w, k, nx, ny] = VUNG[m], co = aoCo.includes(m), b = document.createElement('button'); b.dataset.ma = m; b.className = m === aoNay ? 'nay' : co ? 'co' : !a.qua && vi >= a.gia ? 'du' : ''; b.style.cssText = `left:${x}%;top:${y}%;width:${w}%;height:${k}%`;
-    b.innerHTML = `${a.qua ? `<img src="${Ve.hinh('u11')}" alt="">` : ''}<span style="left:${nx}%;top:${ny}%"><b>${a.ten}</b><i>${m === aoNay ? Dich('Đang ở') : a.qua ? co ? Dich('Quà của bạn') : Dich('Quà tặng') : co ? Dich('Đã mua') : VND(a.gia)}</i></span>`; b.onclick = () => xemAo(m); h.append(b); }
+    b.innerHTML = `<span style="left:${nx}%;top:${ny}%"><b>${a.ten}</b><i>${m === aoNay ? Dich('Đang ở') : a.qua ? co ? Dich('Quà của bạn') : Dich('Quà tặng') : co ? Dich('Đã mua') : VND(a.gia)}</i></span>`; b.onclick = () => xemAo(m); h.append(b); }
 }
 const tenCa = l => (LuatNuoi.CA[l].ten ? LuatNuoi.CA[l] : L.CA[l]).ten;
 function xemAo(m) {
@@ -86,6 +86,7 @@ function xemAo(m) {
   n.onclick = () => { if (!aoCo.includes(m)) { if (a.qua || vi < a.gia) return; vi -= a.gia; aoCo.push(m); luu.ghi('vi', vi); luu.ghi('aoCo', aoCo); Am.keu('lon'); } else Am.keu('nhat'); aoNay = m; luu.ghi('aoNay', m); Ve.datAo(m); o.hidden = true; dungTiem(); };
 }
 for (const b of document.querySelectorAll('.tiem')) b.onclick = moTiem;
+$('tCa').onclick = () => { Am.keu('nhat'); $('tCaCho').hidden = false; }; $('tCaCho').onclick = () => { Am.keu('nhat'); $('tCaCho').hidden = true; };   // Tiệm cá: mới có nút, bên trong thiết kế sau
 const dongThe = () => { $('tXem').hidden = true; Am.vung(aoNay); };                      // mở thẻ ao nào thì nghe thử nhạc vùng đó, đóng thẻ thì về nhạc ao đang ở
 $('tDong').onclick = () => { $('tiem').hidden = true; Nuoi.veLai(); }; $('xLui').onclick = dongThe; $('tXem').onclick = e => { if (e.target === $('tXem')) dongThe(); };
 
@@ -398,7 +399,7 @@ function lap(t) {
   if (!nghi || khung_ % 6 === 0) Ve.ve(g, nghi ? 0 : di); if (nghi) khung_++;
 }
 /* cửa cho ao riêng (nuoi.js) dùng chung ví tiền, ao đã mua và bảng thông báo */
-window.Choi = { get songDaMo() { return songMo() && !!sl.bao; }, get banSong() { return sl.ban; }, get thayRong() { return thayRong; }, hoiTen, veNha: () => veNha(), tamNghi, get ten() { return ten_; }, tiengNut: () => tiengNut(), get tietPin() { return tietPin; }, set tietPin(v) { tietPin = !!v; luu.ghi('tietPin', v ? 1 : 0); Ve.gon(tietPin); net = dem_ = tong = goc_ = 0; co(); }, luu, VND, bang, diem, co, moTiem, moChon, get W() { return W; }, get s() { return s; }, get vi() { return vi; }, set vi(v) { vi = Math.max(0, Math.round(v)); luu.ghi('vi', vi); }, get aoCo() { return aoCo; }, get aoNay() { return aoNay; }, set aoNay(m) { aoNay = m; luu.ghi('aoNay', m); },
+window.Choi = { get songDaMo() { return songMo() && !!sl.bao; }, get banSong() { return sl.ban; }, get thayRong() { return thayRong; }, hoiTen, veNha: () => veNha(), tamNghi, get ten() { return ten_; }, tiengNut: () => tiengNut(), get tietPin() { return tietPin; }, set tietPin(v) { tietPin = !!v; luu.ghi('tietPin', v ? 1 : 0); Ve.gon(tietPin); net = dem_ = tong = goc_ = 0; co(); }, luu, VND, QUAN, bang, diem, co, moTiem, moChon, get W() { return W; }, get s() { return s; }, get vi() { return vi; }, set vi(v) { vi = Math.max(0, Math.round(v)); luu.ghi('vi', vi); }, get aoCo() { return aoCo; }, get aoNay() { return aoNay; }, set aoNay(m) { aoNay = m; luu.ghi('aoNay', m); },
   roiMan() { luuVan(); g = null; song = 0; khung.classList.remove('song'); nghi = true; giauCanh(); $('hud').hidden = true; return true; } };   // ván đang chơi dở vẫn được lưu
 const tiengNut = () => { $('nTieng').textContent = Am.on ? Dich('Tiếng: bật') : Dich('Tiếng: tắt'); };
 $('nTieng').onclick = () => { Am.doi(); tiengNut(); }; tiengNut();
@@ -414,5 +415,5 @@ hienTen(); if (aoNay !== 'b01') Ve.datAo(aoNay);
 Ve.nap(() => { $('nChoi').disabled = false; $('nChoi').firstChild.textContent = choiCu ? Dich('Chơi tiếp') : Dich('Thả cá'); sanSang = true; hienDau(); requestAnimationFrame(lap); }, p => { $('nChoi').firstChild.textContent = Dich('Đào ao ') + Math.round(p * 100) + '%'; });
 /* tải ngầm bản đồ Tiệm ao và những hình chưa lưu: chỉ lúc không ở trong màn chơi, vào màn thì ngưng cho máy rảnh tay */
 let tho = null, dangTai = false, banDo = 0; try { if (/^https?:$/.test(location.protocol)) { navigator.serviceWorker.register('sw.js').catch(() => {}); navigator.serviceWorker.ready.then(r => { tho = r; }); } } catch (e) {}
-setInterval(() => { if (!sanSang) return; const ranh = !g || nghi; if (ranh && !banDo) { banDo = new Image(); banDo.src = 'hinh/u10.webp'; } if (tho && tho.active && ranh !== dangTai) { dangTai = ranh; tho.active.postMessage(ranh ? 'luuHet' : 'dung'); } }, 3000);
+setInterval(() => { if (!sanSang) return; const ranh = !g || nghi; if (ranh && !banDo) { banDo = new Image(); banDo.src = 'hinh/td1.webp'; } if (tho && tho.active && ranh !== dangTai) { dangTai = ranh; tho.active.postMessage(ranh ? 'luuHet' : 'dung'); } }, 3000);
 })();

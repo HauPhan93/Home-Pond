@@ -36,7 +36,7 @@ function boi(v, dt) {
   if (Math.abs(v.vx) > 7) v.huong = v.vx > 0 ? 1 : -1;
 }
 /* đồng đội ở ao riêng: chỉ đi dạo cho vui mắt, mỗi bạn một nhịp riêng; không dùng luật đánh quái, nhặt tiền của màn chơi */
-const NEO = { E17: 186, E02: 292, E03: .3, E18: .64 }, CAO = { E17: 600, E06: L.MAT - 34, E02: 262, E08: 520, E00: 560, E19: 226, E20: 500, E07: 690 }, DAO = { E08: [.19, 110, .31, 110], E00: [.1, 70, .17, 70], E07: [.13, 90, .21, 60], E20: [.15, 120, .23, 90], E19: [.21, 130, .5, 26], E06: [.12, 45, 0, 0], E01: [.09, 55, 0, 0], E04: [.11, 45, 0, 0], E09: [.08, 60, 0, 0] };
+const NEO = { E17: 120, E02: 150, E03: .3, E18: .64 }, CAO = { E17: 600, E06: L.MAT - 34, E02: 262, E08: 520, E00: 560, E19: 226, E20: 500, E07: 690 }, DAO = { E08: [.19, 110, .31, 110], E00: [.1, 70, .17, 70], E07: [.13, 90, .21, 60], E20: [.15, 120, .23, 90], E19: [.21, 130, .5, 26], E06: [.12, 45, 0, 0], E01: [.09, 55, 0, 0], E04: [.11, 45, 0, 0], E09: [.08, 60, 0, 0] };
 const cuaAo = () => (n.ban[ao()] || []).filter(m => L.BAN[m]), choDi = (b, t) => { const d = DAO[b.loai], k = b.id * 1.9; return [g.W * (.46 + .3 * Math.sin(t * d[0] + k)), (CAO[b.loai] || L.DAY - 6) + d[3] * Math.sin(t * d[2] + k)]; };
 function xepBan() {
   const ds = cuaAo(); g.ban = g.ban.filter(b => ds.includes(b.loai));
@@ -45,7 +45,7 @@ function xepBan() {
 function den(o, x, y, v, dt) { const ex = x - o.x, ey = y - o.y, d = Math.hypot(ex, ey) || 1, m = Math.min(d, v * dt); o.x += ex / d * m; o.y += ey / d * m; if (Math.abs(ex) > 8 || Math.abs(ex / d * m) > 12 * dt) o.huong = ex > 0 ? 1 : -1; }
 function dao(b, dt) {
   const m = b.loai; b.lam = Math.max(0, b.lam - dt); if ((b.cho -= dt) < 0) { b.cho = 7 + R() * 9; if (m === 'E18' || m === 'E02' || m === 'E04') b.lam = m === 'E18' ? 1 : .4; }
-  if (m === 'E17') { b.x = NEO.E17; den(b, b.x, 560 + 100 * Math.sin(g.t * .14), 60, dt); } else if (DAO[m]) { const [x, y] = choDi(b, g.t); den(b, x, y, DAO[m][1], dt); } else if (m === 'E02') L.nhayLa(g, b, dt); else L.nhayDay(g, b, dt);
+  if (m === 'E17' && g.sen === false) { b.y = L.DAY - 10; den(b, 330 + 110 * Math.sin(g.t * .05), L.DAY - 10, 60, dt); } else if (m === 'E17') { b.x = NEO.E17; den(b, b.x, 560 + 100 * Math.sin(g.t * .14), 60, dt); } else if (DAO[m]) { const [x, y] = choDi(b, g.t); den(b, x, y, DAO[m][1], dt); } else if (m === 'E02') L.nhayLa(g, b, dt); else L.nhayDay(g, b, dt);
   if (b.dan) b.dan.forEach((t, i) => { t.lam = Math.max(0, t.lam - dt); den(t, b.x + (i % 3 - 1) * 78 - b.huong * (i >> 1) * 12, b.y + ((i >> 1) - 1) * 46 + 8 * Math.sin(g.t * 1.6 + i), 150, dt); });
 }
 function khung(dt) {
@@ -69,7 +69,7 @@ function troi(vang) {
 /* ---------- thanh trên và cột nút ---------- */
 function capNhat() {
   const no = N.conNo(n, Date.now()), d = dan(), du = N.duKy(n, ao()).length, hai = K.aoCo.length > 1;
-  $('rTien').textContent = VND(K.vi); $('rTen').textContent = L.AO[ao()].ten; $('rSo').textContent = `${d.length}/${N.SUC}`; $('rTruoc').hidden = $('rSau').hidden = !hai;
+  $('rTien').textContent = K.QUAN(K.vi); $('rTen').textContent = L.AO[ao()].ten; $('rSo').textContent = `${d.length}/${N.SUC}`; $('rTruoc').hidden = $('rSau').hidden = !hai;
   $('rAn').classList.toggle('goi', !no && d.length > 0);
   { const s = N.sach(n, Date.now()); if (g) g.trong = 52 + 48 * s; $('rQuet').querySelector('u').style.transform = `scaleX(${s})`; $('rQuet').classList.toggle('goi', !s && d.length > 0); $('rQuet').setAttribute('aria-label', Dich`Quét ao, đang sạch ${Math.round(s * 100)}%`); }
   { const e = $('rXem').querySelector('em'); e.hidden = !du; e.textContent = du; } if (hoan && Date.now() > hoan.het) hoan = null; $('rHoan').hidden = !hoan; if (chon) veThe(); if (!$('rBang').hidden && $('rBang').dataset.kieu === 'dan') hinhDan();

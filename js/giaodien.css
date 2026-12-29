@@ -95,7 +95,7 @@ background:none;border:calc(var(--u)*8) solid transparent;border-image:var(--nRo
 #dsMan h2,#cDau h2{color:#ffe9b8;text-transform:uppercase;letter-spacing:.03em;font-size:calc(var(--u)*54);-webkit-text-stroke:calc(var(--u)*7) var(--vien);paint-order:stroke fill}
 #cMo{color:#fff4d8}#cVao{width:calc(var(--u)*350);height:calc(var(--u)*118)}
 #tDau{background:linear-gradient(#6f431c,#5a3417);border:0;box-shadow:inset 0 calc(var(--u)*-6) 0 #d9b064,inset 0 calc(var(--u)*-9) 0 var(--vien),0 calc(var(--u)*3) 0 var(--vien);padding-bottom:calc(var(--u)*6);position:relative}#tXem{z-index:2}
-#canh{background:none;border:calc(var(--u)*10) solid transparent;border-image:var(--nDo)/calc(var(--u)*70)}
+#canh{top:calc(var(--u)*245);width:calc(var(--u)*290);height:calc(var(--u)*290);margin-left:calc(var(--u)*-145);background:none}#canh b{width:calc(var(--u)*90);height:calc(var(--u)*212);font-size:0;-webkit-text-stroke:0;background:url(../hinh/canh.webp) center/contain no-repeat}#canh.song{top:calc(var(--u)*268);width:calc(var(--u)*222);height:calc(var(--u)*222);margin-left:calc(var(--u)*-111)}#canh.song b{height:calc(var(--u)*162)}
 #troi{padding:0 calc(var(--u)*11) 0 calc(var(--u)*6)}
 .oCa span{gap:calc(var(--u)*6)}.oCa small{font-size:calc(var(--u)*20);letter-spacing:-.01em}
 #tDo span{padding:calc(var(--u)*4) calc(var(--u)*13) calc(var(--u)*6)}
@@ -218,3 +218,4 @@ html #khung:not(.be) .the span.dai{font-size:20cqw;letter-spacing:-.02em}html #k
 #khung:not(.be) #khay{top:calc(var(--u)*206);padding:0;gap:0}#khung:not(.be) #khay button{width:calc(var(--u)*98);height:calc(var(--u)*92);padding-bottom:calc(var(--u)*5)}#khung:not(.be) #khay img,#khung:not(.be) #nNang u{width:calc(var(--u)*52);height:calc(var(--u)*52)}#khung:not(.be) #khay button:has(.dai) img{width:calc(var(--u)*39);height:calc(var(--u)*39)}#khung:not(.be) #khay span{line-height:1;font-size:calc(var(--u)*20.5)}#khung:not(.be) #khay span.dai{font-size:calc(var(--u)*18);line-height:.88}
 #khung.song:not(.be) #khay{top:calc(var(--u)*290)}#khung.song:not(.be) #khay b{left:auto;right:calc(var(--u)*-8)}#khung.song:not(.be) #khay em{right:auto;left:calc(var(--u)*-10)}
 /* thông báo nằm ngay dưới chân biển tên ao, không che biển: choi.js đặt chỗ theo Ve.chanBien */
+#khung:not(.be) #bDs:not(.dan) .oCa span{gap:calc(var(--u)*4)}#khung:not(.be) #bDs:not(.dan) .oCa u{font-size:calc(var(--u)*26)}#khung:not(.be) #bDs:not(.dan) .oCa i{font-size:calc(var(--u)*23)}#khung:not(.be) .oCa small{font-size:calc(var(--u)*18)}

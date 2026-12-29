@@ -179,15 +179,23 @@ const GIA_KY = 8000;
 const AO = {
   b01: { ten: 'Ao Nhà', gia: 0, sp: 'Ao sau nhà, bụi tre và chòi lá.' },
   b06: { ten: 'Ao Đình', gia: 1e6, sp: 'Mái đình cổ, lá đa rơi lả tả xuống nước.' },
-  b07: { ten: 'Ao Vùng Cao', gia: 9168800, sp: 'Ruộng bậc thang trong sương, máng tre chảy róc rách.' },
-  b08: { ten: 'Đìa Miền Tây', gia: 12225100, sp: 'Cầu tre, bông điên điển đong đưa trong nắng chiều.' },
-  b12: { ten: 'Ao Tây Nguyên', gia: 16300100, sp: 'Ao dưới chân thác lớn, bên nhà rông mái cao và dàn cồng chiêng.' },
-  b09: { ten: 'Đầm Phá', gia: 21733500, sp: 'Nhà sàn, vó cất cá, cò bay ngang trời.' },
-  b13: { ten: 'Ao Tháp Chăm', gia: 28978000, sp: 'Tháp gạch đỏ, đồi cát vàng, hoa giấy và gốm Chăm lúc chiều về.' },
-  b10: { ten: 'Ao Hội Làng', gia: 38637400, sp: 'Cờ hội phất phới, cánh sen trôi, đèn sáng khi đêm về.' },
-  b14: { ten: 'Ao Phố Hội', gia: 51516500, sp: 'Nhà cổ tường vàng, chùa Cầu, đèn lồng sáng rực khi đêm về.' },
+  b07: { ten: 'Ao Vùng Cao', gia: 1336300, sp: 'Ruộng bậc thang trong sương, máng tre chảy róc rách.' },
+  b08: { ten: 'Đìa Miền Tây', gia: 2375700, sp: 'Cầu tre, bông điên điển đong đưa trong nắng chiều.' },
+  b12: { ten: 'Ao Tây Nguyên', gia: 4223500, sp: 'Ao dưới chân thác lớn, bên nhà rông mái cao và dàn cồng chiêng.' },
+  b09: { ten: 'Đầm Phá', gia: 7508500, sp: 'Nhà sàn, vó cất cá, cò bay ngang trời.' },
+  b13: { ten: 'Ao Tháp Chăm', gia: 13348400, sp: 'Tháp gạch đỏ, đồi cát vàng, hoa giấy và gốm Chăm lúc chiều về.' },
+  b10: { ten: 'Ao Hội Làng', gia: 23730500, sp: 'Cờ hội phất phới, cánh sen trôi, đèn sáng khi đêm về.' },
+  b14: { ten: 'Ao Phố Hội', gia: 42187500, sp: 'Nhà cổ tường vàng, chùa Cầu, đèn lồng sáng rực khi đêm về.' },
   b21: { ten: 'Ao Cửa Sông', gia: 68688689, qua: 1, sp: 'Rừng đước, nhà sàn và ghe nằm nghỉ bên cửa sông bình yên.' },   // quà cho ai qua đủ 12 màn cửa sông, không bán
-  b11: { ten: 'Ao Cung Đình Huế', gia: 68688688, sp: 'Điện ngói vàng, Kỳ Đài, cầu đá trắng. Vua cùng các quan văn, quan võ dạo quanh hồ.' },
+  b22: { ten: 'Ao Chợ Nổi', gia: 1781800, sp: 'Ghe chở đầy trái cây, cây bẹo treo cao, hẹn nhau từ tờ mờ sáng.' },
+  b23: { ten: 'Ao Núi Bà Đen', gia: 3167600, sp: 'Núi xanh soi bóng nước, hàng cao su thẳng tắp quanh bờ.' },
+  b24: { ten: 'Hồ Đà Lạt', gia: 5631400, sp: 'Rừng thông trong sương, mai anh đào nở hồng quanh hồ.' },
+  b25: { ten: 'Ao Gành Đá Đĩa', gia: 10011300, sp: 'Cột đá đen xếp như tổ ong, sóng biển vỗ trắng xoá.' },
+  b26: { ten: 'Ao Phong Nha', gia: 17797900, sp: 'Sông xanh chảy ra từ miệng hang đầy thạch nhũ.' },
+  b27: { ten: 'Ao Tràng An', gia: 31640600, sp: 'Thuyền nan len giữa núi đá, thuỷ đình nằm giữa hồ.' },
+  b28: { ten: 'Ao Ba Bể', gia: 56250000, sp: 'Hồ trên núi xanh thẳm, nhà sàn và thuyền độc mộc.' },
+  b29: { ten: 'Ao Vịnh Hạ Long', gia: 100000000, sp: 'Ngàn đảo đá giữa biển ngọc, thuyền buồm nâu trong nắng sớm.' },
+  b11: { ten: 'Ao Cung Đình Huế', gia: 75000000, sp: 'Điện ngói vàng, Kỳ Đài, cầu đá trắng. Vua cùng các quan văn, quan võ dạo quanh hồ.' },
 };
 const mocSao = g => g.mocSao || SAO[kepMan(g.man) - 1];   // mốc sao ghi theo ván, đổi SAO không làm đổi ván đang chơi dở
 const kyDu = g => Math.max(0, Math.round((kyCa(g) - mocSao(g)[1]) * 10) / 10);
@@ -252,9 +260,9 @@ function xepDot(g) {
   }
   return d;
 }
-const ocX = (g, ben) => g.song ? g.trai + 86 : ben ? g.W - 316 : 186, echX = g => g.song ? g.trai + 192 : 292;   // ốc bám cuống sen, ếch ngồi lá sen
+const ocX = (g, ben) => g.song ? g.trai + 112 : ben ? g.W - 241 : 120, echX = g => g.song ? g.trai + 142 : 150;   // ốc bám cuống sen, ếch ngồi lá sen
 function themBan(g, ma, i) {
-  const x = ma === 'E17' ? ocX(g, 0) : ma === 'E02' ? echX(g) : NG(g, [.3, .5, .7, .15][i]), y = { E17: 700, E06: MAT - 34, E02: 262, E08: 520, E00: 540, E19: 226, E20: 520 }[ma] || DAY - 6;
+  const x = ma === 'E17' ? ocX(g, 0) : ma === 'E02' ? echX(g) : NG(g, [.3, .5, .7, .15][i]), y = { E17: g.song ? 700 : 500, E06: MAT - 34, E02: 262, E08: 520, E00: 540, E19: 226, E20: 520 }[ma] || DAY - 6;
   g.ban.push({ id: g.id++, loai: ma, x, y, cho: { E00: 20, E18: 15 }[ma] || 0, qua: 45, huong: 1, ben: 0, lam: 0, dan: ma === 'E20' ? Array.from({ length: DAN.so }, (_, j) => ({ x: x - 40 + j % 3 * 40, y: y + (j >> 1) * 30, huong: 1, kep: j * .4, lam: 0 })) : undefined });
 }
 
@@ -653,39 +661,42 @@ function danLimKim(g, b, dt) {
 /* trai và dộp nhảy từng cú dọc đáy ao, bạn ếch nhảy giữa các lá sen. b.p: đang ở phần nào của cú nhảy (0 là đang ngồi), b.ngoi: còn ngồi mấy giây, b.vua: chạm đất được mấy giây.
    Chỗ đứng nhớ theo phần của ao chứ không theo điểm ảnh, xoay máy không bị lệch. Ngẫu nhiên lấy theo giờ của ván, không đụng tới số ngẫu nhiên của luật chơi */
 const ngau = (g, b, i) => { const q = Math.sin(g.t * 12.9898 + b.id * 78.233 + (i || 0) * 37.7) * 43758.5453; return q - Math.floor(q); };
-const CU_NHAY = { E03: { dai: 125, cao: 88, lau: .74 }, E18: { dai: 100, cao: 108, lau: .7 } };
+const CU_NHAY = { E03: { dai: 125, cao: 88, lau: .74 }, E18: { dai: 100, cao: 108, lau: .7 }, E02: { dai: 170, cao: 130, lau: .66, ha: 40 } };   // ha: ếch cao hơn trai, dộp nên nhích lên cho chân chạm đáy
 function nhayDay(g, b, dt) {
   const V = CU_NHAY[b.loai], a = TR(g) + (g.song ? 110 : 250), z = g.song ? PH(g) - 110 : g.W - (g.le || 230) - 20, X = u => a + u * (z - a);
   if (b.u === undefined) { b.u = b.u1 = kep((b.x - a) / (z - a), 0, 1); b.huong = b.loai === 'E18' ? -1 : 1; b.p = 0; b.con = 3; b.ngoi = 1.5 + 2 * ngau(g, b); b.vua = 9; }
   b.vua += dt;
   if (b.p > 0) {
     b.p += dt / (V.lau * (b.cao > V.cao * 1.3 ? 1.25 : 1));
-    if (b.p < 1) { b.x = X(b.u + (b.u1 - b.u) * b.p); b.y = DAY - 6 - b.cao * 4 * b.p * (1 - b.p); return; }
+    if (b.p < 1) { b.x = X(b.u + (b.u1 - b.u) * b.p); b.y = DAY - 6 - (V.ha || 0) - b.cao * 4 * b.p * (1 - b.p); return; }
     b.p = 0; b.u = b.u1; b.vua = 0; b.con--;
-    if (b.con <= 0 && g.ban.some(o => o !== b && CU_NHAY[o.loai] && Math.abs(o.x - X(b.u)) < 120)) b.con = 1;   // đừng đậu chồng lên nhau
+    if (b.con <= 0 && g.ban.some(o => o !== b && CU_NHAY[o.loai] && o.y > DAY - 200 && Math.abs(o.x - X(b.u)) < 120)) b.con = 1;   // đừng đậu chồng lên nhau
     b.ngoi = b.con > 0 ? .26 : 2.6 + 3.4 * ngau(g, b);
   }
-  b.x = X(b.u); b.y = DAY - 6; if (b.lam > 0 || (b.ngoi -= dt) > 0) return;
+  b.x = X(b.u); b.y = DAY - 6 - (V.ha || 0); if (b.lam > 0 || (b.ngoi -= dt) > 0) return;
   if (b.con <= 0) { b.con = 2 + Math.floor(ngau(g, b, 1) * 4); if (ngau(g, b, 2) < .3) b.huong = -b.huong; }
   const d = V.dai * (.8 + .5 * ngau(g, b, 3)) / (z - a); if (b.u + b.huong * d > 1) b.huong = -1; else if (b.u + b.huong * d < 0) b.huong = 1;
   b.u1 = kep(b.u + b.huong * d, 0, 1); b.cao = V.cao * (ngau(g, b, 4) < .22 ? 1.7 : .8 + .4 * ngau(g, b, 5)); b.p = 1e-4;
 }
 /* các lá sen ếch đậu được: lá lớn bên trái, vài lá nhỏ giữa ao, lá của bụi sen bên phải. g.bien: chỗ cắm bảng tên (ve.js báo), lá nhỏ né ra để ếch không che tên ao */
 function laEch(g) {
-  const x0 = echX(g), z = g.song ? PH(g) - 130 : g.W - 357, n = Math.max(1, Math.round((z - x0) / 330)), ds = [x0];
+  if (g.be) return [g.be[0] + g.be[1], g.be[0] - g.be[1]];   // ao không có sen mà có bè tre: ếch ngồi hai đầu bè
+  const x0 = echX(g), z = g.song ? PH(g) - 130 : g.W - 282, n = Math.max(1, Math.round((z - x0) / 330)), ds = [x0];
   for (let i = 1; i <= n; i++) { let x = x0 + (z - x0) * i / n; const h = g.bien ? g.bien[1] / 2 + 72 : 0; if (h && Math.abs(x - g.bien[0]) < h && (i < n || g.song)) { const t = g.bien[0] - h, p = g.bien[0] + h; x = x - t < p - x && t - ds[ds.length - 1] > 175 || p > z - (i < n ? 175 : 0) ? t : p; } if (x - ds[ds.length - 1] > 170) ds.push(x); }
   return ds;
 }
 function nhayLa(g, b, dt, ban) {
+  if (g.sen === false && !g.be) { if (ban) b.ngoi = Math.max(b.ngoi || 0, .1); nhayDay(g, b, dt); return b.p > 0; }   // không sen, không bè: ếch nhảy dưới đáy ao
+  const cao = g.be ? 250 : 262;
   const ds = laEch(g), k = v => Math.min(ds.length - 1, v || 0);
   if (b.la === undefined) { b.la = b.la1 = 0; b.p = 0; b.ngoi = 2.5; b.vua = 9; b.di = 1; }
   b.vua += dt; const x0 = ds[k(b.la)], x1 = ds[k(b.la1)], d = Math.abs(x1 - x0);
   if (b.p > 0) {
     b.p += dt / (.6 + d * .0009);
-    if (b.p < 1) { b.x = x0 + (x1 - x0) * b.p; b.y = 262 - Math.min(104, 56 + d * .13) * 4 * b.p * (1 - b.p); return true; }
+    if (b.p < 1) { b.x = x0 + (x1 - x0) * b.p; b.y = cao - Math.min(104, 56 + d * .13) * 4 * b.p * (1 - b.p); return true; }
     b.p = 0; b.la = b.la1; b.vua = 0; b.ngoi = 2.6 + 4 * ngau(g, b);
   }
-  b.x = ds[k(b.la)]; b.y = 262; b.ngoi -= dt; if (b.ngoi > 0 || b.lam > 0 || ban || ds.length < 2) return false;
+  b.x = ds[k(b.la)]; b.y = cao; b.ngoi -= dt; if (b.ngoi > 0 || b.lam > 0 || ban || ds.length < 2) return false;
   const i = k(b.la); if (i + b.di > ds.length - 1 || i + b.di < 0 || ngau(g, b, 1) < .2 && i > 0 && i < ds.length - 1) b.di = -b.di;
   b.la = i; b.la1 = i + b.di; b.huong = b.di; b.p = 1e-4; return true;
 }
@@ -694,9 +705,10 @@ function buocBan(g, b, dt) {
   if (b.loai === 'E17') {                              // ốc bươu đen: bò trên cuống sen, đẻ hộp quà
     const d = [0, 0]; g.trung.forEach(e => d[e.cho.ben]++);
     if (b.cho <= 0 && d[1 - b.ben] > d[b.ben] + 1) { b.ben = 1 - b.ben; b.cho = 12; b.di = 1; }
-    const tx = ocX(g, b.ben), ty = b.di ? DAY - 10 : 530 + 100 * Math.sin(g.t * .14);
-    if (b.di && b.y > DAY - 20) { const s = Math.sign(tx - b.x); b.x += s * 150 * dt; b.huong = s || 1; if (Math.abs(tx - b.x) < 6) { b.x = tx; b.di = 0; } }
-    else b.y += kep(ty - b.y, -60 * dt, 60 * dt);
+    const tx = ocX(g, b.ben), ty = b.di ? DAY - 10 : g.song ? 530 + 100 * Math.sin(g.t * .14) : 480 + 60 * Math.sin(g.t * .14);
+    if (g.sen === false) { const s = (b.ben ? tx : 330) - b.x; b.y = DAY - 10; if (Math.abs(s) > 6) { b.x += kep(s, -90 * dt, 90 * dt); b.huong = Math.sign(s); } else b.di = 0; }   // ao không có sen: ốc bò dưới đáy
+    else if (b.di && b.y > DAY - 20) { const s = Math.sign(tx - b.x); b.x += s * 150 * dt; b.huong = s || 1; if (Math.abs(tx - b.x) < 6) { b.x = tx; b.di = 0; } }
+    else { b.y += kep(ty - b.y, -60 * dt, 60 * dt); if (!b.di) b.x += kep(tx - b.x, -60 * dt, 60 * dt); }
     if (!b.di && g.hop.length < 2 && (b.qua = (b.qua === undefined ? 25 : b.qua) - dt) <= 0) { b.qua = 85; b.lam = .6; const h = { id: g.id++, x: b.x + (b.ben ? -1 : 1) * (120 + g.r() * 120), y: kep(b.y, 430, 640), t: 0 }; h.x = nhan(g, h.x); g.hop.push(h); bao(g, 'deHop', { x: h.x, y: h.y }); }
   } else if (b.loai === 'E01' && phanThan(g, b, dt)) { // tôm: quái xuống nước thì phân thân ra đánh
   } else if (b.loai === 'E01') {                       // ao yên: tung thức ăn tới con cá đói nhất
