@@ -504,7 +504,7 @@ function veNang(a) {
 /* ban đêm: phủ xanh nhẹ lên cảnh nền chứ không phủ lên cá, rồi thắp đèn nhà vàng ấm và cho trăng rọi từng vệt xuống nước */
 const vetSang = m => may1(256, 512, o => { for (let y = 0; y < 512; y += 2) { const r = 26 + 92 * y / 512, a = Math.min(1, y / 26) * Math.pow(1 - y / 512, 1.25), g = o.createLinearGradient(128 - r, 0, 128 + r, 0); g.addColorStop(0, `rgba(${m},0)`); g.addColorStop(.3, `rgba(${m},${.5 * a})`); g.addColorStop(.5, `rgba(${m},${a})`); g.addColorStop(.7, `rgba(${m},${.5 * a})`); g.addColorStop(1, `rgba(${m},0)`); o.fillStyle = g; o.fillRect(128 - r, y, r * 2, 2); } });
 const quang = m => may1(256, 256, o => { const g = o.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, `rgba(${m},1)`); g.addColorStop(.25, `rgba(${m},.5)`); g.addColorStop(.6, `rgba(${m},.13)`); g.addColorStop(1, `rgba(${m},0)`); o.fillStyle = g; o.fillRect(0, 0, 256, 256); });
-let AM, LANH, QAM, QLANH, QCAM;
+let AM, LANH, QAM, QLANH, QCAM, gon = false;   // gon: đang bật Tiết kiệm pin, đêm và mưa bớt lớp
 function vet(im, x, y, rong, cao, lech, a) { if (a < .005) return; c.save(); c.globalAlpha = Math.min(1, a); c.transform(rong / 256, 0, lech / 512, cao / 512, x - rong / 2, y); c.drawImage(im, 0, 0); c.restore(); }
 function toa(im, x, y, rx, ry, a) { c.globalAlpha = Math.min(1, a); c.drawImage(im, x - rx, y - ry, rx * 2, ry * 2); c.globalAlpha = 1; }
 const TROI_X = () => NX(CANH[maAo].troi[0]), TROI_Y = () => CANH[maAo].troi[1];
@@ -543,7 +543,7 @@ function veDemNen(a, trong, sangTrang) {
 /* lớp trước mặt cá: vài vệt sáng mỏng lướt qua mình cá, đom đóm bay trên bờ */
 function veDem(a, trong, sangTrang) {
   c.fillStyle = `rgba(16,36,100,${.1 * a})`; vungNuoc();
-  c.save(); c.globalCompositeOperation = 'lighter'; vetNuoc(a * .3, trong, sangTrang); c.restore();
+  if (!gon) { c.save(); c.globalCompositeOperation = 'lighter'; vetNuoc(a * .3, trong, sangTrang); c.restore(); }
   for (let i = 0; i < 14; i++) { const x = (i * 173 + Math.sin(T * .4 + i) * 60) % W, y = 190 + (i * 47) % 110 + Math.sin(T * .7 + i * 2) * 16, s = a * Math.max(0, Math.sin(T * 1.6 + i * 1.9)); c.fillStyle = `rgba(230,255,140,${s * .25})`; c.beginPath(); c.arc(x, y, 13, 0, 7); c.fill(); c.fillStyle = `rgba(240,255,170,${s})`; c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill(); }
 }
 /* trời mưa: mây xám kéo tới, ba lớp hạt xa gần, giọt chạm mặt nước thì bắn tia và loang vòng */
@@ -556,11 +556,11 @@ function veMua(bao, a, trong) {
   const M = L.MAT, k = .09 + .25 * bao + Math.sin(T * .35) * .035, dem = vien.dem || 0, phu = a * (1 - .65 * dem);   // đêm đã tối sẵn thì mây mưa chỉ phủ nhẹ
   let g = c.createLinearGradient(0, 0, 0, M); g.addColorStop(0, `rgba(58,74,94,${.62 * phu})`); g.addColorStop(1, `rgba(96,114,128,${.26 * phu})`); c.fillStyle = g; vungNuoc(1);
   g = c.createLinearGradient(0, M, 0, H); g.addColorStop(0, `rgba(48,72,88,${.24 * phu})`); g.addColorStop(1, `rgba(30,50,66,${.12 * phu})`); c.fillStyle = g; vungNuoc();
-  for (let i = 0; i < 7; i++) { const r = 620 + i % 3 * 130, x = (i * 330 + T * (9 + i % 3 * 5)) % (W + r) - r; c.globalAlpha = a * (1 - .45 * dem); c.drawImage(MAY, x, -110 + (i * 53) % 60, r, r * .4); }
+  for (let i = 0; i < 7; i += gon ? 2 : 1) { const r = 620 + i % 3 * 130, x = (i * 330 + T * (9 + i % 3 * 5)) % (W + r) - r; c.globalAlpha = a * (1 - .45 * dem); c.drawImage(MAY, x, -110 + (i * 53) % 60, r, r * .4); }
   g = c.createLinearGradient(0, M - 90, 0, M - 20); g.addColorStop(0, 'rgba(206,222,230,0)'); g.addColorStop(.7, 'rgba(206,222,230,.26)'); g.addColorStop(1, 'rgba(206,222,230,.06)'); c.globalAlpha = a * (1 - .5 * dem); c.fillStyle = g; c.fillRect(-20, M - 90, W + 40, 70);   // hơi nước là là trên mặt ao
   if (dem > .01) { c.save(); c.globalCompositeOperation = 'lighter'; denNha(dem * a * .55, trong, 1 + .04 * Math.sin(T * 7)); c.restore(); }
   LOP.forEach(([so, dai, rong, v, dam], l) => {
-    const n = Math.round(so * (1 + .4 * bao) * W / 1600), vong = [];
+    const n = Math.round(so * (gon ? .5 : 1) * (1 + .4 * bao) * W / 1600), vong = [];
     c.save(); c.transform(1, 0, -k, 1, 0, 0);
     for (let i = 0; i < n; i++) {
       const id = i + l * 500, xa = l ? ngau(id, 9) : ngau(id, 9) * .5, yd = M - 27 + xa * 30, D = yd + dai, vv = v * (.88 + ngau(id, 3) * .24), q = T * vv / D + ngau(id, 1), s = Math.floor(q), y = (q - s) * D, con = Math.min(1, (dai - y + yd) / dai);
@@ -735,6 +735,6 @@ function veHat(dt) {
     c.globalAlpha = Math.min(1, (1 - p.t / p.s) * 2); if (p.k === 'bot') c.drawImage(A.bot, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); else if (p.k === 'sao') sao(p.x, p.y, p.r, '#ffe27a'); else { c.fillStyle = p.k === 'bun' ? 'rgba(104,82,36,.6)' : 'rgba(215,248,250,.9)'; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); } }
   c.globalAlpha = 1;
 }
-window.Ve = { get chanBien() { return chanBien; }, noi(x, y, s, m) { chu.push({ x, y, s, m, t: 0, lau: 1 }); }, toe(x, y, n) { them(n || 10, x, y, { v: 130, r: 9, s: .9, k: 'sao' }); }, song(x) { dapNuoc(x, 90, 3); }, hinhRieng(l, lon, h, m) { khoiMoi = 0; const t = hinhRieng(l, lon, h, m); return t && A[t]; }, hinh, datTen(t) { tenAo = t; }, leBien(x) { leBien = x; }, datAo, nap, datCo, ve, suKien, xoaHet() { hat = []; chu = []; tia = []; xac = []; choi = []; luoi = []; dien = []; vien = {}; cuop = {}; rung = 0; gNay = null; if (VS) VS.xoa(); Khop.xoa(); },
+window.Ve = { get chanBien() { return chanBien; }, noi(x, y, s, m) { chu.push({ x, y, s, m, t: 0, lau: 1 }); }, toe(x, y, n) { them(n || 10, x, y, { v: 130, r: 9, s: .9, k: 'sao' }); }, song(x) { dapNuoc(x, 90, 3); }, hinhRieng(l, lon, h, m) { khoiMoi = 0; const t = hinhRieng(l, lon, h, m); return t && A[t]; }, hinh, datTen(t) { tenAo = t; }, gon(v) { gon = v; }, leBien(x) { leBien = x; }, datAo, nap, datCo, ve, suKien, xoaHet() { hat = []; chu = []; tia = []; xac = []; choi = []; luoi = []; dien = []; vien = {}; cuop = {}; rung = 0; gNay = null; if (VS) VS.xoa(); Khop.xoa(); },
   gan(f) { VS = f({ A, tinh, uon, mem, them, chuVe, vongCho, vuong, thanhMau, sao, bong, bongNoi, dapNuoc, nuoc, coVe, hinhCa, hinh, gocPhang, vePhang, tamPhang, get chu() { return chu; }, get tia() { return tia; }, get c() { return c; }, get g() { return gNay; }, get W() { return W; }, get T() { return T; }, NHO, set rung(v) { rung = Math.max(rung, v); } }); window.Ve.song_ = VS; } };
 })();

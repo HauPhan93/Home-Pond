@@ -3,7 +3,7 @@
 'use strict';
 if (!document.querySelector('link[href*=giaodien]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'js/giaodien.css'; document.head.append(l); }   // máy còn giữ trang cũ trong vài phút sau khi cập nhật
 const K = window.Choi, $ = i => document.getElementById(i); let dem = 0;
-function hien() { $('kTen').textContent = K.ten || Dich('Chưa đặt tên'); $('kTieng').textContent = Am.on ? Dich('Đang bật') : Dich('Đang tắt'); $('kTieng').classList.toggle('co', Am.on); for (const b of document.querySelectorAll('[data-tieng]')) b.classList.toggle('co', b.dataset.tieng === Dich.ma); }
+function hien() { $('kTen').textContent = K.ten || Dich('Chưa đặt tên'); $('kTieng').textContent = Am.on ? Dich('Đang bật') : Dich('Đang tắt'); $('kTieng').classList.toggle('co', Am.on); if ($('kPin')) { $('kPin').textContent = K.tietPin ? Dich('Đang bật') : Dich('Đang tắt'); $('kPin').classList.toggle('co', K.tietPin); } for (const b of document.querySelectorAll('[data-tieng]')) b.classList.toggle('co', b.dataset.tieng === Dich.ma); }
 function dong() { clearInterval(dem); $('caiDat').hidden = true; }
 function mo() { Am.keu('nhat'); hien(); $('kBang').hidden = false; $('kChac').hidden = true; $('caiDat').hidden = false; }
 /* nút bánh răng luôn ở bên trái, màn nào cũng có; đang chơi thì tạm nghỉ trước */
@@ -13,6 +13,7 @@ for (const m of ['dsMan', 'hud', 'tDau', 'phu']) { const b = document.createElem
 $('kDong').onclick = () => { Am.keu('nhat'); dong(); }; $('caiDat').onclick = e => { if (e.target === $('caiDat')) dong(); };
 $('kDoi').onclick = () => K.hoiTen(hien);
 $('kTieng').onclick = () => { Am.doi(); K.tiengNut(); hien(); };
+if ($('kPin')) $('kPin').onclick = () => { Am.keu('nhat'); K.tietPin = !K.tietPin; hien(); };
 $('kMa').onclick = () => { dong(); Nuoi.moLuu(); };
 for (const b of document.querySelectorAll('[data-tieng]')) b.onclick = () => { if (b.dataset.tieng === Dich.ma) return; Nuoi.luuLai(); K.luu.ghi('ngonNgu', b.dataset.tieng); location.reload(); };
 /* xoá là mất hẳn nên hỏi lại, ghi rõ mất gì, và nút xoá chờ 3 giây mới bấm được để khỏi lỡ tay */

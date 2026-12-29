@@ -10,7 +10,7 @@ const EN = {
 'Đang đào ao': 'Digging the pond', 'Chọn màn chơi': 'Choose a level', 'Về bảng chọn màn': 'Back to levels', 'Đóng tiệm': 'Close the shop', 'Xem ao bên trái': 'Ponds to the left', 'Xem ao bên phải': 'Ponds to the right',
 'Ao này của ai?': 'Whose pond is this?', 'Nhập tên của bạn': 'Your name', 'Để sau': 'Later', 'Xong': 'Done', 'Thả cá': 'Play', 'Về màn hình chọn kiểu chơi': 'Back to the start screen', 'Đặt tên ao': 'Name your pond', 'Giữ lấy ao nhà': 'Guard the pond', 'Đào ao ': 'Digging ',
 /* cài đặt */
-'Tên ao': 'Pond name', 'Đổi tên': 'Rename', 'Ngôn ngữ': 'Language', 'Nhạc và tiếng': 'Music and sound', 'Đổi sang máy khác': 'Move to another device', 'Lấy mã': 'Get code', 'Chơi lại từ đầu': 'Start over', 'Xoá hết': 'Erase all', 'Game tự lưu, bạn không cần làm gì.': 'The game saves by itself. Nothing to do.',
+'Tên ao': 'Pond name', 'Đổi tên': 'Rename', 'Ngôn ngữ': 'Language', 'Nhạc và tiếng': 'Music and sound', 'Tiết kiệm pin': 'Save battery', 'Đổi sang máy khác': 'Move to another device', 'Lấy mã': 'Get code', 'Chơi lại từ đầu': 'Start over', 'Xoá hết': 'Erase all', 'Game tự lưu, bạn không cần làm gì.': 'The game saves by itself. Nothing to do.',
 'Xoá hết, chơi lại từ đầu?': 'Erase everything and start over?', 'Giữ lại': 'Keep it', 'Chưa đặt tên': 'No name yet', 'Đang bật': 'On', 'Đang tắt': 'Off',
 '{0} ao, {1} con cá, {2} và các màn đã mở sẽ mất hết, không lấy lại được.': 'You will lose your ponds ({0}), fish ({1}), {2} and all unlocked levels. This cannot be undone.',
 'Mã đổi máy': 'Move code', 'Dán mã từ máy khác': 'Paste a code from another device', 'Dùng mã này': 'Use this code', 'Chép mã': 'Copy code', 'Quay lại': 'Back', 'Nhập mã': 'Enter code', 'Dán mã vào ô trên.': 'Paste the code in the box above.',

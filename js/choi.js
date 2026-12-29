@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 const L = Dich.duLieu(window.Luat), $ = i => document.getElementById(i), khung = $('khung'), ao = $('ao');
-let rongCu = 0, xoay = false, g = null, W = 1600, s = 1, moi = 'moi', nghi = true, truoc = 0, khung_ = 0, daNhac = {}, nhacT = 0, hangDoi = [];
+let rongCu = 0, xoay = false, g = null, W = 1600, s = 1, moi = 'moi', nghi = true, truoc = 0, khung_ = 0, daNhac = {}, nhacT = 0, hangDoi = [], nghiTay = false;
 const SG = L.song;                                     // luật Cuộc Chiến Cửa Sông
 const luu = { doc(k, d) { try { const v = localStorage.getItem('aonha.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, ghi(k, v) { try { localStorage.setItem('aonha.' + k, JSON.stringify(v)); } catch (e) {} } };
 
@@ -175,8 +175,8 @@ function dungNang() {
 function tui(mo) { $('khay').classList.toggle('mo', mo); $('nTui').setAttribute('aria-expanded', mo); }
 $('nTui').onclick = () => { Am.mo(); Am.keu('nhat'); tui(!$('khay').classList.contains('mo')); };
 $('nNang').onclick = moNang; $('nDong').onclick = dongNang; $('nang').addEventListener('click', e => { if (e.target === $('nang')) dongNang(); });
-function bang(tieude, noi, nut, coTieng, them, coTiem) { $('nTieng').hidden = !coTieng; $('bTiem').hidden = !coTiem; $('bTen').textContent = tieude.replace(/[★☆]+/, ''); if (/[★☆]/.test(tieude)) { const o = document.createElement('i'); o.innerHTML = tieude.replace(/[^★☆]/g, '').replace(/★/g, '<u class="co"></u>').replace(/☆/g, '<u></u>'); $('bTen').append(o); } $('bNoi').textContent = noi; if (them) $('bNoi').append(them); $('bNut').textContent = ''; for (const [t, f] of nut) { const b = document.createElement('button'); b.className = 'nut'; b.textContent = t; b.onclick = () => { $('phu').hidden = true; f(); }; $('bNut').append(b); } $('phu').hidden = false; }
-function tamNghi() { if (nghi || !g) return; nghi = true; giauCanh(); luuVan(); bang(Dich('Nghỉ tay'), g.vo ? Dich`${g.m.ten}. Ván này được tự lưu.` : Dich`Màn ${g.song || g.man}, ${g.m.ten}. Ván này được tự lưu.`, [[Dich('Chơi tiếp'), () => { nghi = false; }], [Dich('Màn khác'), moChon]], 1, bangViec()); }
+function bang(tieude, noi, nut, coTieng, them, coTiem) { nghiTay = false; $('nTieng').hidden = !coTieng; $('bTiem').hidden = !coTiem; $('bTen').textContent = tieude.replace(/[★☆]+/, ''); if (/[★☆]/.test(tieude)) { const o = document.createElement('i'); o.innerHTML = tieude.replace(/[^★☆]/g, '').replace(/★/g, '<u class="co"></u>').replace(/☆/g, '<u></u>'); $('bTen').append(o); } $('bNoi').textContent = noi; if (them) $('bNoi').append(them); $('bNut').textContent = ''; for (const [t, f] of nut) { const b = document.createElement('button'); b.className = 'nut'; b.textContent = t; b.onclick = () => { $('phu').hidden = true; f(); }; $('bNut').append(b); } $('phu').hidden = false; }
+function tamNghi() { if (nghi || !g) return; nghi = true; giauCanh(); luuVan(); bang(Dich('Nghỉ tay'), g.vo ? Dich`${g.m.ten}. Ván này được tự lưu.` : Dich`Màn ${g.song || g.man}, ${g.m.ten}. Ván này được tự lưu.`, [[Dich('Chơi tiếp'), () => { nghi = false; }], [Dich('Màn khác'), moChon]], 1, bangViec()); nghiTay = true; }
 
 /* ---------- sự kiện từ luật ---------- */
 const chuThieu = e => e.kieu === 'kc' ? Dich`Còn thiếu ${e.thieu} thỏi vàng. Lần sau nuôi cá bống tượng sớm hơn nhé.` : e.kieu === 'lon' || e.kieu === 'loai' ? Dich`Còn thiếu ${e.thieu} con ${e.ten}. Lần sau mua sớm hơn và cho ăn đều để cá kịp lớn nhé.` : Dich`Còn thiếu ${e.thieu} loài cá lớn. Lần sau mua đủ loài sớm hơn để cá kịp lớn nhé.`;
@@ -379,23 +379,26 @@ function vanMoi() {
 /* đầu màn cá còn ít: 2 phút đầu trên đồng hồ màn chạy nhanh 1,5 lần, 5 giây cuối giảm dần về tốc độ thường */
 const NHANH = 1.5, HET_NHANH = 120, tocDo = t => 1 + (NHANH - 1) * Math.max(0, Math.min(1, (HET_NHANH - t) / 5));
 /* máy vẽ không kịp thì tự bớt độ nét từng nấc; bớt hết mà không nhanh hơn (như lúc máy bật tiết kiệm pin, chỉ cho 30 hình một giây) thì trả lại nét như cũ */
+/* đỡ hao pin: mọi máy vẽ nhiều nhất chừng 60 hình một giây dù màn hình 90 hay 120; bật Tiết kiệm pin thì 30 hình, bớt nét, đêm mưa vẽ gọn hơn */
+let tietPin = !!luu.doc('tietPin', 0), hanVe = 0; Ve.gon(tietPin);
+function denLuot(t) { const p = tietPin ? 32 : 16; if (t < hanVe - 2 && hanVe - t < 100) return false; hanVe = Math.max(hanVe + p, t + p - 4); return true; }
 const NET = [2, 1.5, 1.25]; let net = 0, dem_ = 0, tong = 0, cham = 21, goc_ = 0, lui = 0;
-function datNet() { Ve.datCo(ao, g ? g.W : W, s, Math.min(NET[net], devicePixelRatio || 1)); }
+function datNet() { Ve.datCo(ao, g ? g.W : W, s, Math.min(NET[net], tietPin ? 1.5 : 2, devicePixelRatio || 1)); }
 function doMuot(ms) {
   if (!(ms > 0 && ms < 250)) return; tong += ms; if (++dem_ < 120) return; const tb = tong / dem_; dem_ = tong = 0;
   if (goc_ && tb < goc_ * .88) goc_ = 0;                       // nấc vừa bớt có tác dụng, giữ
-  if (tb <= cham) { goc_ = 0; return; }
+  if (tb <= cham * (tietPin ? 2 : 1)) { goc_ = 0; return; }
   if (net < NET.length - 1) { if (!goc_) { goc_ = tb; lui = net; } net++; datNet(); }
   else if (goc_) { net = lui; cham = tb * 1.25; goc_ = 0; datNet(); }
 }
 function lap(t) {
-  requestAnimationFrame(lap); const dt = Math.min(.05, (t - truoc) / 1000 || 0); if (window.Nuoi && Nuoi.mo || g && !nghi) doMuot(t - truoc); truoc = t; if (window.Nuoi && Nuoi.mo) return Nuoi.khung(dt); if (!g) return;
+  requestAnimationFrame(lap); if (!denLuot(t)) return; Am.nghi(nghiTay && !$('phu').hidden && $('tiem').hidden); const dt = Math.min(.05, (t - truoc) / 1000 || 0); if (window.Nuoi && Nuoi.mo || g && !nghi) doMuot(t - truoc); truoc = t; if (window.Nuoi && Nuoi.mo) return Nuoi.khung(dt); if (!g) return;
   const di = dt * tocDo(g.t);
   if (!nghi) { if (di > .05) L.buoc(g, di / 2); L.buoc(g, di > .05 ? di / 2 : di); xuLy(); chayNhac(dt); if (++khung_ % 4 === 0) capNhat(); if ((henLuu += dt) > 5) luuVan(); }
   if (!nghi || khung_ % 6 === 0) Ve.ve(g, nghi ? 0 : di); if (nghi) khung_++;
 }
 /* cửa cho ao riêng (nuoi.js) dùng chung ví tiền, ao đã mua và bảng thông báo */
-window.Choi = { get songDaMo() { return songMo() && !!sl.bao; }, get banSong() { return sl.ban; }, get thayRong() { return thayRong; }, hoiTen, veNha: () => veNha(), tamNghi, get ten() { return ten_; }, tiengNut: () => tiengNut(), luu, VND, bang, diem, co, moTiem, moChon, get W() { return W; }, get s() { return s; }, get vi() { return vi; }, set vi(v) { vi = Math.max(0, Math.round(v)); luu.ghi('vi', vi); }, get aoCo() { return aoCo; }, get aoNay() { return aoNay; }, set aoNay(m) { aoNay = m; luu.ghi('aoNay', m); },
+window.Choi = { get songDaMo() { return songMo() && !!sl.bao; }, get banSong() { return sl.ban; }, get thayRong() { return thayRong; }, hoiTen, veNha: () => veNha(), tamNghi, get ten() { return ten_; }, tiengNut: () => tiengNut(), get tietPin() { return tietPin; }, set tietPin(v) { tietPin = !!v; luu.ghi('tietPin', v ? 1 : 0); Ve.gon(tietPin); net = dem_ = tong = goc_ = 0; co(); }, luu, VND, bang, diem, co, moTiem, moChon, get W() { return W; }, get s() { return s; }, get vi() { return vi; }, set vi(v) { vi = Math.max(0, Math.round(v)); luu.ghi('vi', vi); }, get aoCo() { return aoCo; }, get aoNay() { return aoNay; }, set aoNay(m) { aoNay = m; luu.ghi('aoNay', m); },
   roiMan() { luuVan(); g = null; song = 0; khung.classList.remove('song'); nghi = true; giauCanh(); $('hud').hidden = true; return true; } };   // ván đang chơi dở vẫn được lưu
 const tiengNut = () => { $('nTieng').textContent = Am.on ? Dich('Tiếng: bật') : Dich('Tiếng: tắt'); };
 $('nTieng').onclick = () => { Am.doi(); tiengNut(); }; tiengNut();

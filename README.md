@@ -132,9 +132,12 @@ Khung, nút và biểu tượng nằm chung ở `js/giaodien.css` (nạp sau `ki
 Nút Cài đặt (hình bánh răng) nằm bên trái ở mọi màn hình (`js/caidat.js`). Đang chơi mà bấm thì ván tạm nghỉ và được lưu.
 
 - Đổi tên ao, bật tắt nhạc và tiếng.
+- Tiết kiệm pin (`tietPin`, mặc định tắt): vẽ 30 hình một giây, độ nét tối đa 1,5, đêm và mưa bớt lớp (`gon` trong `js/ve.js`).
 - Ngôn ngữ: tiếng Việt (mặc định) hoặc tiếng Anh. Đổi xong game mở lại, dữ liệu giữ nguyên.
 - Đổi sang máy khác: chép mã ở máy cũ, nhập mã ở máy mới.
 - Chơi lại từ đầu: xoá ao, cá, tiền, màn đã mở. Có hỏi lại và chờ 3 giây mới bấm được.
+
+Đỡ hao pin cho mọi máy: `denLuot` trong `js/choi.js` giữ chừng 60 hình một giây dù màn hình 90 hay 120 Hz; bộ máy tiếng trong `js/am.js` ngủ khi tắt tiếng, tạm nghỉ hoặc ẩn game.
 
 Thêm câu mới vào game thì viết tiếng Việt trong `Dich('...')`, thêm bản tiếng Anh vào `js/tieng.js`, rồi chạy `python -X utf8 thu/kiem_dich.py` để soát câu còn thiếu.
 
