@@ -141,5 +141,7 @@ function ve(ten, q) {
   gl.uniform4f(U.sac, s[0], s[1], s[2], s[3]); gl.uniform2f(U.xa, q.xa || 0, q.trong === undefined ? 1 : q.trong);
   gl.drawElements(gl.TRIANGLES, nho ? k.n2 : k.n, gl.UNSIGNED_SHORT, 0);
 }
-window.Ca3D = { dungKhoi, moKhung, ve, co: t => !hong && !!khoi[t] && !gl.isContextLost(), get canvas() { return cv; } };
+/* đổi hình dán của con đã dựng khối, giữ nguyên khối */
+function thay(ten, im) { const k = khoi[ten]; if (hong || !k || !gl || gl.isContextLost()) return; gl.bindTexture(gl.TEXTURE_2D, k.t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); }
+window.Ca3D = { dungKhoi, thay, moKhung, ve, co: t => !hong && !!khoi[t] && !gl.isContextLost(), get canvas() { return cv; } };
 })();

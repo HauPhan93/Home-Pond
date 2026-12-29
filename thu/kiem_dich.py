@@ -36,7 +36,7 @@ t = doc('js/tieng.js'); t = t[t.index('const EN = {'):t.index('\nlet ma')]
 EN = {}
 for m in re.finditer(r"""'((?:[^'\\]|\\.)*)': (?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")""", t): EN[m[1]] = m[2] if m[2] is not None else m[3]
 can = {}
-for f in ('choi', 'nuoi', 'caidat', 'huongdan', 've', 'luat', 'luatsong', 'vesong'):
+for f in ('choi', 'nuoi', 'caidat', 'huongdan', 've', 'luat', 'luatsong', 'vesong', 'tiemca'):
     for k in quet(doc(f'js/{f}.js')): can.setdefault(k, f)
 for f in ('luat', 'luatnuoi', 'luatsong'):
     for m in re.finditer(r"\b(?:ten|sp|nut|rieng): '([^']*)'", doc(f'js/{f}.js')): can.setdefault(m[1], f)
@@ -45,7 +45,7 @@ for x in re.findall(r'>([^<>]+)<', h) + re.findall(r'(?:aria-label|placeholder)=
     x = html.unescape(x).strip()
     if (VN.search(x) or x in EN) and x != 'Tiếng Việt': can.setdefault(x, 'index')
 # chữ Việt không dấu (xu, Mua...) mà quên bọc Dich
-for f in ('choi', 'nuoi', 'caidat', 'huongdan', 've'):
+for f in ('choi', 'nuoi', 'caidat', 'huongdan', 've', 'tiemca'):
     for i, l in enumerate(doc(f'js/{f}.js').split('\n'), 1):
         for m in re.finditer(r"(\bDich\(?)?(`[^`]*\b(?:xu|Mua|quái)\b[^`]*`|'(?:Mua |[^'`]* xu\b)[^'`]*')", l):
             if not m[1]: print('CHƯA BỌC', f, i, m[2][:60])

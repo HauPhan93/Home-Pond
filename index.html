@@ -16,6 +16,7 @@
 <link rel="icon" href="hinh/icon180.png">
 <link rel="stylesheet" href="js/kieu.css">
 <link rel="stylesheet" href="js/giaodien.css">
+<link rel="stylesheet" href="js/tiemca.css">
 </head>
 <body>
 <div id="khung">
@@ -45,7 +46,7 @@
     </div>
     <div id="rThe" hidden>
       <button id="eDong" aria-label="Đóng">×</button>
-      <canvas id="eHinh" width="864" height="400"></canvas>
+      <canvas id="eHinh" width="864" height="400"></canvas><button id="eDo"><img src="hinh/ao_do.webp" alt="">Thay đồ</button>
       <h3 id="eTen"></h3>
       <p id="eTuoi"></p><p id="eKy"></p>
       <div id="eLon"><u></u><s></s><b id="eGio" hidden></b></div><p id="eCon"></p>
@@ -53,6 +54,7 @@
       <div id="eNut"><button id="eBan">Bán</button><button id="eTha">Thả đi</button></div>
       <div id="eHoi" hidden><p id="eMat"></p><div><button id="eThat">Thả đi</button><button id="eGiu">Giữ lại</button></div></div>
     </div>
+    <div id="dMac" hidden><div><button id="dDong" class="cDong" aria-label="Đóng">×</button><h2 id="dTua"></h2><p id="dLoi"></p><div id="dDs"></div><button id="dTiem">Tới Tiệm cá</button></div></div>
     <div id="rBang" hidden><div>
       <button id="bDong" aria-label="Đóng">×</button>
       <div id="bDau"><h2 id="bTua"></h2><button id="bHet" hidden></button><button id="bChon" hidden></button></div>
@@ -96,10 +98,10 @@
   <div id="huongDan" hidden><div><button id="gDong" aria-label="Đóng">×</button><div id="gDau"><button data-the="luat">Luật chơi</button><button data-the="ca">Cá nào?</button><button data-the="doi">Đội hỗ trợ</button></div><div id="gPhu"></div><div id="gThan"></div></div></div>
   <div id="phu" hidden><div id="bang"><h2 id="bTen"></h2><div id="bNoi"></div><button id="nTieng" hidden></button><button id="bTiem" class="tiem" hidden>Tiệm ao</button><div id="bNut"></div></div></div>
   <div id="tiem" hidden>
-    <div id="tDau"><div id="tVi"><small>Ngân lượng</small><b id="soVi"></b></div><p id="tGiai"></p><button id="tCa"><img src="hinh/C06_lon.webp" alt=""><b>Tiệm cá<small>Sắp ra mắt</small></b></button><button id="tDong" aria-label="Đóng tiệm">×</button></div>
+    <div id="tDau"><div id="tVi"><small>Ngân lượng</small><b id="soVi"></b></div><p id="tGiai"></p><button id="tCa"><img src="hinh/C06_lon.webp" alt=""><b>Tiệm cá</b></button><button id="tDong" aria-label="Đóng tiệm">×</button></div>
     <div id="tGiua"><div id="tCuon"><div id="tDo"></div></div>
     <button id="tTrai" class="tLat" aria-label="Xem ao bên trái">‹</button><button id="tPhai" class="tLat" aria-label="Xem ao bên phải">›</button></div>
-    <div id="tCaCho" hidden><button aria-label="Đóng">×</button><b>Sắp ra mắt</b></div><div id="tXem" hidden><div><button id="xLui" aria-label="Đóng">×</button><img alt=""><h2></h2><p></p><button id="xMua"></button></div></div>
+    <div id="tCaHang"><div id="cThe2"><button id="cMua"></button><button id="cTu"></button></div><div id="cLoc" hidden></div><div id="cTuong"><div id="cDs"></div><button id="cTrai" class="tLat" aria-label="Xem cá bên trái">‹</button><button id="cPhai" class="tLat" aria-label="Xem cá bên phải">›</button></div><div id="cLe"></div><div id="cBao" hidden></div><div id="cBang" hidden></div></div><div id="tXem" hidden><div><button id="xLui" aria-label="Đóng">×</button><img alt=""><h2></h2><p></p><button id="xMua"></button></div></div>
   </div>
 </div>
 <div id="hoiTen" hidden>
@@ -131,6 +133,9 @@
 <script src="js/vesong.js"></script>
 <script src="js/choi.js"></script>
 <script src="js/nuoi.js"></script>
+<script src="js/tiemdo.js"></script>
+<script src="js/hieuung.js"></script>
+<script src="js/tiemca.js"></script>
 <script src="js/caidat.js"></script>
 <script src="js/huongdan.js"></script>
 </body>

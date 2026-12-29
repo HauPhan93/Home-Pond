@@ -86,7 +86,6 @@ function xemAo(m) {
   n.onclick = () => { if (!aoCo.includes(m)) { if (a.qua || vi < a.gia) return; vi -= a.gia; aoCo.push(m); luu.ghi('vi', vi); luu.ghi('aoCo', aoCo); Am.keu('lon'); } else Am.keu('nhat'); aoNay = m; luu.ghi('aoNay', m); Ve.datAo(m); o.hidden = true; dungTiem(); };
 }
 for (const b of document.querySelectorAll('.tiem')) b.onclick = moTiem;
-$('tCa').onclick = () => { Am.keu('nhat'); $('tCaCho').hidden = false; }; $('tCaCho').onclick = () => { Am.keu('nhat'); $('tCaCho').hidden = true; };   // Tiệm cá: mới có nút, bên trong thiết kế sau
 const dongThe = () => { $('tXem').hidden = true; Am.vung(aoNay); };                      // mở thẻ ao nào thì nghe thử nhạc vùng đó, đóng thẻ thì về nhạc ao đang ở
 $('tDong').onclick = () => { $('tiem').hidden = true; Nuoi.veLai(); }; $('xLui').onclick = dongThe; $('tXem').onclick = e => { if (e.target === $('tXem')) dongThe(); };
 

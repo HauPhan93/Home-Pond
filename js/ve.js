@@ -121,7 +121,7 @@ function suKien(e) {
     case 'tha2': them(4, e.x, e.y, { v: 50, k: 'sao', r: 6, s: .6 }); break;
     case 'luoi': luoi.push({ x: e.x, y: e.y, x2: e.x2, y2: e.y2, t: 0 }); break;
     case 'moHop': them(26, e.x, e.y, { v: 190, k: 'sao', r: 11, s: 1 }); chu.push({ x: e.x, y: e.y - 60, s: { tien: Dich('Có tiền!'), nuoc: Dich('Nước trong hơn!'), an: Dich('Bữa ăn miễn phí!'), ca: Dich('Có cá con!') }[e.co], t: 0, m: '#ffe27a', lau: 1 }); break;
-    case 'hiem': them(16, e.x, e.y, { v: 140, k: 'sao', r: 11, s: 1.1 }); chu.push({ x: e.x, y: e.y - 70, s: '✦ ' + window.LuatNuoi.tenHiem({ l: e.ma, h: e.h, lon: 1 }), t: 0, m: '#ffe27a', lau: 1 }); break;
+    case 'hiem': them(16, e.x, e.y, { v: 140, k: 'sao', r: 11, s: 1.1 }); chu.push({ x: e.x, y: e.y - 70, s: '✦ ' + (e.f && window.TiemCa && TiemCa.tenMan(e.f) || window.LuatNuoi.tenHiem({ l: e.ma, h: e.h, lon: 1 })), t: 0, m: '#ffe27a', lau: 1 }); break;
     case 'hoaRong': them(34, e.x, e.y, { v: 220, k: 'sao', r: 14, s: 1.5 }); them(14, e.x, e.y, { v: 130, r: 13, s: 1.2 }); tia.push({ cot: 1, x: e.x, y: Math.max(L.MAT + 60, e.y - 40), t: 0 }); chu.push({ x: e.x, y: e.y - 90, s: Dich('Cá chép rồng!'), t: 0, m: '#ffe27a', lau: 1 }); break;
     case 'thuoc': for (let i = 0; i < 26; i++) them(1, W * (.08 + i * .031), L.MAT + 30 + Math.random() * 300, { v: 50, len: -60, k: e.ma === 'tien' ? 'sao' : undefined, r: 11, s: 1.6 }); break;
     case 'robotRoi': them(30, e.x, e.y, { v: 230, k: 'sao', r: 13, s: 1.1 }); chu.push({ x: e.x, y: e.y - 60, s: Dich('Rơi hết cá rồi!'), t: 0, m: '#ffe27a', lau: 1 }); rung = 12; break;
@@ -170,6 +170,7 @@ const ANHCA = (f) => f.loai + '_' + (f.loai === 'C00' ? L.CO[f.co] : f.co === 2 
 /* cá trong màn: tên hình, chỗ và cỡ vẽ. Cá hiếm lên cỡ hai thì lộ hình hiếm (khung hình đó rộng hơn nên bù lại cỡ và chỗ); huong: 1 phải, -1 trái, hoặc cos của góc xoay */
 function hinhCa(f, x, co, huong) {
   /* cá còn nhỏ thì chỉ chuẩn bị sẵn hình, chưa lộ ra */
+  const m = f.h && f.loai !== undefined && window.TiemCa && TiemCa.macMan(f), a = m && napMac(m); if (a && f.co) return m.rong ? [a, x - huong * TiemCa.LECH * co * TiemCa.RONG, co * TiemCa.RONG] : [a, x, co];
   const r = f.h && hinhRieng(f.loai, 1, f.h, f.m, 1), t = r && f.co ? r : ANHCA(f);
   if (!/_h/.test(t)) return [t, x, co];
   return [t, x - huong * CaHiem.LECH * co * CaHiem.RONG, co * CaHiem.RONG];
@@ -445,15 +446,15 @@ function ve(g, dt) {
   // cá: con ở xa vẽ trước, nhỏ và mờ hơn; con ở gần vẽ sau
   const dan = [], kieuKhoi = Ca3D.co('C00_lon'); khoiMoi = 0;
   if (g.rieng) for (const f of g.ca) {
-    const ten = hinhRieng(f.loai, f.lon, f.h, f.m); if (!ten) continue; const rong = /_h/.test(ten) ? CaHiem.RONG : 1, co = mem('c' + f.id, f.to * NHO, 3, dt), y = f.y + Math.sin(T * 1.7 + f.id) * 4, d = dang(f.id, f, dt, co, y - f.y);
-    d.sau = mem('s' + f.id, f.chon ? 1 : .5 + .5 * Math.sin(f.id * 2.4 + T * .11), 1.5, dt); d.co *= .86 + .22 * d.sau; d.ten = ten; d.f = f; d.nhai = f.nhai > 0 ? Math.sin(f.nhai * 28) : 0; d.xa = (1 - d.sau) * .26; d.cao = d.co; dan.push(d);
-    if (rong > 1) { d.co *= rong; d.x -= Math.cos(d.quay) * CaHiem.LECH * d.co; }
+    const ao = napMac(f.mac), ten = ao || hinhRieng(f.loai, f.lon, f.h, f.m); if (!ten) continue; const rong = ao ? f.mac.rong ? TiemCa.RONG : 1 : /_h/.test(ten) ? CaHiem.RONG : 1, co = mem('c' + f.id, f.to * NHO, 3, dt), y = f.y + Math.sin(T * 1.7 + f.id) * 4, d = dang(f.id, f, dt, co, y - f.y);
+    d.sau = mem('s' + f.id, f.chon ? 1 : .5 + .5 * Math.sin(f.id * 2.4 + T * .11), 1.5, dt); d.co *= .86 + .22 * d.sau; d.ten = ten; d.f = f; d.mac = f.mac; d.nhai = f.nhai > 0 ? Math.sin(f.nhai * 28) : 0; d.xa = (1 - d.sau) * .26; d.cao = d.co; dan.push(d);
+    d.gx = d.x; if (rong > 1) { d.co *= rong; d.x -= Math.cos(d.quay) * (ao ? TiemCa.LECH : CaHiem.LECH) * d.co; }
     if (dt > 0 && f.h && Math.random() < dt * (f.h === 6 ? 5 : 1.6)) them(1, f.x + (Math.random() - .5) * co, y + (Math.random() - .5) * co * .6, { v: 14, len: 26, k: 'sao', r: f.h === 6 ? 8 : 6, s: .9 });
   } else
   for (const f of g.ca) {
     const co = mem('c' + f.id, coVe(f), 5, dt), y = f.y + Math.sin(T * 1.7 + f.id) * 4, d = dang(f.id, f, dt, co * (1 + f.lo * .25), y - f.y);
     d.sau = mem('s' + f.id, f.doi > L.DOI ? 1 : .5 + .5 * Math.sin(f.id * 2.4 + T * .11), 1.5, dt);   // cá đói bơi ra gần cho dễ thấy
-    d.co *= .86 + .22 * d.sau; d.cao = d.co; [d.ten, d.x, d.co] = hinhCa(f, d.x, d.co, Math.cos(d.quay)); d.f = f; d.nhai = f.nhai ? Math.sin(f.nhai * 28) : 0; d.xa = (1 - d.sau) * .26; d.sac = f.doi > L.DOI ? DOI_ : null; dan.push(d);
+    d.co *= .86 + .22 * d.sau; d.cao = d.co; d.gx = d.x; d.mac = f.h && f.co && window.TiemCa ? TiemCa.macMan(f) : null; [d.ten, d.x, d.co] = hinhCa(f, d.x, d.co, Math.cos(d.quay)); d.f = f; d.nhai = f.nhai ? Math.sin(f.nhai * 28) : 0; d.xa = (1 - d.sau) * .26; d.sac = f.doi > L.DOI ? DOI_ : null; dan.push(d);
     if (dt > 0 && f.h && f.co && Math.random() < dt * (f.h === 6 ? 4 : 1.4)) them(1, f.x + (Math.random() - .5) * d.cao, y + (Math.random() - .5) * d.cao * .6, { v: 14, len: 26, k: 'sao', r: f.h === 6 ? 8 : 6, s: .9 });
     if (dt > 0 && (f.loai === 'C09' || f.loai === 'C00' && f.co === 2 && f.tuoi > L.HOA_RONG - 45) && Math.random() < dt * 2.2) them(1, f.x + (Math.random() - .5) * 130, y + (Math.random() - .5) * 90, { v: 14, len: 26, k: 'sao', r: 6, s: .9 });   // cá rồng, và cá vàng sắp hoá rồng, có ánh vàng lấp lánh
   }
@@ -461,6 +462,7 @@ function ve(g, dt) {
   if (dem > .01) veDemNen(dem, g.trong / 100, 1 - .35 * mua);
   for (const d of dan) bong(d.f.x, d.y, d.cao * .8);
   for (const k of g.quai) if (k.tt !== 'di' && !k.song) bong(k.x, k.y, NHO * (k.loai === 'Q02' || k.loai === 'R01' ? 330 : 200));
+  doiThan(dan); for (const d of dan) hatMac(d, 'sau');
   if (kieuKhoi) {
     Ca3D.moKhung(W, H, cv.width, cv.height, T);
     const o = c.getTransform(), trong = g.trong / 100;
@@ -476,6 +478,7 @@ function ve(g, dt) {
     for (const b of g.ban) if (b.bam && Khop.co(b.loai)) veBanKhoi(b, dt, trong);   // cua đang bám cạp thì nằm trước quái
     c.setTransform(1, 0, 0, 1, o.e, o.f); c.drawImage(Ca3D.canvas, 0, 0); c.setTransform(o);
   } else for (const d of dan) { const h = mem('h' + d.f.id, d.f.huong, 15, dt), hh = Math.abs(h) < .42 ? (h < 0 ? -.42 : .42) : h; uon(d.sac ? xanhDoi(d.ten) : A[d.ten], d.x, d.y, d.co, hh, d.pha, d.bien, d.chui * .6 * (hh > 0 ? 1 : -1), d.nhai); }
+  for (const d of dan) hatMac(d, 'truoc');
   for (const { f, y, cao: co } of dan) if (f.doi > L.DOI) {
     const con = Math.max(0, L.conSong(f, g)), gap = con < 8, bx = f.x + 10, by = y - co * .48; bongNoi(bx, by, f.loai === 'C15' && f.co === 2 ? A.C00_bot : A[anhAn(g)], gap);
     vongCho(bx, by - 22, 29, con / L.HAN[L.CO[f.co]], gap ? '#e8543a' : '#ffb84a'); chuVe(Math.ceil(con) + '', bx + 46, by - 10, gap ? 40 : 32, gap ? '#ff9a80' : '#ffe27a');
@@ -543,6 +546,10 @@ function denNha(a, trong, run) {
   for (let i = 0; i < 3; i++) vet(AM, xd, yd + 6, 200 + i * 50, 330, DEN.ben * (70 + i * 150), .2 * a * run);
   toa(QAM, xd + 170 * DEN.ben, M - 4, 400, 50, .38 * a * run); toa(QAM, xd + 190 * DEN.ben, M + 90, 460, 260, .3 * a * (.4 + .6 * trong));
 }
+/* đồ của cá ở ao riêng (tiemca.js). Bộ bậc 1 có thân chuyển màu: mỗi khung hình vẽ lại nhiều nhất một con, mỗi con chừng 12 lần một giây */
+function napMac(m) { if (!m || !m.ten) return ''; if (!m.hu) return napCa(m.ten); if (A[m.ten]) return m.ten; const o = TiemCa.thanHu(m.hu, T); if (!o) return ''; A[m.ten] = o; o.luc = T; Ca3D.dungKhoi(m.ten, o); return m.ten; }
+function doiThan(dan) { let cu = null; for (const d of dan) { const m = d.mac, o = m && m.hu && d.ten === m.ten && A[m.ten]; if (o && o.dong && T - o.luc > .08 && (!cu || o.luc < cu[0].luc)) cu = [o, m]; } if (cu) { TiemCa.thanHu(cu[1].hu, T); cu[0].luc = T; Ca3D.thay(cu[1].ten, cu[0]); } }
+function hatMac(d, phan) { const m = d.mac; if (m && m.hat && (m.hat.con || d.ten === m.ten)) TiemCa.veHat(c, m.hat, T, d.gx, d.y, d.cao, Math.cos(d.quay), d.chui, phan); }
 const napSang = () => { if (!AM) { AM = vetSang('255,206,120'); LANH = vetSang('190,222,255'); QAM = quang('255,196,104'); QCAM = quang('255,122,40'); QLANH = quang('206,226,255'); } };
 function veDemNen(a, trong, sangTrang) {
   napSang();
@@ -759,6 +766,6 @@ function veHat(dt) {
     c.globalAlpha = Math.min(1, (1 - p.t / p.s) * 2); if (p.k === 'bot') c.drawImage(A.bot, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); else if (p.k === 'sao') sao(p.x, p.y, p.r, '#ffe27a'); else { c.fillStyle = p.k === 'bun' ? 'rgba(104,82,36,.6)' : 'rgba(215,248,250,.9)'; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); } }
   c.globalAlpha = 1;
 }
-window.Ve = { get chanBien() { return chanBien; }, noi(x, y, s, m, co) { chu.push({ x, y, s, m, co, t: 0, lau: 1 }); }, toe(x, y, n) { them(n || 10, x, y, { v: 130, r: 9, s: .9, k: 'sao' }); }, song(x) { dapNuoc(x, 90, 3); }, hinhRieng(l, lon, h, m) { khoiMoi = 0; const t = hinhRieng(l, lon, h, m); return t && A[t]; }, hinh, datTen(t) { tenAo = t; }, gon(v) { gon = v; }, leBien(x) { leBien = x; }, datAo, nap, datCo, ve, suKien, xoaHet() { hat = []; chu = []; tia = []; xac = []; choi = []; luoi = []; dien = []; vien = {}; cuop = {}; rung = 0; gNay = null; if (VS) VS.xoa(); Khop.xoa(); },
+window.Ve = { get chanBien() { return chanBien; }, noi(x, y, s, m, co) { chu.push({ x, y, s, m, co, t: 0, lau: 1 }); }, toe(x, y, n) { them(n || 10, x, y, { v: 130, r: 9, s: .9, k: 'sao' }); }, song(x) { dapNuoc(x, 90, 3); }, hinhMac(m) { const k = napMac(m); return k && A[k]; }, hinhRieng(l, lon, h, m) { khoiMoi = 0; const t = hinhRieng(l, lon, h, m); return t && A[t]; }, hinh, datTen(t) { tenAo = t; }, gon(v) { gon = v; }, leBien(x) { leBien = x; }, datAo, nap, datCo, ve, suKien, xoaHet() { hat = []; chu = []; tia = []; xac = []; choi = []; luoi = []; dien = []; vien = {}; cuop = {}; rung = 0; gNay = null; if (VS) VS.xoa(); Khop.xoa(); },
   gan(f) { VS = f({ A, tinh, uon, mem, them, chuVe, demNguoc, vongCho, vuong, thanhMau, sao, bong, bongNoi, dapNuoc, nuoc, coVe, hinhCa, hinh, gocPhang, vePhang, tamPhang, get chu() { return chu; }, get tia() { return tia; }, get c() { return c; }, get g() { return gNay; }, get W() { return W; }, get T() { return T; }, NHO, set rung(v) { rung = Math.max(rung, v); } }); window.Ve.song_ = VS; } };
 })();
