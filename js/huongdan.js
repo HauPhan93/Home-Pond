@@ -22,6 +22,14 @@ const LUAT = {
     ['Q06c', Dich('Cứu cá bị ôm'), Dich('Quái ôm cá thì phun nước cho tới khi nó thả ra.')],
     ['C16b', Dich('Kết bạn'), Dich('Hạ một con đủ số lần thì nó hiền lại và theo bạn.')],
   ]],
+  thuoc: [Dich('Thuốc'), [
+    ['t01', Dich('No nê'), Dich('Cá no lâu hơn, đỡ phải cho ăn. Hợp lúc ao đông cá.')],
+    ['t02', Dich('Tăng sản lượng'), Dich('Cá nhả nhiều tiền hơn và nặng ký hơn trong một lúc.')],
+    ['t03', Dich('Cá nổi đốm'), Dich('Tiền nó nhả dính nấm, nhặt là mất xu. Chạm vào cá để chữa.')],
+    ['t04', Dich('Cá hắt hơi'), Dich('Bệnh làm cá nhả ít tiền đi. Chạm vào cá để cho uống thuốc.')],
+    ['t05', Dich('Cá ngủ gật'), Dich('Cá ngủ thì không nhả tiền. Chạm vào cá để cho nó tỉnh.')],
+    ['f09', Dich('Mua thuốc'), Dich('Chạm lọ thuốc bên phải, cả đàn cùng uống. Cá đông thì giá cao hơn.')],
+  ]],
   nuoi: [Dich('Ao nhà mình'), [
     ['C00_giong', Dich('Mua cá'), Dich('Chạm con cá, bấm − + để chọn số lượng.')],
     ['f01', Dich('Cho ăn'), Dich('Một lần no 12 giờ cho mọi ao. Tắt game cá vẫn lớn.')],
@@ -31,6 +39,7 @@ const LUAT = {
     ['C02_quy', Dich('Cá hiếm'), Dich('10 con có 1 con, lớn một phần ba mới lộ ra. Bán được nhiều tiền hơn.')],
   ]],
 };
+const BENH = ['t03', 't04', 't05'];   // bệnh và thuốc trị chỉ có ở cửa sông: chưa mở thì để dấu ?
 const TIEN = { f07: Dich('xu đồng'), f08: Dich('xu bạc'), f09: Dich('xu vàng'), f04: Dich('ngọc trắng'), f05: Dich('ngọc xanh'), f06: Dich('ngọc đỏ'), f14: Dich('vàng thỏi') };
 const MEO = {
   C00: Dich('Rẻ và dễ nuôi, hợp mua lúc mới vào màn. Nuôi thật lâu sẽ có bất ngờ!'), C05: Dich('Mua sớm để có xu bạc đều tay.'), C19: Dich('Nhả xu bạc nhanh hơn cá rô phi.'),
@@ -64,7 +73,7 @@ function trangBan(B, co, cot) {
 }
 /* ba thẻ, mỗi thẻ mấy trang; trang cửa sông chỉ có từ lúc cửa sông đã mở */
 const TRANG = {
-  luat: () => [['man', LUAT.man[0]], K.songDaMo && ['song', LUAT.song[0]], ['nuoi', LUAT.nuoi[0]]].filter(Boolean),
+  luat: () => [['man', LUAT.man[0]], K.songDaMo && ['song', LUAT.song[0]], ['thuoc', LUAT.thuoc[0]], ['nuoi', LUAT.nuoi[0]]].filter(Boolean),
   ca: () => [['ca', Dich('Cá trong màn'), trangCa], ['quy', Dich('Cá quý ao nhà'), trangQuy]],
   doi: () => [['ao', Dich('Bạn ao nhà'), () => trangBan(L.BAN, () => 1, [4, 5])], K.songDaMo && ['song', Dich('Bạn cửa sông'), () => trangBan(SG.BAN, m => m === 'C16b' || K.banSong.includes(m), [6, 6])]].filter(Boolean),
 };
@@ -74,7 +83,7 @@ function ve() {
   for (const b of $('gDau').children) { const c = b.dataset.the === the; b.classList.toggle('co', c); b.setAttribute('aria-pressed', c); }
   const ds = TRANG[the](), nay = ds.find(x => x[0] === phu[the]) || ds[0], t = $('gThan'), h = $('gPhu'); phu[the] = nay[0]; h.textContent = ''; h.hidden = ds.length < 2;
   for (const [ma, ten] of ds) { const b = document.createElement('button'); b.textContent = ten; b.className = ma === nay[0] ? 'co' : ''; b.setAttribute('aria-pressed', ma === nay[0]); b.onclick = () => { Am.keu('nhat'); phu[the] = ma; ve(); }; h.append(b); }
-  if (the === 'luat') { t.innerHTML = `<div id="gDs">${LUAT[nay[0]][1].map(([m, a, s]) => `<div>${hinh(m)}<p><b>${a}</b><span>${s}</span></p></div>`).join('')}</div>`; return; }
+  if (the === 'luat') { t.innerHTML = `<div id="gDs">${LUAT[nay[0]][1].map(([m, a, s]) => BENH.includes(m) && !K.songDaMo ? `<div><i>?</i><p><b>${Dich('Chưa gặp')}</b><span>${Dich('Ra cửa sông rồi sẽ biết.')}</span></p></div>` : `<div>${hinh(m)}<p><b>${a}</b><span>${s}</span></p></div>`).join('')}</div>`; return; }
   const { o, cot } = nay[2](), dt = $('khung').classList.contains('be') ? 1 : 0, c = cot[dt], k = the + nay[0]; let x = o.find(x => x.m === chon[k]) || o.find(x => !x.kin) || o[0];
   t.innerHTML = `<div class="oHai"><div class="oLuoi" style="grid-template-columns:repeat(${c},minmax(0,1fr));grid-template-rows:repeat(${Math.ceil(o.length / c)},minmax(0,1fr))"></div><div class="oCt"></div></div>`;
   const luoi = t.querySelector('.oLuoi'), ct = t.querySelector('.oCt');
