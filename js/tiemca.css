@@ -43,10 +43,11 @@
 #cDs.mua{display:grid;grid-template:repeat(2,minmax(0,1fr))/none;grid-auto-flow:column;grid-auto-columns:calc(var(--u)*212);grid-auto-rows:auto;gap:calc(var(--u)*4) 0;max-width:none;margin:0 calc(var(--u)*-22);padding:0 calc(var(--u)*22);width:auto;overflow:auto hidden;touch-action:pan-x;justify-content:safe center}
 .cTreo{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;padding:0;border:0;background:url(../hinh/sao_tre.webp) 0 0/100% calc(var(--u)*44) no-repeat;color:var(--muc)}
 .cTreo>span{position:relative;flex:1;min-height:0;aspect-ratio:510/640;transform-origin:50% 6%;animation:cDu 3.6s ease-in-out infinite alternate}.cTreo:nth-child(3n)>span{animation-delay:-1.3s}.cTreo:nth-child(3n+1)>span{animation-delay:-2.4s}.cTreo>span img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.cTreo .con{inset:40% 11% 9% 11%;width:78%;height:51%}
-.cTreo>b{flex:none;margin-top:calc(var(--u)*-8);position:relative;padding:0 calc(var(--u)*14) calc(var(--u)*2);border-radius:calc(var(--u)*12);background:#fff4d8;border:calc(var(--u)*3) solid #6b3f1d;font:800 calc(var(--u)*29)/1.15 Barlow;white-space:nowrap}
+/* tên cá viết trên mảnh giấy rách, ba kiểu xen kẽ, đè lên đáy bịch một chút */
+.cTreo>b{flex:none;margin-top:calc(var(--u)*-21);position:relative;display:flex;align-items:center;justify-content:center;min-width:calc(var(--u)*172);height:calc(var(--u)*56);padding:0 calc(var(--u)*33) calc(var(--u)*5);background:url(../hinh/giay_ten_1.webp) center/100% 100% no-repeat;font:800 calc(var(--u)*29)/1 Barlow;white-space:nowrap}.cTreo:nth-child(3n+2)>b{background-image:url(../hinh/giay_ten_2.webp)}.cTreo:nth-child(3n)>b{background-image:url(../hinh/giay_ten_3.webp)}
 .cTreo.cho .con{filter:brightness(0) opacity(.3)}.cTreo.kho .con{filter:saturate(.35)}.cTreo:active>span{animation:none;transform:scale(.95)}.cTreo.go>span{animation:cGo .4s ease-in forwards}
 @keyframes cDu{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}@keyframes cGo{40%{transform:translateY(-6%) scale(1.06)}to{transform:translateY(30%) scale(1.15);opacity:0}}
-.be #cDs.mua{grid-auto-columns:calc(var(--u)*216)}.be .cTreo>b{font-size:calc(var(--u)*34)}
+.be #cDs.mua{grid-auto-columns:calc(var(--u)*216)}.be .cTreo>b{font-size:calc(var(--u)*34);padding-left:calc(var(--u)*25);padding-right:calc(var(--u)*25);min-width:calc(var(--u)*186);height:calc(var(--u)*62)}
 #cTu.nay{animation:cNay .5s ease-out}@keyframes cNay{40%{transform:scale(1.14)}}
 
 /* cảnh mua: tay đưa bọc bí ẩn, bọc lắc, mờ tan thì cá hiện, tay buông, bọc bay vào bộ sưu tập */
@@ -90,3 +91,4 @@
 .cO.chua,.cO.tra{cursor:default}.cO.chua:active,.cO.tra:active{transform:none}.cO.chua .an>*{left:12%;top:8%;width:76%;height:84%;filter:brightness(0) opacity(.28)}#cDs.tu .cO.chua>b{font-size:calc(var(--u)*40)}.cO.chua .an+b{display:flex;align-items:center;justify-content:center;min-height:calc(var(--u)*46)}.cO.tra .cHinh{opacity:.4}
 #cLoc button{padding:0 0 calc(var(--u)*5)}
 #dDs .cO>img{width:58%}.cO.chua .an>*{left:20%;top:14%;width:60%;height:70%}
+.be .cTreo>b:lang(en){font-size:calc(var(--u)*28);padding-left:calc(var(--u)*22);padding-right:calc(var(--u)*22)}
