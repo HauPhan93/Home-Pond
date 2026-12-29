@@ -217,4 +217,4 @@ html #khung:not(.be) .the span.dai{font-size:20cqw;letter-spacing:-.02em}html #k
 #khung:not(.be) #hud .nutHoi{top:calc(var(--u)*126);width:calc(var(--u)*66);height:calc(var(--u)*66)}
 #khung:not(.be) #khay{top:calc(var(--u)*206);padding:0;gap:0}#khung:not(.be) #khay button{width:calc(var(--u)*98);height:calc(var(--u)*92);padding-bottom:calc(var(--u)*5)}#khung:not(.be) #khay img,#khung:not(.be) #nNang u{width:calc(var(--u)*52);height:calc(var(--u)*52)}#khung:not(.be) #khay button:has(.dai) img{width:calc(var(--u)*39);height:calc(var(--u)*39)}#khung:not(.be) #khay span{line-height:1;font-size:calc(var(--u)*20.5)}#khung:not(.be) #khay span.dai{font-size:calc(var(--u)*18);line-height:.88}
 #khung.song:not(.be) #khay{top:calc(var(--u)*290)}#khung.song:not(.be) #khay b{left:auto;right:calc(var(--u)*-8)}#khung.song:not(.be) #khay em{right:auto;left:calc(var(--u)*-10)}
-#khung:not(.be) #nhac{top:calc(var(--u)*122)}   /* thông báo nằm giữa hàng cá và biển tên ao, không che biển */
+/* thông báo nằm ngay dưới chân biển tên ao, không che biển: choi.js đặt chỗ theo Ve.chanBien */

@@ -16,7 +16,7 @@ const LUAT = {
   ]],
   song: [Dich('Cửa sông'), [
     ['f30', Dich('Chặn xoáy nước'), Dich('Xoáy vừa quay thì chạm ngay vào tâm, quái vào ít hơn.')],
-    ['f32b', Dich('Vá đê'), Dich('Đê nứt thì chạm để vá. Vá sớm ít tốn xu.')],
+    ['de0', Dich('Vá đê'), Dich('Đê nứt thì chạm để vá. Vá sớm ít tốn xu.')],
     ['f33', Dich('Mở lồng tre'), Dich('Cá bị nhốt trong lồng tre. Triều xuống thì chạm lồng để cứu.')],
     ['t03', Dich('Chữa bệnh'), Dich('Cá bệnh thì chạm vào nó để cho uống thuốc.')],
     ['Q06c', Dich('Cứu cá bị ôm'), Dich('Quái ôm cá thì phun nước cho tới khi nó thả ra.')],

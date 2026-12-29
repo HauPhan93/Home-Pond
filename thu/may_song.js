@@ -1,11 +1,10 @@
 /* Máy tự chơi cửa sông, chạy bằng luật thật của game (xem do_song.py). Ba kiểu: dungY (khá), vua (trung bình), vung (yếu).
-   Chủ dự án chốt 28/12/2026: mức khá là tốc độ tay của trẻ 7-11 tuổi và phụ nữ không phải game thủ, nên chậm hơn máy chơi ao nhà.
-   Số tạm ước: khá 2 phát mỗi giây, trúng 92%; trung bình 1,5 phát, trúng 85%; yếu 1,2 phát, trúng 75%.
-   Từ 2 con quái cùng lúc thì bắn hai tay (chủ dự án): khá 4,5 phát mỗi giây, trung bình 3, yếu 2.
-   nhanh (bé nhanh tay): một tay 3,5 phát mỗi giây, hai tay 6 phát, trúng 95%, nhặt tiền và thả mồi cũng nhanh hơn */
+   Chủ dự án báo 29/12/2026: người chơi bấm bằng 2 tới 3 ngón, 5 tới 7 phát mỗi giây.
+   Nên lấy: khá 7 phát mỗi giây, trúng 92%; trung bình 6 phát, trúng 85%; yếu 5 phát, trúng 75%.
+   nhanh: 7 phát như khá, trúng 95%, nhặt tiền và thả mồi cũng nhanh hơn */
 const L = self.Luat, dt = 1 / 20;
 function choi(kieu, W, seed, r) {
-  const g = L.taoVan(W, seed, { man: 15, doi: ['E03', 'E06', 'E08'], song: r, trai: self.TRAI }), vung = kieu === 'vung', vua = kieu === 'vua', nhanh = kieu === 'nhanh', mot = nhanh ? .28 : vung ? .85 : vua ? .65 : .5, hai = nhanh ? .17 : vung ? .5 : vua ? .33 : .22, y = vung ? 0 : vua ? 1 : 2;
+  const g = L.taoVan(W, seed, { man: 15, doi: ['E03', 'E06', 'E08'], song: r, trai: self.TRAI }), vung = kieu === 'vung', vua = kieu === 'vua', nhanh = kieu === 'nhanh', mot = 1 / (vung ? 5 : vua ? 6 : 7), hai = mot, y = vung ? 0 : vua ? 1 : 2;
   let tb = 0, tn = 0, tm = 0; const co_ = g.r; let s2 = seed * 7 + 3; const R = () => { s2 = (s2 * 16807) % 2147483647; return s2 / 2147483647; };
   while (g.t < g.dai + 200 && g.pha !== 'thang' && g.pha !== 'thua') {
     L.buoc(g, dt); g.sk.length = 0; const s = g.t < 120 ? 1.5 : 1; tb += dt / s; tn += dt / s; tm += dt / s;

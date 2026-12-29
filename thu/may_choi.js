@@ -1,7 +1,7 @@
 /* Máy tự chơi: node thu/may_choi.js [số ván]
-   Tốc độ tay: mức khá (dungY) tính theo trẻ 7-11 tuổi và phụ nữ không phải game thủ. Một con quái thì bắn một tay, từ hai con thì hai tay.
+   Tốc độ tay: chủ dự án báo 29/12/2026 là người chơi bấm bằng 2 tới 3 ngón, 5 tới 7 phát mỗi giây.
    Mỗi dòng xếp theo khá, trung bình, yếu; số là giây giữa hai lần chạm, trung: phần phát bắn trúng */
-const TAY = { mot: [.5, .65, .85], hai: [.22, .33, .5], trung: [.92, .85, .75], nhat: [.7, 1, 1.4], viec: [.95, 1.25, 1.6] };
+const TAY = { mot: [1 / 7, 1 / 6, 1 / 5], hai: [1 / 7, 1 / 6, 1 / 5], trung: [.92, .85, .75], nhat: [.7, 1, 1.4], viec: [.95, 1.25, 1.6] };
 const { Luat: L } = require('../js/luat.js');
 const N = +process.argv[2] || 40, dt = 1 / 20;
 const DOI = ['E03', 'E06', 'E08'];

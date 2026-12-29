@@ -27,7 +27,7 @@ function doiRong(w) { if (g.song) { SG.doRong(g, w, g.trai); W = w; return; } co
 const MAN_NHAC = 3;
 function nhac(chu, giay, gap, dap) { if (!dap && g && (g.song || g.man) > MAN_NHAC) return; hangDoi.push({ chu, giay: giay || 5, gap }); if (gap) { hangDoi = hangDoi.filter(x => x.gap); nhacT = 0; } }
 function mot(k, chu, giay, gap) { if (daNhac[k]) return; daNhac[k] = 1; nhac(chu, giay, gap); }
-function chayNhac(dt) { nhacT -= dt; const n = $('nhac'); if (nhacT <= 0) { const q = hangDoi.shift(); if (q) { n.textContent = q.chu; n.className = 'co' + (q.gap ? ' gap' : ''); nhacT = q.giay; } else n.className = ''; } }
+function chayNhac(dt) { nhacT -= dt; const n = $('nhac'); if (nhacT <= 0) { const q = hangDoi.shift(); if (q) { n.textContent = q.chu; n.style.top = `calc(var(--u)*${Math.round(Ve.chanBien + 12)})`; n.className = 'co' + (q.gap ? ' gap' : ''); nhacT = q.giay; } else n.className = ''; } }
 
 /* ---------- bảng cảnh báo khi quái tới ---------- */
 let henCanh = 0;
@@ -181,7 +181,7 @@ function tamNghi() { if (nghi || !g) return; nghi = true; giauCanh(); luuVan(); 
 /* ---------- sự kiện từ luật ---------- */
 const chuThieu = e => e.kieu === 'kc' ? Dich`Còn thiếu ${e.thieu} thỏi vàng. Lần sau nuôi cá bống tượng sớm hơn nhé.` : e.kieu === 'lon' || e.kieu === 'loai' ? Dich`Còn thiếu ${e.thieu} con ${e.ten}. Lần sau mua sớm hơn và cho ăn đều để cá kịp lớn nhé.` : Dich`Còn thiếu ${e.thieu} loài cá lớn. Lần sau mua đủ loài sớm hơn để cá kịp lớn nhé.`;
 const TIENG = { nuot: 'bat', cap: 'trung', tha2: 'moi', gap: 'an', huc: 'trung', hong: 'thoi', hangXom: 'mua', dongVien: 'trung', chamBau: 'trung', chetDoi: 'thua', san: 'nuot', giuc: 'de', qua: 'ngoc', nuocTrong: 'het', duc: 'thoi', doi: 'het', matCa: 'thua', quaiRut: 'thua', tha: 'cong', deCa: 'lon', deHop: 'de', nhaTien: 'no', phanThan: 'lon', congKet: 'het', robotChay: 'bao', robotRoi: 'lon', robotThoat: 'thua', troi: 'mo', hoaRong: 'lon', thuoc: 'mua', conThuoc: 'het', tien: 'cong', chuaCong: 'het',
-  sXoay: 'phut', sNhay: 'mo', sHuc: 'trung', sVa: 'mua', sVao: 'vo', sVe: 'thua', sCuu: 'lon', sBenh: 'het', sThuoc: 'mua', sNam: 'thoi', sHien: 'giuc2', sDoi: 'het', sCat: 'luoi', sGo: 'an', sChan: 'ngoc', sGia: 'thoi', sPhong: 'no', sXi: 'phut', sHat: 'phut', sGoiBang: 'bao', sMuc: 'phut', sBun: 'phut', sRong: 'luoi', sVot: 'an', sChe: 'ngoc', sTroi: 'de', sBanMuc: 'phut', sLongDoi: 'het', sLayDa: 'de', sThom: 'phut', sSong: 'lon' };
+  sXoay: 'phut', sNhay: 'mo', sHuc: 'trung', sVa: 'mua', sVao: 'vo', sVe: 'thua', sCuu: 'lon', sBenh: 'het', sThuoc: 'mua', sNam: 'thoi', sHien: 'giuc2', sDoi: 'het', sCat: 'luoi', sGo: 'an', sChan: 'ngoc', sGia: 'thoi', sPhong: 'no', sXi: 'phut', sHat: 'phut', sGoiBang: 'bao', sMuc: 'phut', sBun: 'phut', sRong: 'luoi', sVot: 'an', sChe: 'ngoc', sTroi: 'de', sBanMuc: 'phut', sLongDoi: 'het', sLayDa: 'de', sThom: 'phut', sSong: 'lon', sTran: 'cong' };
 function xuLy() {
   for (const e of g.sk) {
     Ve.suKien(e); if (e.loai === 'tha') Am.keu('vo'); else Am.keu(TIENG[e.loai] || e.loai); if (g.song && suKienSong(e)) continue;
@@ -325,7 +325,7 @@ function suKienSong(e) {
     case 'sVe': if (e.so) mot('sVe', Dich('Cá bị nhốt trong lồng tre ngoài biển. Lúc triều xuống, chạm vào lồng để cứu một con.'), 7, 1); return 1;
     case 'sPhong': mot('sPhong', Dich('Cá nóc đang phồng, bắn không thủng. Chờ nó xẹp rồi bắn tiếp.'), 5, 1); return 1;
     case 'sBenh': mot('sBenh', Dich('Cá bị bệnh! Chạm vào nó để cho uống thuốc.'), 5, 1); return 1;
-    case 'baoKhach': canhBao(); return 1;
+    case 'baoKhach': canhBao(); if (e.rong) mot('sRong', Dich('Nước ròng! Nước rút xuống, quái bơi lẹ hơn. Bấm nhanh tay nhé.'), 6, 1); return 1;
     case 'thang': ketSong(1); return 1; case 'thua': ketSong(0, e); return 1;
   }
 }

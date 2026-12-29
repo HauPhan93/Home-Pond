@@ -72,11 +72,11 @@ const LUON = { te: 1.5, nghi: 7.5, xa: 210 }, LUON_CU = { te: 2.5, nghi: 7.5 }; 
 const CHUON = { nghi: 10, so: 2 };              // chuồn chuồn: mấy giây thả một lần, mỗi lần nhiều nhất mấy viên
 const DAN = { so: 6, nhip: 2.7 };               // đàn cá lìm kìm: mấy con, mỗi con mấy giây đâm một cái
 const SO_DOI = 3;
-// màn 1 tới 5 dài 8 phút, từ màn 6 mỗi màn thêm 1,5 phút. Màn thường có 3 lượt quái, màn có rô-bốt 5 lượt, lượt cuối có trùm
+// màn 1 tới 5 dài 8 phút, từ màn 6 mỗi màn thêm 1,5 phút, riêng màn 20 là 25 phút (dai trong MAN). Màn thường có 3 lượt quái, màn có rô-bốt 5 lượt, lượt cuối có trùm
 const DAI = 480, THEM = 90, LUOT = { 3: [.25, .55, .85], 4: [.25, .45, .65, .85], 5: [.15, .34, .52, .69, .84], 6: [.13, .28, .43, .58, .72, .86] };   // lúc quái tới, tính theo phần của màn. 4 và 6 lượt chỉ còn ở ván lưu ngày 28/12/2026, đừng bỏ
 const NHIEU = 5;                                // nhiều nhất bấy nhiêu quái cùng lúc trong ao
 /* 20 màn, mỗi màn một nét chơi. duc: nước tự đục thêm mỗi giây; doi: đói nhanh gấp mấy; gia: giá cá gấp mấy; xiet: dòng nước đẩy đồ trôi;
-   dem, mua: tối suốt màn, mưa suốt màn (màn khác thì ngày đêm, nắng mưa tự đổi); robot: cuối màn có rô-bốt trộm cá; kep: cống kẹt; toiDa: sức chứa của ao; ca: cá có sẵn; quai: loại này chiếm nửa số quái; tre: lượt nào có mấy Trê Cụ, cuoi là lượt cuối;
+   dai: màn dài mấy giây, không ghi thì tính theo DAI và THEM; dem, mua: tối suốt màn, mưa suốt màn (màn khác thì ngày đêm, nắng mưa tự đổi); robot: cuối màn có rô-bốt trộm cá; kep: cống kẹt; toiDa: sức chứa của ao; ca: cá có sẵn; quai: loại này chiếm nửa số quái; tre: lượt nào có mấy Trê Cụ, cuoi là lượt cuối;
    lich: giờ quái tới; nv: việc phải làm xong trước khi hết giờ, thiếu là thua (lon: đủ số cá lớn, loai: đủ số con của một loài, kc: đủ thỏi vàng, du: đủ số loài cá lớn) */
 const MAN = [
   { ten: 'Ao mới đào',      sp: 'Làm quen với ao. Cho cá ăn và đuổi quái.' },
@@ -98,10 +98,10 @@ const MAN = [
   { ten: 'Chợ tăng giá',    sp: 'Cá mắc hơn nhiều, ao có sẵn 6 cá con. Giữ kỹ từng con.', gia: 1.25, ca: 6, nv: { kieu: 'du', can: 4 } },
   { ten: 'Ao nhiều loài',   sp: 'Nuôi lớn 5 loài cá khác nhau.', nv: { kieu: 'du', can: 5 } },
   { ten: 'Vây ao',          sp: 'Quái tới sát nhau và rất đông.', them: 3, lich: [.45, .6, .75], nv: { kieu: 'du', can: 5 } },
-  { ten: 'Vua của ao',      sp: 'Đêm mưa. Trê Cụ tới trước, rồi cụ và rô-bốt cùng tới.', robot: 1, dem: 1, mua: 1, duc: .1, tre: { 2: 1, cuoi: 1 }, nv: { kieu: 'du', can: 5 } },
+  { ten: 'Vua của ao',      sp: 'Đêm mưa. Trê Cụ tới trước, rồi cụ và rô-bốt cùng tới.', dai: 1500, robot: 1, dem: 1, mua: 1, duc: .1, tre: { 2: 1, cuoi: 1 }, nv: { kieu: 'du', can: 5 } },
 ];
 const kepMan = n => Math.min(MAN.length, Math.max(1, n | 0));
-const daiMan = man => DAI + THEM * Math.max(0, man - 5);
+const daiMan = man => MAN[kepMan(man) - 1].dai || DAI + THEM * Math.max(0, man - 5);
 const soLuot = man => MAN[kepMan(man) - 1].robot ? 5 : 3;
 /* lượt thứ i tới lúc nào (giây), và nặng cỡ bậc mấy (1..5): quái tới càng trễ thì càng dữ, vì lúc đó người chơi đã có súng tốt hơn */
 const gioLuot = (g, i) => { if (g.vo) return SG.gioVo(i); const n = g.dot.length, l = g.m.lich; return (l && l.length === n ? l : LUOT[n] || LUOT[5])[i] * g.dai; };
@@ -211,7 +211,7 @@ function taoVan(W, seed, chon) {
     pha: 'choi', mo: {}, sk: [], id: 1, dem: { an: 0, nhat: 0, vo: 0, hong: 0, mat: 0, doi: 0, moi: 0, qua: 0, quet: 0, duoi: 0, cuu: 0, thua: 0, kc: 0, hop: 0, deCa: 0, duoiLuot: 0 },   // duoiLuot: quái của năm lượt đã đuổi được, không tính quái lạc
     r() { const s = g.s = (g.s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; },
   };
-  g.cho = []; g.mocSao = SAO[man - 1].slice(); g.quaMoi = 12; if (chon.song) SG.dung(g, chon.song, chon.trai);
+  g.cho = []; g.mocSao = SAO[man - 1].slice(); g.quaMoi = 13; if (chon.song) SG.dung(g, chon.song, chon.trai);
   if (!g.song) for (let i = 0; i < 6; i++) {
     g.cho.push({ x: 186 + Math.sin(i * 1.9) * 26, y: 385 + i * 62, ben: 0, trung: null });
     g.cho.push({ x: W - 75 - [219, 226, 238, 244, 246, 240][i], y: 385 + i * 62, ben: 1, trung: null });   // bám theo cuống sen bên phải, né cột nút
