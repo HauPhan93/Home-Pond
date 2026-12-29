@@ -229,3 +229,7 @@ html #khung:not(.be) .the span.dai{font-size:20cqw;letter-spacing:-.02em}html #k
 .be #bChon,.be #bHet{font-size:calc(var(--u)*34)}.be #bLoai button{font-size:calc(var(--u)*33);height:calc(var(--u)*76)}
 /* bảng Xem cá có thêm nút trên đầu nên câu nhắc nằm dưới cùng */
 #rBang[data-kieu=dan]:not([hidden])~#rNhac{left:50%;right:auto;top:auto;bottom:calc(var(--d,0px) + var(--u)*16);max-width:calc(var(--u)*900);z-index:3;transition:opacity .2s}#rBang[data-kieu=dan]:not([hidden])~#rNhac:not(.co){opacity:0;transition:none}
+/* Tiệm cá sắp ra mắt: chỉ có quầy và dòng chữ ở giữa */
+#tCa b small{display:block;margin-top:calc(var(--u)*3);font-size:calc(var(--u)*21);text-transform:none;color:#ffe27a}
+#tCaCho{background:#e9cf9c url(../hinh/tiem_ca.webp) center/cover}#tCaCho b{font:800 calc(var(--u)*120)/1.1 Barlow;text-transform:uppercase;text-align:center;color:#ffe27a;-webkit-text-stroke:calc(var(--u)*16) #4a1d0e;paint-order:stroke fill}
+#tCaCho button{position:absolute;right:calc(var(--p) + var(--u)*14);top:calc(var(--u)*10);width:calc(var(--u)*88);height:calc(var(--u)*88);font-size:0;background:url(../hinh/i_dong.webp) center/contain no-repeat;border:0}
