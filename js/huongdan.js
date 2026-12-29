@@ -11,7 +11,7 @@ const LUAT = {
     ['f01', Dich('Cho ăn'), Dich('Chạm xuống nước để thả thức ăn. Cá đói lâu sẽ chết.')],
     ['f09', Dich('Nhặt xu'), Dich('Cá no nhả xu. Chạm vào bọt xu trước khi bọt vỡ.')],
     ['Q01', Dich('Đuổi quái'), Dich('Quái vào ao thì chạm liên tục vào nó để phun nước.')],
-    ['f15', Dich('Giữ nước sạch'), Dich('Thấy Nước dơ thì lấy chổi quét, hoặc chạm cống để thay nước.')],
+    ['f15', Dich('Giữ nước sạch'), Dich('Cá đông hay thức ăn chìm sâu thì nước mau dơ. Quét chổi hoặc chạm cống.')],
     ['i_sao', Dich('Qua màn'), Dich('Hết giờ mà đủ cá thì qua, thiếu là thua. Đủ việc thì được sao.')],
   ]],
   song: [Dich('Cửa sông'), [

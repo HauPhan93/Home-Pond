@@ -200,7 +200,7 @@ function xuLy() {
       case 'an': mot('an', Dich('Cá ăn no sẽ lớn. Chỉ cá vàng lớn mới đẻ trứng vàng.'), 5); break;
       case 'doi': if (e.san) mot('doiSan', Dich('Cá bống tượng đói! Mua cá vàng bột thả xuống cho nó ăn.'), 5, 1); else mot('doi', Dich('Cá đói rồi! Cho ăn trước khi số đếm về 0, không thì cá chết.'), 5, 1); break;
       case 'nuocTrong': nhac(Dich('Nước đang trong rồi, khỏi quét.'), 2, 0, 1); break;
-      case 'duc': mot('duc', Dich('Nước đục: cá mau đói, lâu ra tiền. Lấy chổi quét hoặc mở cống.'), 5, 1); break;
+      case 'duc': mot('duc', Dich('Nước dơ: cá mau đói, lâu ra tiền. Cá càng đông nước càng mau dơ, nhớ quét chổi hoặc mở cống.'), 5, 1); break;
       case 'qua': mot('qua', Dich('Đuổi được khách thì có quà! Chạm nhặt xu và ngọc nhé.'), 4, 1); break;
       case 'giuc': mot('giuc', Dich('Đây là trứng, chưa phải xu. Chạm để giục trứng nở nhanh hơn.'), 4); break;
       case 'san': mot('san', Dich('Cá bống tượng vừa ăn một con cá nhỏ. Chờ chút, nó sẽ đẻ vàng thỏi!'), 5); break;

@@ -144,6 +144,11 @@ const THUOC = {
   no:   { ten: 'Thuốc no nê',         nut: 'No nê',          anh: 't01', giay: 150, moi: 8,  it: 40, he: 1 / 1.3, sp: 'cá no lâu hơn' },
   tien: { ten: 'Thuốc tăng sản lượng', nut: 'Tăng sản lượng', anh: 't02', giay: 60, moi: 35, it: 120, he: 1.25, ky: 1.1, sp: 'cá nặng ký hơn, ra tiền nhiều hơn' },
 };
+/* thức ăn thừa: chìm qua 70% chiều sâu hồ mà chưa con nào ăn thì bắt đầu làm dơ nước, dơ từ từ, ăn mất giữa chừng thì thôi. tru: để thiu hẳn thì trừ tổng cộng bấy nhiêu.
+   Trên mốc đó không tính gì cả. Ván lưu từ trước (quaMoi dưới 14) vẫn nằm đáy 9 giây mới trừ một lần */
+const THUA = { sau: MAT + .7 * (DAY - MAT), day: 9, tru: 5 }, duThua = (g, c) => g.quaMoi > 13 && !c.len && c.y >= THUA.sau;
+/* ao đông: từ con thứ tu + 1, mỗi con làm dơ nước thêm chừng này phần (cá mè lớn thì lọc nước nên không tính) */
+const AO_DONG = { tu: 10, them: .25 }, dongCa = g => { const n = g.quaMoi > 13 ? g.ca.reduce((s, f) => s + (f.loai !== 'C02'), 0) : 0; return n > AO_DONG.tu ? 1 + AO_DONG.them * (n - AO_DONG.tu) / n : 1; };
 const CHOI = { ten: 'Chổi quét', anh: 'f15', gia: 100, sach: 10 };   // mỗi nhát quét tốn tiền, nước trong thêm bấy nhiêu
 // súng nước: mỗi bậc thêm 1 máu, súng cuối 5 máu; bậc cao đẩy xa hơn; từ Hoa sen trở lên bắn lan sang quái đứng gần (lan = tầm lan, quái bị lan chịu nửa sức)
 const TIA = [
@@ -211,7 +216,7 @@ function taoVan(W, seed, chon) {
     pha: 'choi', mo: {}, sk: [], id: 1, dem: { an: 0, nhat: 0, vo: 0, hong: 0, mat: 0, doi: 0, moi: 0, qua: 0, quet: 0, duoi: 0, cuu: 0, thua: 0, kc: 0, hop: 0, deCa: 0, duoiLuot: 0 },   // duoiLuot: quái của năm lượt đã đuổi được, không tính quái lạc
     r() { const s = g.s = (g.s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; },
   };
-  g.cho = []; g.mocSao = SAO[man - 1].slice(); g.quaMoi = 13; if (chon.song) SG.dung(g, chon.song, chon.trai);
+  g.cho = []; g.mocSao = SAO[man - 1].slice(); g.quaMoi = 14; if (chon.song) SG.dung(g, chon.song, chon.trai);
   if (!g.song) for (let i = 0; i < 6; i++) {
     g.cho.push({ x: 186 + Math.sin(i * 1.9) * 26, y: 385 + i * 62, ben: 0, trung: null });
     g.cho.push({ x: W - 75 - [219, 226, 238, 244, 246, 240][i], y: 385 + i * 62, ben: 1, trung: null });   // bám theo cuống sen bên phải, né cột nút
@@ -354,7 +359,7 @@ function quet(g, x, y) {
   if (g.trong > 97) { bao(g, 'nuocTrong'); return false; }
   if (g.tien < giaChoi(g)) { bao(g, 'het'); return false; }
   g.tien -= giaChoi(g); g.trong = Math.min(100, g.trong + CHOI.sach); g.dem.quet++;
-  for (let i = g.cam.length - 1; i >= 0; i--) if (g.cam[i].y >= DAY && Math.abs(g.cam[i].x - x) < 150) g.cam.splice(i, 1);
+  for (let i = g.cam.length - 1; i >= 0; i--) if ((g.cam[i].y >= DAY || g.cam[i].du) && Math.abs(g.cam[i].x - x) < 150) g.cam.splice(i, 1);
   bao(g, 'quet', { x, y }); return true;
 }
 function thuTien(g, b) { if (b.nam) return SG.thuNam(g, b); g.tien += b.gia; g.dem.nhat += b.gia; if (b.anh === 'f14') g.dem.kc++; g.bot.splice(g.bot.indexOf(b), 1); bao(g, 'nhat', { x: b.x, y: b.y, gia: b.gia, anh: b.anh }); }
@@ -446,7 +451,7 @@ function buoc(g, dt) {
   g.t += dt; g.cong = Math.max(0, g.cong - dt);
   if (g.congMo > 0) { g.congMo -= dt; g.trong += dt * 33 / 4; }
   let d = .24 - (g.m.duc || 0);                                         // ao tự lắng
-  for (const f of g.ca) d -= f.loai === 'C02' ? (f.co === 2 ? -.06 : .015) : .02 + f.co * .014;
+  const dong = dongCa(g); for (const f of g.ca) d -= f.loai === 'C02' ? (f.co === 2 ? -.06 : .015) : (.02 + f.co * .014) * dong;
   for (const b of g.ban) if (b.loai === 'E03') d += .45;
   g.trong = kep(g.trong + d * dt, 0, 100);
 
@@ -454,10 +459,10 @@ function buoc(g, dt) {
 
   const troi = (g.m.xiet || 0) * Math.sin(g.t * .16);   // dòng nước xiết đổi chiều từ từ
   for (let i = g.cam.length - 1; i >= 0; i--) {        // thức ăn rơi qua ba tầng nước
-    const c = g.cam[i]; c.t += dt;
+    const c = g.cam[i]; c.t += dt; if (c.du = duThua(g, c) ? 1 : 0) g.trong = Math.max(0, g.trong - THUA.tru / ((DAY - THUA.sau) / c.v + THUA.day) * dt);
     if (c.len) { c.y -= 430 * dt; if (c.y <= c.len) c.len = 0; }   // tôm đang tung lên
     else if (c.y < DAY) { c.y += c.v * dt; c.x += (Math.sin(c.t * 2.4 + c.id) * 9 + troi) * dt; c.x = nhan(g, c.x, 40); }
-    else { c.y = DAY; c.day += dt; if (c.day > 9) { g.cam.splice(i, 1); g.trong = Math.max(0, g.trong - 5); g.dem.thua++; bao(g, 'thoi', { x: c.x, y: c.y }); } }
+    else { c.y = DAY; c.day += dt; if (c.day > THUA.day) { g.cam.splice(i, 1); if (!c.du) g.trong = Math.max(0, g.trong - THUA.tru); g.dem.thua++; bao(g, 'thoi', { x: c.x, y: c.y }); } }
   }
   for (let i = g.ca.length - 1; i >= 0; i--) { const f = g.ca[i], n = g.bot.length, e = g.trung.length; buocCa(g, f, i, dt); if (f.benh === 'dom') { for (let j = n; j < g.bot.length; j++) g.bot[j].nam = 1; for (let j = e; j < g.trung.length; j++) g.trung[j].nam = 1; } }   // cá nổi đốm thì tiền nó đẻ ra dính nấm
 

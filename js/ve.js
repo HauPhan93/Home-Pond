@@ -418,7 +418,7 @@ function ve(g, dt) {
   if (g.ban.some(b => b.loai === 'E02')) L.laEch(g).forEach((x, i, ds) => { if (i && (song_ || i < ds.length - 1 || Math.abs(x - W + 357) > 40)) veLa(x, 150, i & 1); });   // lá sen nhỏ cho ếch nhảy
   for (const b of g.ban) if (b.loai === 'E17' || b.loai === 'E02') veBan(b, dt);
   for (const e of g.trung) { const p = e.t / 7, s = 50 + p * 12, l = p > .7 ? Math.sin(T * 26) * .14 : e.lac ? Math.sin(T * 40) * .25 : Math.sin(T * 2 + e.id) * .05; if (e.nhanh) { c.fillStyle = 'rgba(180,255,190,.28)'; c.beginPath(); c.arc(e.x, e.y, s * .72, 0, 7); c.fill(); } tinh(A.f10, e.x, e.y, s, 1, l); }
-  for (const q of g.cam) { const im = A[L.AN.moi[q.lv].anh]; const thiu = q.day > 5; if (thiu) c.globalAlpha = .55 + .2 * Math.sin(T * 9); tinh(im, q.x, q.y, 56 * NHO_AN, 1, Math.sin(q.t * 2 + q.id) * .4); c.globalAlpha = 1; }
+  for (const q of g.cam) { const im = A[L.AN.moi[q.lv].anh]; const thiu = q.day > 5; if (q.du && Math.random() < .02) them(1, q.x, q.y, { v: 14, k: 'bun', r: 9, len: 16, s: 1.5 }); if (thiu) c.globalAlpha = .55 + .2 * Math.sin(T * 9); tinh(im, q.x, q.y, 56 * NHO_AN, 1, Math.sin(q.t * 2 + q.id) * .4); c.globalAlpha = 1; }
 
   // cá chết đói: lật ngửa bụng, mắt chữ X, nổi dần lên mặt nước rồi mờ đi
   for (let i = xac.length - 1; i >= 0; i--) { const q = xac[i]; q.t += dt; if (q.t > 7) { xac.splice(i, 1); continue; }

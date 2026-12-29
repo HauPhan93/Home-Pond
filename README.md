@@ -82,6 +82,7 @@ Game nuôi cá trong ao quê Việt Nam, chạy trên trình duyệt iPad, đi�
 - Chạm vào trứng để giục nở. Chạm gần tiền thì luôn nhặt tiền trước.
 - Quái sắp tới thì hiện bảng dấu chấm than và màn hình giật, không cho biết là quái nào. Máy đặt chế độ giảm chuyển động thì không giật.
 - Lần đầu chơi, game hỏi tên để đổi thành "Ao nhà của ...". Tên chỉ lưu trên máy của người chơi.
+- Nước dơ vì đâu: mỗi con cá làm dơ một ít mỗi giây, ao đông hơn 10 con thì mỗi con thêm nữa làm dơ hơn 25% (`AO_DONG`; cá mè lớn thì lọc nước). Thức ăn chỉ tính là đồ thừa khi chìm qua 70% chiều sâu hồ (`THUA`): dơ từ từ, tổng cộng 5 điểm nếu để thiu hẳn, có con ăn mất giữa chừng thì thôi. Ván lưu từ bản trước giữ luật cũ (nằm đáy 9 giây mới trừ 5 điểm).
 - Nước đục (dưới 70) làm cá mau đói hơn, tối đa 1,6 lần, và ra tiền chậm hơn, tối đa còn một nửa. Cống thay nước miễn phí nhưng phải chờ; chổi quét dùng ngay, 100 xu một nhát.
 - Game tự lưu ván đang chơi mỗi 5 giây và khi rời trang, chỉ trên máy của người chơi. Mở lại thì được chơi tiếp.
 - Qua màn khi giữ ao đủ giờ, qua hết các lượt quái và xong nhiệm vụ của màn (nếu có; hết giờ vẫn được làm tiếp). Thua khi ao không còn con cá nào.
