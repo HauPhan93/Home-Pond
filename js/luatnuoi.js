@@ -77,6 +77,9 @@ const giaCa = (f, key) => Math.round(ky(f) * giaKy(f.l, key) * (f.h ? HIEM[f.h].
 const banDuoc = f => f.lon >= BAN_TU - 1e-9;
 const conNgay = (f, ao, toi) => Math.max(0, toi - f.lon) * CA[f.l].ngay / (VUNG[ao] === f.l ? HOP : 1);   // còn mấy ngày (được ăn đủ) thì lớn tới mức toi
 
+/* còn mấy mili giây (được ăn đủ) thì lớn tới mốc bán được; tính cả phần lớn nhanh nhờ ao đang sạch */
+function choBan(n, f, ao, now) { const can = conNgay(f, ao, BAN_TU) * NGAY; let t = can; for (let i = 0; i < 4; i++) t = can / (1 + SACH * sachTb(n, now, now + t)); return t; }
+
 function mua(n, ao, l, so, r, now) { const ra = []; for (let i = 0; i < so && dan(n, ao).length < SUC; i++) ra.push(themCa(n, ao, l, r, now)); return ra; }
 function layRa(n, ao, ids) { const ds = dan(n, ao), ra = ds.filter(f => ids.includes(f.id)); n.ao[ao] = ds.filter(f => !ids.includes(f.id)); return ra; }   // bán hoặc thả đi
 const duKy = (n, ao) => dan(n, ao).filter(f => f.lon >= 1 && !f.h);   // nút Bán hết chỉ lấy cá đủ ký, luôn chừa cá hiếm
@@ -97,5 +100,5 @@ function moGoi(o, now) {
   return n;
 }
 const tenHiem = f => { const h = lo(f); return !h ? '' : h === RIENG ? CA[f.l].rieng : HIEM[h].ten; };
-root.LuatNuoi = { CA, LOAI, HIEM, ME, RIENG, tenHiem, VUNG, SUC, NO, NGAY, GIO, BAN_TU, LO, HOP, tao, dan, themCa, troi, choAn, quetAo, sach, SO_BAN, conNo, ngayKey, datHang, phanTram, giaKy, ky, lo, giaCa, banDuoc, conNgay, mua, layRa, duKy, dongGoi, moGoi };
+root.LuatNuoi = { CA, LOAI, HIEM, ME, RIENG, tenHiem, VUNG, SUC, NO, NGAY, GIO, BAN_TU, LO, HOP, tao, dan, themCa, troi, choAn, quetAo, sach, SO_BAN, conNo, ngayKey, datHang, phanTram, giaKy, ky, lo, giaCa, banDuoc, conNgay, choBan, mua, layRa, duKy, dongGoi, moGoi };
 })(typeof module !== 'undefined' && module.exports ? module.exports : window);

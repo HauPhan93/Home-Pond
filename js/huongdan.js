@@ -34,9 +34,9 @@ const LUAT = {
     ['C00_giong', Dich('Mua cá'), Dich('Chạm con cá, bấm − + để chọn số lượng.')],
     ['f01', Dich('Cho ăn'), Dich('Một lần no 12 giờ cho mọi ao. Tắt game cá vẫn lớn.')],
     ['f15', Dich('Quét ao'), Dich('Miễn phí. Ao càng sạch cá càng lớn nhanh, tới 10%.')],
-    ['C10_lon', Dich('Bán cá'), Dich('Lớn 70% là bán được, đủ ký thì nhiều tiền hơn. Chạm vào cá, hoặc bấm Xem cá.')],
+    ['C10_lon', Dich('Bán cá'), Dich('Lớn 70% là bán được, đủ ký lời hơn. Vào Xem cá để bán nhiều con.')],
     ['f08', Dich('Giá cá'), Dich('Giá đổi mỗi ngày. Thấy ▲ là đang được giá.')],
-    ['C02_quy', Dich('Cá hiếm'), Dich('10 con có 1 con, lớn một phần ba mới lộ ra. Bán được nhiều tiền hơn.')],
+    ['C02_quy', Dich('Cá hiếm'), Dich('Hên Xui mới có, lớn một phần ba mới lộ ra. Bán được nhiều tiền hơn.')],
   ]],
 };
 const BENH = ['t03', 't04', 't05'];   // bệnh và thuốc trị chỉ có ở cửa sông: chưa mở thì để dấu ?
@@ -53,7 +53,7 @@ const hinh = m => { const v = VIEN[m]; return v ? `<svg viewBox="${v.slice(0, 4)
 const hoa = s => s[0].toUpperCase() + s.slice(1), dong = (...x) => `<div class="dong">${x.join(' ')}</div>`, lonLen = m => `<div class="dong lonLen">${hinh(m + (m === 'C00' ? '_giong' : '_con'))}<span>${Dich('lớn thành')}</span>${hinh(m + '_lon')}</div>`;
 const KIN = (t, s) => `<s>?</s><h3>${t}</h3><p>${s}</p>`;   // ô bên phải của con chưa gặp
 
-const O_HIEM = { m: 'hiem', ten: Dich('Cá hiếm'), hinh: 'C02_quy', ct: () => hinh('C02_quy') + '<h3>' + Dich('Cá hiếm') + '</h3><p>' + Dich('Loài nào cũng có thể ra cá hiếm. 10 con có 1 con, lớn lên một cỡ mới lộ ra. Nhả nhiều xu hơn cá thường.') + '</p>' };
+const O_HIEM = { m: 'hiem', ten: Dich('Cá hiếm'), hinh: 'C02_quy', ct: () => hinh('C02_quy') + '<h3>' + Dich('Cá hiếm') + '</h3><p>' + Dich('Loài nào cũng có thể ra cá hiếm, Hên Xui thôi! Lớn lên một cỡ mới lộ ra. Nhả nhiều xu hơn cá thường.') + '</p>' };
 
 /* mỗi trang có lưới: m là mã, ten, hinh, kin (chưa gặp) kèm chữ nhỏ dưới dấu ?, ct dựng ô bên phải */
 function trangCa() {

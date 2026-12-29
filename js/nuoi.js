@@ -111,13 +111,14 @@ function veThe() {
   $('eTen').innerHTML = ten(f.l) + (h ? `<span class="${h === N.RIENG ? 'quy' : ''}">✦ ${N.tenHiem(f)}</span>` : ''); $('eTuoi').textContent = `${f.cai ? Dich('Cái') : Dich('Đực')}, ${tuoi ? tuoi + Dich(' ngày tuổi') : Dich('mới nuôi hôm nay')}`;
   $('eKy').textContent = (N.ky(f) < .1 ? Dich('Chưa tới 0,1 ký') : Dich`${so(N.ky(f))} ký`) + (f.lon < N.LO ? '' : lech > k.lech * .35 ? Dich(', to hơn thường') : lech < -k.lech * .35 ? Dich(', nhỏ hơn thường') : Dich(', cỡ thường'));
   $('eLon').firstChild.style.transform = `scaleX(${f.lon})`; $('eLon').classList.toggle('du', f.lon >= 1); const no = N.conNo(n, Date.now());
+  { const s = Math.ceil(N.choBan(n, f, ao(), Date.now()) / 1e3), hai = v => String(v).padStart(2, '0'), o = $('eGio'); o.hidden = ban; o.className = no ? '' : 'dung'; o.textContent = `${Math.floor(s / 3600)}:${hai(Math.floor(s / 60) % 60)}:${hai(s % 60)}`; }   // đếm ngược tới mốc bán được; cá đói thì đồng hồ đứng lại
   $('eCon').textContent = f.lon >= 1 ? Dich('Đã lớn đủ ký') : !no ? Dich('Đang đói nên chưa lớn thêm') : Dich`Đã lớn ${Math.floor(f.lon * 100)}%`;
   $('eGia').innerHTML = `${ban ? VND(N.giaCa(f, key())) : VND(N.giaKy(f.l, key())) + Dich('/ký')} ${muiTen(p)}`; $('eBan').disabled = !ban;
   veCa($('eHinh'), f, .1);
 }
 function giaoLai(ca, tien, chu) { hoan = { ao: ao(), ca, tien, het: Date.now() + 7000 }; luuLai(); noi(chu, 5); xepCa(); capNhat(); }
 function banCa(ds) {
-  const tien = ds.reduce((s, f) => s + N.giaCa(f, key()), 0); for (const f of ds) { const v = xem.get(f.id); if (v) { Ve.toe(v.x, v.y, ds.length > 6 ? 3 : 9); if (ds.length < 9) Ve.noi(v.x, v.y - 40, '+' + VND(N.giaCa(f, key())), '#ffe27a'); } }
+  const tien = ds.reduce((s, f) => s + N.giaCa(f, key()), 0); for (const f of ds) { const v = xem.get(f.id); if (v) { Ve.toe(v.x, v.y, ds.length > 6 ? 3 : 9); if (ds.length < 9) Ve.noi(v.x, v.y - 40, '+' + VND(N.giaCa(f, key())), '#ffe27a', .7); } }
   const ra = N.layRa(n, ao(), ds.map(f => f.id)); K.vi += tien; Am.keu(ds.length > 1 ? 'lon' : 'mua'); dongThe(); giaoLai(ra, tien, ds.length > 1 ? Dich`Bán ${ds.length} con, được ${VND(tien)}.` : Dich`Bán ${ten(ds[0].l)}, được ${VND(tien)}.`);
 }
 $('eBan').onclick = () => { const f = lay(); if (f && N.banDuoc(f)) banCa([f]); };
@@ -126,22 +127,38 @@ $('eGiu').onclick = () => { Am.keu('nhat'); hoiTha(0); };
 $('eThat').onclick = () => { const f = lay(); if (!f) return; const v = xem.get(f.id), ra = N.layRa(n, ao(), [f.id]); if (v) { v.di = v.x < g.W / 2 ? -260 : g.W + 260; v.ban = 0; v.chon = false; di.push(v); } Am.keu('tha'); dongThe(); giaoLai(ra, 0, Dich`${ten(f.l)} bơi ra khỏi ao rồi.`); };
 $('eDong').onclick = () => { Am.keu('nhat'); dongThe(); };
 $('rHoan').onclick = () => { const h = hoan; if (!h) return; if (N.SUC - N.dan(n, h.ao).length < h.ca.length || K.vi < h.tien) { noi(Dich('Ao đầy hoặc tiền đã tiêu nên không lấy lại được.'), 3); return; } hoan = null; K.vi -= h.tien; N.dan(n, h.ao).push(...h.ca); di = di.filter(v => !h.ca.some(f => f.id === v.id)); luuLai(); Am.keu('nhat'); noi(Dich('Đã lấy lại cá.'), 2.5); xepCa(1); capNhat(); };
-$('bHet').onclick = () => {
+/* chọn nhiều con để bán một lần: chạm từng con, hoặc chạm tên loài để chọn cả loài. Cá hiếm phải tự chạm mới bán */
+let lua = null;                                        // null: đang xem thường; có Set: đang chọn, giữ id các con đã chọn
+const daLua = () => dan().filter(f => lua && lua.has(f.id) && N.banDuoc(f));
+function doiLua(b) { lua = b ? new Set() : null; Am.keu('nhat'); $('bDs').scrollTop = 0; veDan(); }
+function banLua() {
+  const ds = daLua(), hiem = ds.filter(N.lo).length; if (!ds.length) return; const ban = () => { const con = daLua(); lua = null; $('rBang').hidden = true; if (con.length) banCa(con); };
+  if (!hiem) return ban(); Am.keu('nhat'); K.bang(Dich('Bán cả cá hiếm'), Dich`Bán ${ds.length} con, được ${VND(ds.reduce((s, f) => s + N.giaCa(f, key()), 0))}, trong đó có ${hiem} cá hiếm.`, [[Dich('Bán'), ban], [Dich('Để sau'), () => {}]]);
+}
+function veLua(ds) {
+  const h = $('bLoai'), cu = h.scrollLeft, loai = N.LOAI.map(l => [l, ds.filter(f => f.l === l && N.banDuoc(f) && !N.lo(f))]).filter(x => x[1].length), moi = loai.flatMap(x => x[1]); h.textContent = '';
+  const them = (chu, ca) => { const b = document.createElement('button'), du = ca.every(f => lua.has(f.id)); b.className = du ? 'co' : ''; b.setAttribute('aria-pressed', du); b.innerHTML = `${chu} <b>${ca.length}</b>`; b.onclick = () => { for (const f of ca) du ? lua.delete(f.id) : lua.add(f.id); Am.keu('nhat'); veDan(); }; h.append(b); };
+  if (loai.length > 1) them(Dich('Tất cả'), moi); for (const [l, ca] of loai) them(gon(l), ca); h.scrollLeft = cu;
+  const da = daLua(); $('bTua').textContent = Dich('Chọn cá để bán'); $('bHet').hidden = false; $('bHet').disabled = !da.length; $('bHet').textContent = da.length ? Dich`Bán ${da.length} con, ${VND(da.reduce((s, f) => s + N.giaCa(f, key()), 0))}` : Dich('Chưa chọn con nào');
+}
+$('bChon').onclick = () => doiLua(!lua);
+$('bHet').onclick = () => { if (lua) return banLua();
   const ds = N.duKy(n, ao()), hiem = dan().filter(f => f.lon >= 1 && f.h).length, tien = ds.reduce((s, f) => s + N.giaCa(f, key()), 0); if (!ds.length) return; Am.keu('nhat');
   K.bang(Dich('Bán hết cá đủ ký'), Dich`Bán ${ds.length} con, được ${VND(tien)} theo giá hôm nay.` + (hiem ? Dich` Chừa lại ${hiem} cá hiếm.` : ''), [[Dich('Bán hết'), () => { const con = N.duKy(n, ao()); $('rBang').hidden = true; if (con.length) banCa(con); }], [Dich('Để sau'), () => {}]]);
 };
 
 /* ---------- bảng mua cá, bảng giá, bảng xem cả ao ---------- */
 const anh = {};
-function moBang(kieu) { for (const k in anh) if (anh[k].complete && !anh[k].width) delete anh[k]; dongThe(); $('rNhac').className = ''; Am.keu('nhat'); $('rBang').dataset.kieu = kieu; $('rBang').hidden = false; veBang(); }
+function moBang(kieu) { lua = null; for (const k in anh) if (anh[k].complete && !anh[k].width) delete anh[k]; dongThe(); $('rNhac').className = ''; Am.keu('nhat'); $('rBang').dataset.kieu = kieu; $('rBang').hidden = false; veBang(); }
 const hinhDan = () => { for (const o of $('bDs').querySelectorAll('canvas')) { const f = dan().find(f => f.id === +o.dataset.id); if (f) veCa(o, f, .02); } };
 /* mỗi con một ô, con sắp bán được đứng trước; bấm vào ô là mở thẻ con đó */
 function veDan() {
-  const h = $('bDs'), ds = dan().slice().sort((a, b) => b.lon - a.lon || a.id - b.id), ban = ds.filter(N.banDuoc), tien = ban.reduce((s, f) => s + N.giaCa(f, key()), 0); $('bTua').textContent = Dich('Cá trong ao'); const du = N.duKy(n, ao()).length; $('bHet').hidden = !du; $('bHet').textContent = Dich`Bán hết ${du} con`; h.textContent = ''; h.className = ds.length > 20 ? 'dan day' : 'dan';
+  const h = $('bDs'), ds = dan().slice().sort((a, b) => b.lon - a.lon || a.id - b.id), ban = ds.filter(N.banDuoc), tien = ban.reduce((s, f) => s + N.giaCa(f, key()), 0); $('bTua').textContent = Dich('Cá trong ao'); const du = N.duKy(n, ao()).length; $('bHet').hidden = !du; $('bHet').textContent = Dich`Bán hết ${du} con`; h.textContent = ''; h.className = (ds.length > 20 ? 'dan day' : 'dan') + (lua ? ' lua' : ''); $('bChon').hidden = !ban.length && !lua; $('bChon').textContent = lua ? Dich('Thôi') : Dich('Chọn để bán'); $('bLoai').hidden = !lua; $('bLoi').hidden = !!lua; if (lua) veLua(ds);
   $('bLoi').textContent = !ds.length ? Dich('Ao chưa có cá. Bấm Mua cá để thả nhé.') : ban.length ? Dich`${ds.length} con, bán được ${ban.length} con, tổng ${VND(tien)}.` : Dich`${ds.length} con, chưa con nào bán được.`;
   for (const f of ds) {
     const b = document.createElement('button'), hi = N.lo(f); b.className = 'oCa' + (f.lon >= 1 ? ' du' : '') + (hi ? ' hiem' : ''); b.innerHTML = `<canvas width="300" height="150" data-id="${f.id}"></canvas><b>${hi ? '✦ ' : ''}${gon(f.l)}</b><span><u>${N.banDuoc(f) ? VND(N.giaCa(f, key())) : Math.floor(f.lon * 100) + '%'}</u></span><s><i style="width:${Math.round(f.lon * 100)}%"></i></s>`;
-    b.onclick = () => { $('rBang').hidden = true; if (xem.has(f.id)) moThe(f.id); }; h.append(b);
+    if (lua) { const co = lua.has(f.id), duoc = N.banDuoc(f); if (co && duoc) b.classList.add('co'); if (!duoc) b.classList.add('chua'); b.setAttribute('aria-pressed', co); }
+    b.onclick = () => { if (lua) { if (!N.banDuoc(f)) { noi(Dich`${ten(f.l)} này chưa bán được, lớn ${Math.floor(f.lon * 100)}% thôi.`, 2.5); Am.keu('het'); return; } if (!lua.delete(f.id)) lua.add(f.id); Am.keu('nhat'); return veDan(); } $('rBang').hidden = true; if (xem.has(f.id)) moThe(f.id); }; h.append(b);
   }
   hinhDan();
 }
@@ -153,9 +170,10 @@ function veDoi() {
   }
 }
 function veBang() {
+  $('bChon').hidden = $('bLoai').hidden = true; $('bLoi').hidden = false; $('bHet').disabled = false;
   if ($('rBang').dataset.kieu === 'dan') return veDan(); if ($('rBang').dataset.kieu === 'ban') return veDoi();
   const mua = $('rBang').dataset.kieu === 'mua', h = $('bDs'), hop = N.VUNG[ao()], hot = N.datHang(key()); $('bTua').textContent = mua ? Dich('Mua cá con') : Dich('Giá hôm nay'); $('bHet').hidden = true; h.textContent = ''; h.className = '';
-  $('bLoi').textContent = mua ? Dich`Còn ${N.SUC - dan().length} chỗ. Khoảng 10 con có 1 con hiếm, lớn được một phần ba thì lộ ra.` : Dich`Hôm nay ${ten(hot).toLowerCase()} đắt hàng. Giá mỗi ký, đổi lúc 0 giờ.`;
+  $('bLoi').textContent = mua ? Dich`Còn ${N.SUC - dan().length} chỗ. Cá hiếm thì Hên Xui, lớn được một phần ba mới lộ ra.` : Dich`Hôm nay ${ten(hot).toLowerCase()} đắt hàng. Giá mỗi ký, đổi lúc 0 giờ.`;
   const ds = N.LOAI.slice().sort((a, b) => mua ? (b === hop) - (a === hop) || N.CA[a].von - N.CA[b].von : N.phanTram(b, key()) - N.phanTram(a, key()));
   for (const l of ds) {
     const k = N.CA[l], b = document.createElement(mua ? 'button' : 'div'); b.className = 'oCa' + (mua && l === hop || !mua && l === hot ? ' noi' : '') + (mua && K.vi < k.von ? ' kho' : ''); b.dataset.ma = l;

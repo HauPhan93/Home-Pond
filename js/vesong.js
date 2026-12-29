@@ -194,7 +194,7 @@ function bao(g) {
 }
 /* ---------- sự kiện ---------- */
 const bun = (x, y, n) => { for (let i = 0; i < n; i++) dats.push({ x: x - 20 + Math.random() * 40, y: y + (Math.random() - .5) * 60, vx: -40 - Math.random() * 200, vy: -140 * Math.random(), t: 0, r: 4 + Math.random() * 8, m: ['#6b4423', '#8a5a30', '#4f3018'][i % 3] }); };
-const noi = (x, y, s, m) => K.chu.push({ x, y, s, m: m || '#fff4d8', t: 0, lau: 1 });
+const noi = (x, y, s, m, co) => K.chu.push({ x, y, s, m: m || '#fff4d8', co, t: 0, lau: 1 });
 function suKien(e, g) {
   switch (e.loai) {
     case 'sXoay': { const d = 2.2 / (g ? g.cham15 : 1); moXoay(e.x, e.y, d, { vao: 1 }); if (e.gia) moXoay(e.gia, e.y, d, { vao: 1, gia: 1 }); break; }
@@ -209,7 +209,7 @@ function suKien(e, g) {
     case 'sCuu': them(20, e.x, e.y, { v: 170, k: 'sao', r: 11, s: 1 }); noi(e.x, e.y - 30, e.tu ? Dich('Cả lồng cá về rồi!') : Dich('Cứu được cá!'), '#ffe27a'); { const l = SG.longO(g); them(12, l.x, l.y, { v: 120, k: 'sao', r: 9 }); } break;
     case 'sBenh': noi(e.x, e.y - 40, { dom: Dich('Nổi đốm!'), hat: Dich('Hắt xì!'), ngu: Dich('Buồn ngủ...') }[e.b], '#ffd9c9'); them(6, e.x, e.y, { v: 60, k: e.b === 'dom' ? 'bun' : 'giot', r: 6 }); break;
     case 'sThuoc': them(16, e.x, e.y, { v: 120, k: 'sao', r: 9, s: 1 }); noi(e.x, e.y - 40, Dich('Khỏi bệnh rồi!'), '#c9f7ad'); break;
-    case 'sNam': noi(e.x, e.y - 20, '-' + e.gia, '#ff9a80'); them(8, e.x, e.y, { v: 70, k: 'bun', r: 8 }); break;
+    case 'sNam': noi(e.x, e.y - 20, '-' + e.gia, '#ff9a80', .7); them(8, e.x, e.y, { v: 70, k: 'bun', r: 8 }); break;
     case 'sHien': noi(e.x, e.y - 60, '!', '#ffe27a'); them(16, e.x, e.y, { v: 150, r: 9 }); K.tia.push({ x: e.x, y: e.y, t: 0, lv: 2, a: 0 }); break;
     case 'sBien': them(12, e.x, e.y, { v: 60, r: 9 }); break;
     case 'sDoi': noi(e.x, e.y - 60, e.dua ? Dich('Vỏ cứng! Chém ống hút') : Dich('Cứng quá!'), '#e6f2f5'); them(4, e.x, e.y, { v: 120, k: 'giot', r: 5 }); break;
