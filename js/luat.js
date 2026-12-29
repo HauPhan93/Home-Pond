@@ -167,9 +167,9 @@ const CONG = 112;   // cống nằm góc trái dưới, bên phải để dành 
 const CAN = { C00: 1, C05: 1.5, C19: 2, C06: 3, C18: 3.5, C02: 4, C10: 4.5, C01: 5, C17: 5.5, C24: 6, C15: 6, C09: 6, C03: 8, C21: 9 }, KY_CO = [.1, .4, 1];   // cân nặng lúc lớn (ký); cá bột, cá giống nhẹ hơn
 // mỗi màn: tiền còn lại, số ký cá, phần quái phải đuổi được. Chọn theo kết quả máy chơi thử, cỡ người chơi khá đạt được.
 // Số ký bằng khoảng ba phần tư số ký mà máy chơi mức trung bình ('vua') nuôi được trong thời gian của màn, để còn dư mà bán. Từ màn 10 số ký gấp 1,7 mốc đó,
-// riêng màn 12, 16, 17, 18, 19 giữ đúng mốc đó để ao còn chỗ thả cá bé cho cá bống tượng ăn (chủ dự án chốt 29/12/2026; ngày 28/12 từng gấp đôi hết)
+// riêng màn 12, 16, 17, 18, 19 giữ đúng mốc đó để ao còn chỗ thả cá bé cho cá bống tượng ăn (chủ dự án chốt 29/12/2026; ngày 28/12 từng gấp đôi hết). Tiền từ màn 13 đã bớt 10% (29/12/2026)
 const SAO = [[700, 16, .8], [1000, 20, .8], [800, 18, .8], [2000, 44, .8], [700, 14, .8], [1000, 15, .65], [1200, 16, .65], [3500, 42, .8], [1500, 21, .7], [2500, 44, .8],
-  [5000, 48, .75], [6500, 50, .8], [11000, 58, .6], [13000, 119, .55], [17000, 133, .5], [19000, 90, .8], [24000, 105, .65], [28000, 100, .55], [32000, 92, .45], [35000, 136, .7]];
+  [5000, 48, .75], [6500, 50, .8], [9900, 58, .6], [11700, 119, .55], [15300, 133, .5], [17100, 90, .8], [21600, 105, .65], [25200, 100, .55], [28800, 92, .45], [31500, 136, .7]];
 // mốc trước 28/12/2026: ván lưu từ bản cũ chưa ghi mốc thì chơi tiếp với mốc này tới hết ván
 const SAO_CU = [[500, 16, .8], [600, 20, .8], [600, 18, .8], [1300, 42, .8], [500, 14, .8], [500, 15, .65], [500, 16, .65], [1300, 42, .8], [900, 21, .7], [1500, 26, .8],
   [1200, 28, .75], [3500, 48, .8], [1200, 34, .6], [1200, 70, .55], [2000, 78, .5], [5000, 90, .8], [8000, 92, .65], [10000, 92, .55], [12000, 92, .45], [10000, 80, .7]];
@@ -884,7 +884,7 @@ function moGoi(chu) {
     if (d && d.quai && d.dot) { const doi = m => m === 'D03' ? 'Q08' : m; d.quai.forEach(k => { k.loai = doi(k.loai); }); d.dot = d.dot.map(l => l.map(doi)); if (d.bao) d.bao.loai = d.bao.loai.map(doi); }   // ván cũ còn rắn nước thì đổi thành bạch tuộc
     if (!d || d.luuBan !== BAN_LUU || d.pha !== 'choi' || !(d.W > 0)) return null;
     if (!Array.isArray(d.mocSao)) d.mocSao = SAO_CU[kepMan(d.man) - 1].slice();   // ván lưu từ trước khi đổi mốc
-    if (!d.song) d.mocSao[1] = Math.min(d.mocSao[1], SAO[kepMan(d.man) - 1][1]);   // mốc ký vừa hạ thì ván đang chơi dở cũng được hạ theo, không bao giờ nâng lên
+    if (!d.song) for (const i of [0, 1]) d.mocSao[i] = Math.min(d.mocSao[i], SAO[kepMan(d.man) - 1][i]);   // mốc tiền, mốc ký hạ xuống thì ván đang chơi dở cũng được hạ theo, không bao giờ nâng lên
     const cu = d.quaMoi === undefined; if (cu) d.quaMoi = 0;   // ván lưu từ trước khi giảm quà và đổi máu quái
     const g = Object.assign(taoVan(d.W, 1, { man: d.man, song: d.song }), d), noi = f => { f.toi = g.cho[f.toi] || null; };
     if (!d.nhom) { const cu = Object.keys(d.mo).filter(l => CA[l] && l !== 'C00' && l !== 'C15'); for (const l of g.nhom) if (cu.length < NHOM && !cu.includes(l)) cu.push(l); g.nhom = xepGia(cu); }   // ván lưu từ bản trước: loài nào đang bán thì vẫn bán
