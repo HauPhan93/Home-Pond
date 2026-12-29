@@ -19,7 +19,7 @@ function xepCa(moiVao) {
     v.lon = f.lon; v.h = N.lo(f); v.mac = window.TiemCa ? TiemCa.macCua(f) : null; v.ban = f.lon >= 1 ? 2 : N.banDuoc(f) ? 1 : 0; v.chon = f.id === chon;
     v.to = (f.lon < N.LO ? c[0] + (c[1] - c[0]) * f.lon / N.LO : c[1] + (c[2] - c[1]) * (f.lon - N.LO) / (1 - N.LO)) * Math.pow(f.k, f.lon < N.LO ? 0 : .7);
   }
-  for (const id of xem.keys()) if (!co.has(id)) xem.delete(id);
+  for (const id of xem.keys()) if (!co.has(id)) xem.delete(id); if (window.TiemCa) TiemCa.gapDan();
   g.ca = [...xem.values(), ...di];
 }
 const cho = v => 90 + v.id * .618 % 1 * (g.W - 290);      // mỗi con có một chỗ quen, đi loanh quanh đó để đàn không túm vào giữa ao
@@ -109,7 +109,7 @@ function dongThe() { chon = 0; $('rThe').hidden = true; if (g) xepCa(); }
 const muiTen = p => p > 0 ? `<i class="len">▲ ${p}%</i>` : p < 0 ? `<i class="xuong">▼ ${-p}%</i>` : '<i>0%</i>';
 function veThe() {
   const f = lay(); if (!f) return dongThe(); const h = N.lo(f), k = N.CA[f.l], p = N.phanTram(f.l, key()), ban = N.banDuoc(f), tuoi = Math.floor((Date.now() - f.s) / N.NGAY), lech = f.k - 1;
-  $('eTen').innerHTML = ten(f.l) + (h ? `<span class="${h === N.RIENG ? 'quy' : ''}">✦ ${N.tenHiem(f)}</span>` : ''); $('eTuoi').textContent = `${f.cai ? Dich('Cái') : Dich('Đực')}, ${tuoi ? tuoi + Dich(' ngày tuổi') : Dich('mới nuôi hôm nay')}`;
+  $('eTen').innerHTML = (window.TiemCa && TiemCa.tenMac(f) || ten(f.l)) + (h ? `<span class="${h === N.RIENG ? 'quy' : ''}">✦ ${N.tenHiem(f)}</span>` : ''); $('eTuoi').textContent = `${f.cai ? Dich('Cái') : Dich('Đực')}, ${tuoi ? tuoi + Dich(' ngày tuổi') : Dich('mới nuôi hôm nay')}`;
   $('eKy').textContent = (N.ky(f) < .1 ? Dich('Chưa tới 0,1 ký') : Dich`${so(N.ky(f))} ký`) + (f.lon < N.LO ? '' : lech > k.lech * .35 ? Dich(', to hơn thường') : lech < -k.lech * .35 ? Dich(', nhỏ hơn thường') : Dich(', cỡ thường'));
   $('eLon').firstChild.style.transform = `scaleX(${f.lon})`; $('eLon').classList.toggle('du', f.lon >= 1); const no = N.conNo(n, Date.now());
   { const s = Math.ceil(N.choBan(n, f, ao(), Date.now()) / 1e3), hai = v => String(v).padStart(2, '0'), o = $('eGio'); o.hidden = ban; o.className = no ? '' : 'dung'; o.textContent = `${Math.floor(s / 3600)}:${hai(Math.floor(s / 60) % 60)}:${hai(s % 60)}`; }   // đếm ngược tới mốc bán được; cá đói thì đồng hồ đứng lại
@@ -127,7 +127,7 @@ $('eTha').onclick = () => { const f = lay(); if (!f) return; Am.keu('nhat'); $('
 $('eGiu').onclick = () => { Am.keu('nhat'); hoiTha(0); };
 $('eThat').onclick = () => { const f = lay(); if (!f) return; const v = xem.get(f.id), ra = N.layRa(n, ao(), [f.id]); if (v) { v.di = v.x < g.W / 2 ? -260 : g.W + 260; v.ban = 0; v.chon = false; di.push(v); } Am.keu('tha'); dongThe(); giaoLai(ra, 0, Dich`${ten(f.l)} bơi ra khỏi ao rồi.`); };
 $('eDo').onclick = () => { const f = lay(); if (!f) return; Am.keu('nhat'); TiemCa.thayDo(f, () => { xepCa(); veThe(); }); };
-$('eDong').onclick = () => { Am.keu('nhat'); dongThe(); };
+$('eHinh').onclick = () => $('eDo').onclick(); $('eDong').onclick = () => { Am.keu('nhat'); dongThe(); };
 $('rHoan').onclick = () => { const h = hoan; if (!h) return; if (N.SUC - N.dan(n, h.ao).length < h.ca.length || K.vi < h.tien) { noi(Dich('Ao đầy hoặc tiền đã tiêu nên không lấy lại được.'), 3); return; } hoan = null; K.vi -= h.tien; N.dan(n, h.ao).push(...h.ca); di = di.filter(v => !h.ca.some(f => f.id === v.id)); luuLai(); Am.keu('nhat'); noi(Dich('Đã lấy lại cá.'), 2.5); xepCa(1); capNhat(); };
 /* chọn nhiều con để bán một lần: chạm từng con, hoặc chạm tên loài để chọn cả loài. Cá hiếm phải tự chạm mới bán */
 let lua = null;                                        // null: đang xem thường; có Set: đang chọn, giữ id các con đã chọn
@@ -246,7 +246,7 @@ function moAo() {
 function dong() { luuLai(); dongThe(); hoan = null; mo = false; g = null; $('rBang').hidden = true; dongChonSo(); $('nuoi').hidden = true; Ve.xoaHet(); K.veNha(); demSan(); }
 function demSan() { const so = Object.keys(n.ao).reduce((s, a) => s + N.duKy(n, a).length, 0); for (const b of document.querySelectorAll('.vaoNuoi')) { const e = b.querySelector('em'); e.hidden = !so; e.textContent = so; } }
 $('nNuoi').onclick = () => { Am.keu('nhat'); moAo(); }; $('dNuoi').onclick = () => { Am.keu('nhat'); moAo(); };
-$('rLui').onclick = () => { Am.keu('nhat'); dong(); }; $('rAn').onclick = () => { Am.mo(); choAn(); }; $('rQuet').onclick = () => { Am.mo(); quetAo(); }; $('rMua').onclick = () => moBang('mua'); $('rGia').onclick = () => moBang('gia'); $('rXem').onclick = () => moBang('dan'); $('rBan').onclick = () => moBang('ban'); $('rTruoc').onclick = () => doiAo(-1); $('rSau').onclick = () => doiAo(1);
+$('rLui').onclick = () => { Am.keu('nhat'); dong(); }; $('rAn').onclick = () => { Am.mo(); choAn(); }; $('rQuet').onclick = () => { Am.mo(); quetAo(); }; $('rMua').onclick = () => moBang('mua'); $('rGia').onclick = () => moBang('gia'); $('rXem').onclick = () => moBang('dan'); $('rBan').onclick = () => moBang('ban'); $('rTu').onclick = () => { dongThe(); TiemCa.moTu(); }; $('rTruoc').onclick = () => doiAo(-1); $('rSau').onclick = () => doiAo(1);
 $('ao').addEventListener('pointerdown', e => {
   if (!mo) return; e.preventDefault(); Am.mo(); const [x, y] = K.diem(e), tay = 44 / K.s; let gan = null, d0 = 1e9;
   for (const v of xem.values()) { const d = Math.hypot((x - v.x) * .85, y - v.y); if (d < Math.max(tay, v.to * .46) && d < d0) { d0 = d; gan = v; } }

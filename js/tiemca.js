@@ -6,29 +6,39 @@ const K = window.Choi, $ = i => document.getElementById(i), GIA = 1e5, TRA = GIA
 const BAC = { 5: 35, 4: 25, 3: 17.5, 2: 15, 1: 7.5 }, THU = [5, 4, 3, 2, 1], DO = window.DoCa, H = window.HieuUng, chu = p => p[Dich.en ? 1 : 0];
 const LOAI = ['C00', 'C02', 'C06', 'C03', 'C19', 'C28', 'C05', 'C18', 'C10', 'C01', 'C17', 'C27', 'C25', 'C24', 'C29', 'C21', 'C26', 'C30', 'C09', 'C15'], ten = l => (LuatNuoi.CA[l].ten ? LuatNuoi.CA[l] : Luat.CA[l]).ten;
 const gon = l => { const t = ten(l).replace(/^Cá /, ''); return t[0].toUpperCase() + t.slice(1); };
-const kieuCua = (l, b) => b === 1 ? ['bac1'] : DO.LOAI[l].bac[b], bacCua = c => THU.find(b => kieuCua(c.l, b).includes(c.k)), tenMau = c => chu(c.k === 'bac1' ? DO.LOAI[c.l].ten : DO.MAU[c.k]);
-const hinh = c => `hinh/skin/${c.l}_${c.b + 1}_${c.k === 'bac1' ? DO.LOAI[c.l].nen : c.k}.webp`, tenBo = c => chu(DO.LOAI[c.l].bo[c.b]), tenDu = c => Dich.en ? `${ten(c.l)}: ${tenBo(c)}` : `${ten(c.l)} ${tenBo(c)[0].toLowerCase() + tenBo(c).slice(1)}`;
-const dung_ = c => c && DO.LOAI[c.l] && DO.LOAI[c.l].bo[c.b] && THU.some(b => kieuCua(c.l, b).includes(c.k));
+/* bậc 1 là hiệu ứng riêng của loài. Bậc 2 có thêm 'trang' (Trăng rằm): thân màu thật, chỉ đi với một bộ định sẵn của loài, có trăng bay quanh.
+   Bậc 3 của các loài không vảy có thêm 'bong' (Bóng bảy màu), cũng một bộ định sẵn, có bảy bóng màu nối phía đuôi. DB cho biết hai loại này đi với bộ nào; TR là số ghi trong hu.tr */
+const DB = { trang: DO.TRANG, bong: DO.BONG }, TR = { trang: 1, bong: 2 };
+const kieuCua = (l, b) => b === 1 ? ['bac1'] : b === 2 ? [...DO.LOAI[l].bac[2], 'trang'] : b === 3 && DO.BONG[l] ? [...DO.LOAI[l].bac[3], 'bong'] : DO.LOAI[l].bac[b], coHu = c => c.k === 'bac1' || !!DB[c.k], nenCua = (l, k) => k === 'bac1' ? DO.LOAI[l].nen : DB[k] ? 'goc' : k, bacCua = c => laHx(c.k) ? 3 : THU.find(b => kieuCua(c.l, b).includes(c.k)), tenMau = c => chu(c.k === 'bac1' ? DO.LOAI[c.l].ten : c.k === 'trang' ? ['Trăng rằm', 'Full moon'] : c.k === 'bong' ? ['Bóng bảy màu', 'Rainbow shadow'] : DO.MAU[c.k]);
+/* cá hiếm Hên Xui (hx1 tới hx6 theo số trong LuatNuoi.HIEM): bậc 3, không bán trong bịch, nuôi hay chơi mà gặp thì tự vào bộ sưu tập. Màu lạ nhớ màu gặp đầu tiên */
+const HX = [1, 2, 3, 4, 5, 6].map(h => 'hx' + h), laHx = k => /^hx[1-6]$/.test(k), tenHx = c => { const h = +c.k[2]; return h === LuatNuoi.RIENG ? LuatNuoi.CA[c.l].rieng : LuatNuoi.HIEM[h].ten; };
+const hinh = c => `hinh/skin/${c.l}_${c.b + 1}_${nenCua(c.l, c.k)}.webp`, tenBo = c => chu(DO.LOAI[c.l].bo[c.b]), tenThe = c => laHx(c.k) ? `${ten(c.l)}: ${tenHx(c)}` : tenDu(c), tenDu = c => Dich.en ? `${ten(c.l)}: ${tenBo(c)}` : `${ten(c.l)} ${tenBo(c)[0].toLowerCase() + tenBo(c).slice(1)}`;
+const dung_ = c => c && DO.LOAI[c.l] && DO.LOAI[c.l].bo[c.b] && THU.some(b => kieuCua(c.l, b).includes(c.k)) && (!DB[c.k] || c.b === DB[c.k][c.l].b);
 /* ba bịch đầu tặng mọi người chơi, kể cả người chơi từ trước; đồ tặng thì không trả lại lấy tiền */
 const TANG = 3; let daTang = Math.max(0, Math.min(TANG, K.luu.doc('tuTang', 0) | 0)); const conTang = () => TANG - daTang, gia = () => conTang() > 0 ? 0 : GIA;
 let ca = [].concat(K.luu.doc('tuCa', []) || []).filter(dung_), the = 'mua', ban = false, may = Math.random;
 /* quay: chọn bậc theo tỉ lệ, rồi chọn màu của loài đó trong bậc, rồi chọn một trong năm bộ của loài */
-function quay(l, r = may) { let x = r() * 100, b = 1; for (const t of THU) { if (x < BAC[t]) { b = t; break; } x -= BAC[t]; } const ds = kieuCua(l, b); return { l, k: ds[Math.floor(r() * ds.length)], b: Math.floor(r() * 5) }; }
-const sao = b => '<i class="cSao">' + '<u></u>'.repeat(6 - b) + '</i>', luuCa = () => K.luu.ghi('tuCa', ca), khung = c => c.k === 'bac1' ? `<div class="cHinh"><canvas class="hu" width="8" height="8" data-l="${c.l}" data-b="${c.b}" style="background:url(${hinh(c)}) center/contain no-repeat"></canvas></div>` : `<div class="cHinh"><img src="${hinh(c)}" alt=""></div>`;
+function quay(l, r = may) { let x = r() * 100, b = 1; for (const t of THU) { if (x < BAC[t]) { b = t; break; } x -= BAC[t]; } const ds = kieuCua(l, b), k = ds[Math.floor(r() * ds.length)]; return { l, k, b: DB[k] ? DB[k][l].b : Math.floor(r() * 5) }; }
+/* khung bao con cá trong hình, để thẻ canh cá vừa khít; Trăng rằm chừa thêm chỗ cho trăng bay phía trên, Bóng bảy màu chừa phía đuôi */
+const canh = c => { let [a, b, x, y] = DO.VIEN[c.l][c.b]; if (c.k === 'trang') { const [ox, oy, w] = DO.LOAI[c.l].khung; b = Math.min(b, (Math.max(.09, DO.TRANG[c.l].y0 - .078) - .115 - oy) / w); } if (c.k === 'bong') a -= .13; return ` style="--bw:${(x - a).toFixed(3)};--bh:${(y - b).toFixed(3)};--cx:${((a + x) / 2).toFixed(3)};--cy:${((b + y) / 2).toFixed(3)}"`; };
+const sao = b => '<i class="cSao">' + '<u></u>'.repeat(6 - b) + '</i>', luuCa = () => K.luu.ghi('tuCa', ca), khung = c => laHx(c.k) ? `<div class="cHinh hx"><canvas data-l="${c.l}" data-h="${c.k[2]}" data-m="${c.m || 0}"></canvas></div>` : coHu(c) ? `<div class="cHinh"${canh(c)}><canvas class="hu" width="8" height="8" data-l="${c.l}" data-b="${c.b}"${DB[c.k] ? ` data-tr="${TR[c.k]}"` : ''} style="background:url(${hinh(c)}) center/contain no-repeat"></canvas></div>` : `<div class="cHinh"${canh(c)}><img src="${hinh(c)}" alt=""></div>`;
 
 /* loại cá chưa từng ra thì chỉ thấy bóng xám; ra rồi mới hiện hình con đã ra, trả lại tiệm vẫn còn nhớ */
-const gap = K.luu.doc('daGap', {}) || {}, nho = c => { const m = c.l + '_' + c.k; if (gap[m] === undefined) { gap[m] = c.b; K.luu.ghi('daGap', gap); } }, daRa = (l, k) => { const c = { l, k, b: gap[l + '_' + k] }; return dung_(c) ? c : null; }; ca.forEach(nho);
+const gap = K.luu.doc('daGap', {}) || {}, nho = c => { const m = c.l + '_' + c.k; if (gap[m] === undefined) { gap[m] = c.b; K.luu.ghi('daGap', gap); } }, daRa = (l, k) => { if (laHx(k)) return gap[l + '_' + k] === undefined ? null : { l, k, m: gap[l + '_' + k], b: 0 }; const c = { l, k, b: gap[l + '_' + k] }; return dung_(c) ? c : null; }; ca.forEach(nho);
+/* gặp cá hiếm: ghi vào bộ sưu tập, bán hay thả đi rồi vẫn còn nhớ */
+function gapHiem(l, h, m) { const k = l + '_hx' + h; if (!DO.LOAI[l] || !laHx('hx' + h) || gap[k] !== undefined) return false; gap[k] = m | 0; K.luu.ghi('daGap', gap); return true; }
+const gapDan = () => { for (const f of dan()) if (LuatNuoi.lo(f)) gapHiem(f.l, f.h, f.m); }, soThe = () => ca.length + LOAI.reduce((t, l) => t + HX.filter(k => gap[l + '_' + k] !== undefined).length, 0);
 const xam = l => `<img class="an" src="hinh/the/${l}.webp" alt="">`;
+/* thanh bậc: chỉ ghi bậc và sao, chạm vào mới mở bảng các loại của bậc đó */
 function veLe() {
-  const ds = Object.keys(gap).reverse().map(m => daRa(m.slice(0, 3), m.slice(4))).filter(Boolean);
-  $('cLe').innerHTML = `<span>${Dich('Các<br>loại cá')}</span>` + THU.map(b => { const c = ds.filter(x => bacCua(x) === b).slice(0, 4); return `<button class="bac${b}"><b>${Dich('Bậc')} ${b}</b>${sao(b)}<span class="cCon">${[0, 1, 2, 3].map(i => c[i] ? `<img src="${hinh(c[i])}" alt="">` : xam(LOAI[i])).join('')}</span></button>`; }).join(''); [...$('cLe').querySelectorAll('button')].forEach((b, i) => { b.onclick = () => xemBac(THU[i]); });
+  $('cLe').innerHTML = THU.map(b => `<button class="bac${b}"><b>${Dich('Bậc')} ${b}</b>${sao(b)}</button>`).join(''); [...$('cLe').querySelectorAll('button')].forEach((b, i) => { b.onclick = () => xemBac(THU[i]); });
 }
 
 let san = null; function mo() { san = san || ['tui_bi_an', 'tui_co', 'tay_dua'].map(n => { const i = new Image(); i.src = `hinh/${n}.webp`; return i; }); $('tiem').classList.add('ca'); the = 'mua'; loc = ''; dung(); }
 function dong() { $('tiem').classList.remove('ca'); $('cBang').hidden = true; ban = false; $('tCa').querySelector('b').textContent = Dich('Tiệm cá'); $('tGiai').textContent = giaiCu; dauTang(); }
 let giaiCu = '';
-/* lọc bộ sưu tập theo loài: loc rỗng là xem tất cả. Mỗi loài có 11 loại: mười màu và một hiệu ứng bậc 1, không nhân với năm bộ phụ kiện */
-let loc = ''; const moiLoai = l => THU.slice().reverse().flatMap(n => kieuCua(l, n)), soRa = l => moiLoai(l).filter(k => daRa(l, k)).length;
+/* lọc bộ sưu tập theo loài: loc rỗng là xem tất cả. Mỗi loài có 18 loại (loài không vảy 19, thêm Bóng bảy màu): mười màu, Trăng rằm, một hiệu ứng bậc 1 và sáu dạng cá hiếm Hên Xui, không nhân với năm bộ phụ kiện */
+let loc = ''; const moiLoai = l => THU.slice().reverse().flatMap(n => n === 3 ? [...kieuCua(l, n), ...HX] : kieuCua(l, n)), soRa = l => moiLoai(l).filter(k => daRa(l, k)).length;
 function cauLoc() { const ds = loc ? [loc] : LOAI, co = ds.reduce((t, l) => t + soRa(l), 0), het = ds.reduce((t, l) => t + moiLoai(l).length, 0), t = loc ? ten(loc) : Dich('Tất cả'); return co < het ? Dich`${t}: đã ra ${co}/${het}, còn ${het - co} loại chưa xuất hiện.` : Dich`${t}: đã ra đủ ${het} loại!`; }
 function veLoc() {
   const o = $('cLoc'), cu = o.scrollLeft; o.hidden = the !== 'tu'; if (o.hidden) return;
@@ -36,14 +46,15 @@ function veLoc() {
   for (const b of o.children) { b.classList.toggle('co', b.dataset.l === loc); b.onclick = () => { Am.keu('nhat'); loc = b.dataset.l; dung(); }; } o.scrollLeft = cu;
 }
 function dung(giu) {
+  gapDan();
   const cu = giu ? $('cDs').scrollLeft : 0;
   $('soVi').textContent = K.QUAN(K.vi); $('tCa').querySelector('b').textContent = Dich('Tiệm ao'); $('tGiai').textContent = the === 'tu' ? cauLoc() : conTang() ? Dich`Tiệm tặng bạn ${conTang()} bịch. Chọn một loài treo trên tường nhé!` : Dich('Chọn một loài treo trên tường, tiệm đưa bạn một bọc bí ẩn.');
-  for (const [i, t] of [['cMua', 'mua'], ['cTu', 'tu']]) $(i).className = the === t ? 'co' : ''; $('cMua').textContent = conTang() ? Dich`Tặng bạn ${conTang()} bịch` : Dich`Mua đồ: ${K.VND(GIA)}`; $('cTu').textContent = Dich`Bộ sưu tập: ${ca.length}`; $('cLe').hidden = the !== 'mua'; veLe(); veLoc(); const o = $('cDs'); o.textContent = ''; o.className = the; o.scrollTop = 0; const lat = () => { const m = the === 'mua'; $('cTrai').hidden = !m || o.scrollLeft < 8; $('cPhai').hidden = !m || o.scrollLeft > o.scrollWidth - o.clientWidth - 8; }; o.onscroll = lat; requestAnimationFrame(() => { o.scrollLeft = cu; lat(); });
+  for (const [i, t] of [['cMua', 'mua'], ['cTu', 'tu']]) $(i).className = the === t ? 'co' : ''; $('cMua').textContent = conTang() ? Dich`Tặng bạn ${conTang()} bịch` : Dich`Mua đồ: ${K.VND(GIA)}`; $('cTu').textContent = Dich`Bộ sưu tập: ${soThe()}`; $('cLe').hidden = the !== 'mua'; veLe(); veLoc(); const o = $('cDs'); o.textContent = ''; o.className = the; o.scrollTop = 0; const lat = () => { const m = the === 'mua'; $('cTrai').hidden = !m || o.scrollLeft < 8; $('cPhai').hidden = !m || o.scrollLeft > o.scrollWidth - o.clientWidth - 8; }; o.onscroll = lat; requestAnimationFrame(() => { o.scrollLeft = cu; lat(); });
   if (the === 'mua') for (const l of LOAI) { const b = document.createElement('button'), co = K.vi >= gia(); b.className = 'cTreo' + (co ? '' : ' kho'); b.dataset.ma = l; b.innerHTML = `<span><img src="hinh/tui_nuoc.webp" alt=""><img class="con" src="${`hinh/the/${l}.webp`}" alt=""></span><b>${gon(l)}</b>`; b.onclick = () => mua(l, b); o.append(b); }
-  else if (!ca.length && !loc) o.innerHTML = '<p>' + Dich('Bộ sưu tập còn trống. Qua thẻ Mua đồ, chọn loài mình thích trên tường nhé!') + '</p>';
-  else [...ca].filter(c => !loc || c.l === loc).sort((a, b) => bacCua(a) - bacCua(b) || b.id - a.id).forEach(c => { const b = document.createElement('button'), n = bacCua(c); b.className = 'cO bac' + n; b.innerHTML = khung(c) + `<b>${tenDu(c).replace(/^Cá /, '').replace(/^./, x => x.toUpperCase())}</b>${sao(n)}`; b.onclick = () => { Am.keu('nhat'); xem(c); }; o.append(b); });
-  if (the === 'tu' && loc) for (const k of moiLoai(loc)) if (!ca.some(c => c.l === loc && c.k === k)) { const c = daRa(loc, k), b = document.createElement('div'), n = bacCua({ l: loc, k }); b.className = 'cO ' + (c ? 'tra' : 'chua') + ' bac' + n; b.innerHTML = (c ? khung(c) : `<div class="cHinh an">${xam(loc)}</div>`) + `<b>${c ? Dich('Đã trả lại') : '?'}</b>${sao(n)}`; o.append(b); }   // loại chưa ra thì bóng xám, ra rồi mà trả lại thì hình mờ
-  chayHu(); dauTang();
+  else if (!soThe() && !loc) o.innerHTML = '<p>' + Dich('Bộ sưu tập còn trống. Qua thẻ Mua đồ, chọn loài mình thích trên tường nhé!') + '</p>';
+  else [...ca, ...LOAI.flatMap(l => HX.map(k => daRa(l, k)).filter(Boolean))].filter(c => !loc || c.l === loc).sort((a, b) => bacCua(a) - bacCua(b) || (b.id || 0) - (a.id || 0)).forEach(c => { const b = document.createElement('button'), n = bacCua(c); b.className = 'cO bac' + n; b.innerHTML = khung(c) + `<b>${tenThe(c).replace(/^Cá /, '').replace(/^./, x => x.toUpperCase())}</b>${sao(n)}`; b.onclick = () => { Am.keu('nhat'); xem(c); }; o.append(b); });
+  if (the === 'tu' && loc) for (const k of moiLoai(loc)) if (!(laHx(k) && daRa(loc, k)) && !ca.some(c => c.l === loc && c.k === k)) { const c = daRa(loc, k), b = document.createElement('div'), n = bacCua({ l: loc, k }); b.className = 'cO ' + (c ? 'tra' : 'chua') + ' bac' + n; b.innerHTML = (c ? khung(c) : `<div class="cHinh an">${xam(loc)}</div>`) + `<b>${c ? Dich('Đã trả lại') : '?'}${laHx(k) ? `<small>${Dich('Hên Xui')}</small>` : ''}</b>${sao(n)}`; o.append(b); }   // loại chưa ra thì bóng xám, ra rồi mà trả lại thì hình mờ
+  chayHu(); chayHx(); dauTang();
 }
 let hBao = 0; function bao(t) { const n = $('cBao'); n.textContent = t; n.hidden = false; Am.keu('thoi'); clearTimeout(hBao); hBao = setTimeout(() => { n.hidden = true; }, 2600 + Math.max(0, t.length - 50) * 60); }
 
@@ -53,7 +64,7 @@ const cham = ms => new Promise(r => setTimeout(r, ms)), EM = matchMedia('(prefer
 function mua(l, o_) {
   if (ban) return; if (K.vi < gia()) return bao(Dich`Còn thiếu ${K.VND(GIA - K.vi)}. Bán cá trong ao để thêm tiền nhé.`);
   ban = true; const c = { ...quay(l), id: 1 + Math.max(0, ...ca.map(x => x.id)) }; if (conTang()) { daTang++; c.tang = 1; K.luu.ghi('tuTang', daTang); } else K.vi -= GIA; ca.push(c); luuCa(); nho(c); $('soVi').textContent = K.QUAN(K.vi); Am.keu('mua'); if (o_) o_.classList.add('go');
-  const o = $('cBang'), n = bacCua(c), im = new Image(); im.src = hinh(c); if (c.k === 'bac1') kHu(c.l, c.b); o.className = 'canh bac' + n;
+  const o = $('cBang'), n = bacCua(c), im = new Image(); im.src = hinh(c); if (coHu(c)) kHu(c.l, c.b, 0, TR[c.k]); o.className = 'canh bac' + n;
   o.innerHTML = `<div id="cSan"><div id="cBoc"><div class="tia"></div><img src="hinh/tui_co.webp" alt=""><div class="ca">${khung(c)}</div><img class="guong" src="hinh/tui_co.webp" alt=""><img class="mo" src="hinh/tui_bi_an.webp" alt=""><i>?</i></div><img id="cTay" src="hinh/tay_dua.webp" alt=""></div><div id="cKe"><div class="cBac"><b>${Dich('Bậc')} ${n}</b>${sao(n)}</div><h2>${tenDu(c)}</h2><p>${tenMau(c)}</p><div class="cNut"><button class="cTra"${c.tang ? ' hidden' : ''}>${Dich`Trả lại, nhận ${K.VND(TRA)}`}</button><button class="cGiu">${Dich('Cất vào bộ sưu tập')}</button></div></div>`;
   let nhanh = 0, ho = null; const doi = ms => nhanh || EM ? cham(0) : Promise.race([cham(ms), new Promise(r => { ho = r; })]); o.onclick = () => { nhanh = 1; if (ho) ho(); };
   (async () => {
@@ -68,7 +79,14 @@ function mua(l, o_) {
   };
   t.onclick = () => { if (roi || ban || c.tang) return; if (!chac) { chac = 1; t.classList.add('chac'); t.textContent = Dich('Chạm lần nữa để trả'); Am.keu('nhat'); return; } roi = 1; const i = ca.findIndex(x => x.id === c.id); if (i >= 0) { ca.splice(i, 1); luuCa(); K.vi += TRA; } Am.keu('mua'); o.hidden = true; dung(1); bao(Dich`Đã trả lại, bạn nhận ${K.VND(TRA)}.`); };
 }
+/* thẻ cá hiếm Hên Xui: chỉ để xem, không có gì để trả lại */
+function xemHx(c) {
+  const o = $('cBang'), n = bacCua(c), con = dan().filter(f => f.l === c.l && LuatNuoi.lo(f) === +c.k[2]).length; o.hidden = false; o.className = 'bac' + n;
+  o.innerHTML = `<div class="cThe"><button class="cDong" aria-label="${Dich('Đóng')}">×</button><div class="cTia">${khung(c)}</div><div class="cBac"><b>${Dich('Bậc')} ${n}</b>${sao(n)}</div><h2>${tenThe(c)}</h2><p>${con ? Dich`Cá hiếm Hên Xui, trong ao đang có ${con} con` : Dich('Cá hiếm Hên Xui, bạn đã từng gặp')}</p><div class="cNut"><button class="cGiu">${Dich('Đóng')}</button></div></div>`;
+  const dongLai = () => { Am.keu('nhat'); o.hidden = true; dung(1); }; o.querySelector('.cGiu').onclick = o.querySelector('.cDong').onclick = dongLai; o.onclick = e => { if (e.target === o) dongLai(); }; chayHx();
+}
 function xem(c, moiMua) {
+  if (laHx(c.k)) return xemHx(c);
   const o = $('cBang'), n = bacCua(c); o.hidden = false; o.className = 'bac' + n + (moiMua ? ' moi' : ''); o.innerHTML = `<div class="cThe"><button class="cDong" aria-label="${Dich('Đóng')}">×</button><div class="cTia">${khung(c)}</div><div class="cBac"><b>${Dich('Bậc')} ${n}</b>${sao(n)}</div><h2>${tenDu(c)}</h2><p>${tenMau(c)}</p><div class="cNut"><button class="cTra"${c.tang ? ' hidden' : ''}>${Dich`Trả lại, nhận ${K.VND(TRA)}`}</button><button class="cGiu">${Dich('Giữ lại')}</button></div></div>`;
   const dongLai = () => { o.hidden = true; dung(); if (moiMua && !K.luu.doc('nhacDo', 0)) { K.luu.ghi('nhacDo', 1); bao(Dich('Chạm vào cá trong Ao Nhà Mình để thay đồ. Vào màn chơi, cá hiếm cũng có khi mặc bộ này.')); } }, t = o.querySelector('.cTra'); o.querySelector('.cGiu').onclick = o.querySelector('.cDong').onclick = () => { Am.keu('nhat'); dongLai(); }; o.onclick = e => { if (e.target === o && !moiMua) dongLai(); };
   let chac = 0; t.onclick = () => { if (c.tang) return; if (!chac) { chac = 1; t.classList.add('chac'); t.textContent = Dich('Chạm lần nữa để trả'); Am.keu('nhat'); return; } const i = ca.findIndex(x => x.id === c.id); if (i < 0) return; ca.splice(i, 1); luuCa(); K.vi += TRA; Am.keu('mua'); dongLai(); bao(Dich`Đã trả lại, bạn nhận ${K.VND(TRA)}.`); };
@@ -81,53 +99,74 @@ function xemBac(n) {
   o.querySelector('.cDong').onclick = dong_; o.onclick = e => { if (e.target === o) dong_(); }; chayHu();
 }
 
-/* ---------- hiệu ứng của bộ bậc 1: hình tải khi cần, vẽ lại chừng 30 lần mỗi giây, chỉ vẽ con đang thấy ---------- */
+/* ---------- hình cá hiếm: dựng từ hình cá thường, mỗi lần một con đang thấy, rải ra nhiều khung hình cho khỏi khựng; dựng xong thu nhỏ rồi mới giữ lại ---------- */
+const nhoHx = {}; let hHx = 0, dangHx = null;
+function catHx(im) {                                     // cắt sát con cá, thu về tối đa 360 điểm ngang
+  const w = 120, h = Math.round(w * im.height / im.width), o = document.createElement('canvas'); o.width = w; o.height = h; const x = o.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data; let a = w, b = h, e = 0, f = 0;
+  for (let i = 0; i < w * h; i++) if (d[i * 4 + 3] > 40) { const p = i % w, q = i / w | 0; if (p < a) a = p; if (p > e) e = p; if (q < b) b = q; if (q > f) f = q; } const k = im.width / w; a = Math.max(0, a - 1) * k; b = Math.max(0, b - 1) * k; e = Math.min(w, e + 2) * k - a; f = Math.min(h, f + 2) * k - b;
+  const s = Math.min(1, 360 / e), r = document.createElement('canvas'); r.width = Math.max(1, Math.round(e * s)); r.height = Math.max(1, Math.round(f * s)); r.getContext('2d').drawImage(im, a, b, e, f, 0, 0, r.width, r.height); return r;
+}
+function chayHx() {
+  cancelAnimationFrame(hHx); const buoc = () => {
+    const cs = [...document.querySelectorAll('#tCaHang .hx canvas:not(.co)')]; if (!cs.length || !$('tiem').offsetParent && !$('tiem').offsetWidth) return; hHx = requestAnimationFrame(buoc);
+    for (const o of cs) {
+      const v = o.parentNode.getBoundingClientRect(); if (!v.width || v.bottom < 0 || v.top > innerHeight) continue; const { l, h, m } = o.dataset, ma = l + h + (h === '1' ? m : '');
+      if (nhoHx[ma]) { const r = nhoHx[ma]; o.width = r.width; o.height = r.height; o.getContext('2d').drawImage(r, 0, 0); o.classList.add('co'); continue; }
+      const im = napAnh(`hinh/${l}_${h === '6' ? 'quy' : 'lon'}.webp`); if (!im) continue; if (!CaHiem.can(+h)) { nhoHx[ma] = catHx(im); break; }
+      if (dangHx && dangHx.ma !== ma) { if (!cs.some(x => x.dataset.l + x.dataset.h + (x.dataset.h === '1' ? x.dataset.m : '') === dangHx.ma)) dangHx = null; else if (cs.indexOf(o) >= 0) { const k = dangHx.lam(6); if (k) { nhoHx[dangHx.ma] = catHx(k); dangHx = null; } break; } }
+      dangHx = dangHx || { ma, lam: CaHiem.dungDan(im, l, +h, +m) }; const k = dangHx.lam(6); if (k) { nhoHx[ma] = catHx(k); dangHx = null; } break;
+    }
+  }; hHx = requestAnimationFrame(buoc);
+}
+
+/* ---------- hiệu ứng của bộ bậc 1 và Trăng rằm: hình tải khi cần, vẽ lại chừng 30 lần mỗi giây, chỉ vẽ con đang thấy ---------- */
 const anh = {}, napAnh = s => { let i = anh[s]; if (!i) { i = anh[s] = new Image(); i.onerror = () => setTimeout(() => { if (anh[s] === i) delete anh[s]; }, 2000); i.src = s; } return i.complete && i.naturalWidth ? i : null; };
 const CO_MAT = ['vay_sao', 'dom_sao', 'vay_chop', 'ngoc', 'ngoc_trai', 'chay'], kho = {};
-function kHu(l, b, nhe) {                                // số liệu để vẽ một bộ bậc 1; hình chưa tải xong thì trả về null
-  const m = l + b + (nhe ? 'n' : ''); if (kho[m]) return kho[m]; const d = DO.LOAI[l], im = napAnh(hinh({ l, b, k: 'bac1' })), can = CO_MAT.includes(d.hu.kieu), mat = can ? napAnh(`hinh/skin/${l}_${b + 1}_mat.webp`) : null; if (!im || can && !mat) return null;
-  return kho[m] = { ...d.hu, khung: d.khung, dinh: d.dinh[b], img: im, imgMat: mat, nhe, dong: can };
+function kHu(l, b, nhe, tr) {                                // số liệu để vẽ một bộ bậc 1; hình chưa tải xong thì trả về null
+  const m = l + b + (nhe ? 'n' : '') + (tr || ''); if (kho[m]) return kho[m]; const d = DO.LOAI[l], im = napAnh(hinh({ l, b, k: tr ? 'trang' : 'bac1' })), can = tr ? tr === 1 : CO_MAT.includes(d.hu.kieu), mat = can ? napAnh(`hinh/skin/${l}_${tr ? 'trang' : b + 1 + '_mat'}.webp`) : null; if (!im || can && !mat) return null;
+  return kho[m] = { ...(tr === 2 ? { kieu: 'bong', ...DO.BONG[l] } : tr ? { kieu: 'trang', ...DO.TRANG[l] } : d.hu), khung: d.khung, dinh: d.dinh[b], img: im, imgMat: mat, nhe, dong: can };
 }
 let hHu = 0, luc = 0; function chayHu() {
   cancelAnimationFrame(hHu); const ds = () => [...document.querySelectorAll('#tCaHang canvas.hu, #dMac canvas.hu')];
   const ve = t => { const cs = ds(); if (!cs.length) return; hHu = requestAnimationFrame(ve); if (t - luc < 30) return; luc = t; for (const o of cs) { const v = o.getBoundingClientRect(); if (v.width && v.bottom > 0 && v.top < innerHeight && v.right > 0 && v.left < innerWidth) veO(o, t / 1000); } }; hHu = requestAnimationFrame(ve);
 }
 function veO(o, t) {                                     // ô vẽ có cùng khung với hình của các bộ khác nên đặt vào đâu cũng vừa
-  const k = kHu(o.dataset.l, +o.dataset.b); if (!k) return; if (o.style.background) o.style.background = ''; const [ox, oy, w] = k.khung, S = Math.round(Math.max(60, Math.min(560, Math.min(o.clientWidth, o.clientHeight) * Math.min(2, devicePixelRatio))) / w), px = Math.round(S * w);
+  const k = kHu(o.dataset.l, +o.dataset.b, 0, +o.dataset.tr || 0); if (!k) return; if (o.style.background) o.style.background = ''; const [ox, oy, w] = k.khung, S = Math.round(Math.max(60, Math.min(560, Math.min(o.clientWidth, o.clientHeight) * Math.min(2, devicePixelRatio))) / w), px = Math.round(S * w);
   if (o.width !== px) o.width = o.height = px; const c = o.getContext('2d'); c.clearRect(0, 0, px, px); c.save(); c.translate(-ox * S, -oy * S); H.veCa(c, k, t, S); c.restore();
 }
-for (const [i, d] of [['cTrai', -1], ['cPhai', 1]]) $(i).onclick = () => { Am.keu('nhat'); $('cDs').scrollBy({ left: d * $('cDs').clientWidth * .75, behavior: 'smooth' }); };
+for (const [i, d] of [['cTrai', -1], ['cPhai', 1]]) $(i).onclick = () => { Am.keu('nhat'); const o = $('cDs'), c = o.children; o.scrollBy({ left: d * 4 * (c[2].offsetLeft - c[0].offsetLeft), behavior: 'smooth' }); };   // mỗi hàng bốn con, bấm một lần sang bốn con kế tiếp
 $('cMua').onclick = () => { Am.keu('nhat'); the = 'mua'; dung(); }; $('cTu').onclick = () => { Am.keu('nhat'); the = 'tu'; dung(); };
 $('tCa').onclick = () => { Am.keu('nhat'); if ($('tiem').classList.contains('ca')) dong(); else { giaiCu = $('tGiai').textContent; mo(); } }; const dongTiem = $('tDong').onclick; $('tDong').onclick = e => { if ($('tiem').classList.contains('ca')) dong(); dongTiem(e); };
 /* ---------- mặc đồ: mỗi bộ cho một con mặc. Bộ đồ nhớ dấu riêng của con cá; bán hay thả cá đi thì đồ tự về tủ ---------- */
 const N = LuatNuoi, GOC = Date.UTC(2026, 0, 1), dau = f => [f.l, f.h, f.m, f.cai, Math.round(f.k * 1000), Math.round((f.s - GOC) / 6e4)].join('.'), dan = () => window.Nuoi && Nuoi.n ? Object.values(Nuoi.n.ao).flat() : [], dangMac = c => !!c.cho && dan().some(f => dau(f) === c.cho), boCua = f => { const d = dau(f); return ca.find(c => c.cho === d); };
-/* hình cá đang mặc cho ao vẽ. ten: tên hình; hu: bộ bậc 1 (loài, bộ); rong: hình nằm trong khung rộng; hat: có gì bay quanh. Cá con chỉ đổi màu, lớn lên mới có phụ kiện */
+const macHu = c => { const tr = TR[c.k] || 0, h = { l: c.l, b: c.b, tr }; return { ten: `hu_${c.l}_${c.b}${tr ? 't' + tr : ''}`, rong: 1, hu: h, hat: h }; };
+/* hình cá đang mặc cho ao vẽ. ten: tên hình; hu: bộ có hiệu ứng (loài, bộ, tr: 1 Trăng rằm, 2 Bóng bảy màu); rong: hình nằm trong khung rộng; hat: có gì bay quanh. Cá con chỉ đổi màu, lớn lên mới có phụ kiện */
 function macCua(f) {
-  if (!f || !DO.LOAI[f.l]) return null; const c = boCua(f); if (!c) return null; const mau = c.k === 'bac1' ? DO.LOAI[f.l].nen : c.k, b1 = c.k === 'bac1';
+  if (!f || !DO.LOAI[f.l]) return null; const c = boCua(f); if (!c) return null; const mau = nenCua(f.l, c.k), b1 = c.k === 'bac1';
   if (f.lon < N.LO) return { ten: mau === 'goc' ? '' : `skin/be/${f.l}_${f.l !== 'C00' ? 'con' : f.lon < .15 ? 'bot' : 'giong'}_${mau}`, hat: b1 ? { l: f.l, con: 1 } : null };
-  return b1 ? { ten: `hu_${f.l}_${c.b}`, rong: 1, hu: { l: f.l, b: c.b }, hat: { l: f.l, b: c.b } } : { ten: hinh(c).slice(5, -5), rong: 1 };
+  return coHu(c) ? macHu(c) : { ten: hinh(c).slice(5, -5), rong: 1 };
 }
 /* trong màn chơi: con cá hiếm nào cùng loài với bộ đã mua thì một nửa số lần hiện ra trong bộ đó, còn lại vẫn là cá hiếm như trước. Số cá hiếm và số xu không đổi.
    Bộ được chọn ghi vào f.bo để lưu ván rồi chơi tiếp vẫn đúng con đó. Cỡ một chưa lộ, cỡ hai đổi màu, cỡ ba đeo đủ phụ kiện */
 function macMan(f) {
   if (!f.h || !DO.LOAI[f.loai]) return null; if (f.bo === undefined || f.bo && f.bo.l !== f.loai) { const ds = ca.filter(c => c.l === f.loai), c = ds.length && may() < .5 ? ds[Math.floor(may() * ds.length)] : null; f.bo = c ? { l: c.l, b: c.b, k: c.k } : 0; }
   const c = f.bo; if (!c || !dung_(c)) return null; const m = [c.l, c.b, c.k, f.co].join(); if (nhoMac[m] !== undefined) return nhoMac[m];
-  const mau = c.k === 'bac1' ? DO.LOAI[c.l].nen : c.k, b1 = c.k === 'bac1', nho_ = f.co < 2 && c.l !== 'C09';
-  return nhoMac[m] = nho_ ? { ten: mau === 'goc' ? '' : `skin/be/${c.l}_${c.l === 'C00' ? 'giong' : 'con'}_${mau}`, hat: b1 ? { l: c.l, con: 1 } : null } : b1 ? { ten: `hu_${c.l}_${c.b}`, rong: 1, hu: { l: c.l, b: c.b }, hat: { l: c.l, b: c.b } } : { ten: hinh(c).slice(5, -5), rong: 1 };
+  const mau = nenCua(c.l, c.k), b1 = c.k === 'bac1', nho_ = f.co < 2 && c.l !== 'C09';
+  return nhoMac[m] = nho_ ? { ten: mau === 'goc' ? '' : `skin/be/${c.l}_${c.l === 'C00' ? 'giong' : 'con'}_${mau}`, hat: b1 ? { l: c.l, con: 1 } : null } : coHu(c) ? macHu(c) : { ten: hinh(c).slice(5, -5), rong: 1 };
 }
 const nhoMac = {}, tenMan = f => macMan(f) ? tenDu(f.bo) : '';
 const RONG = 1.5, LECH = (.36 + .5) / RONG - .5, tamHu = {};
 /* thân cá bậc 1 vẽ sẵn ra tấm 512 để dán lên cá bơi; con có thân chuyển màu thì ve.js gọi lại đều đều */
-function thanHu({ l, b }, t) { const k = kHu(l, b, 1); if (!k) return null; const o = tamHu[l + b] || (tamHu[l + b] = document.createElement('canvas')); if (o.width !== 512) o.width = o.height = 512; const S = Math.round(512 / k.khung[2]), c = o.getContext('2d'); c.clearRect(0, 0, 512, 512); c.save(); c.translate(-k.khung[0] * S, -k.khung[1] * S); H.veCa(c, k, t, S, 'than'); c.restore(); o.dong = k.dong; return o; }
+function thanHu({ l, b, tr }, t) { const k = kHu(l, b, 1, tr), m = l + b + (tr || ''); if (!k) return null; const o = tamHu[m] || (tamHu[m] = document.createElement('canvas')); if (o.width !== 512) o.width = o.height = 512; const S = Math.round(512 / k.khung[2]), c = o.getContext('2d'); c.clearRect(0, 0, 512, 512); c.save(); c.translate(-k.khung[0] * S, -k.khung[1] * S); H.veCa(c, k, t, S, 'than'); c.restore(); o.dong = k.dong; return o; }
 const conHu = {}, SAC = { chay: k => k.mau, may: k => k.may.map(m => m[1]), sao_choi: k => k.ds.flatMap(d => [d[2], d[1]]), vay_chop: k => k.mau, ngoc: k => k.mau };
 /* phần bay quanh cá trong ao: x, y là giữa con cá, co là bề rộng cá, ngang từ -1 (quay trái) tới 1 (quay phải) */
-function veHat(c, { l, b, con }, t, x, y, co, ngang, chui, phan) {
+function veHat(c, { l, b, con, tr }, t, x, y, co, ngang, chui, phan) {
   let k, S, cx = .5, cy = .5; if (con) { const h = DO.LOAI[l].hu; k = conHu[l] || (conHu[l] = { kieu: 'bui', nhe: 1, con: 1, x0: .05, x1: .95, y0: .24, y1: .78, sac: SAC[h.kieu] ? SAC[h.kieu](h) : null }); S = co; }
-  else { k = kHu(l, b, 1); if (!k) return; const w = k.khung[2] / RONG; S = co / w; cx = k.khung[0] + .86 * w; cy = k.khung[1] + .75 * w; }
+  else { k = kHu(l, b, 1, tr); if (!k) return; const w = k.khung[2] / RONG; S = co / w; cx = k.khung[0] + .86 * w; cy = k.khung[1] + .75 * w; }
   c.save(); c.translate(x, y); c.scale(Math.abs(ngang) < .3 ? (ngang < 0 ? -.3 : .3) : ngang, 1); c.rotate(chui || 0); c.translate(-cx * S, -cy * S); H.veCa(c, k, t, S, phan); c.restore();
 }
 /* con cá trên thẻ: đủ hiệu ứng */
-function veThe(o, { l, b }, t) { const k = kHu(l, b); if (!k) return false; const c = o.getContext('2d'), S = Math.round(o.height / .76); c.clearRect(0, 0, o.width, o.height); c.save(); c.translate((o.width - S) / 2, o.height * .5 - S * .49); H.veCa(c, k, t, S); c.restore(); return true; }
+function veThe(o, { l, b, tr }, t) { const k = kHu(l, b, 0, tr); if (!k) return false; const c = o.getContext('2d'), S = Math.round(o.height / (tr === 1 ? .88 : .76)); c.clearRect(0, 0, o.width, o.height); c.save(); c.translate((o.width - S) / 2, o.height * .5 - S * (tr === 1 ? .46 : .49)); H.veCa(c, k, t, S); c.restore(); return true; }
 let cho = null, xongMac = null;
 function thayDo(f, xong) { cho = f; xongMac = xong; $('dMac').hidden = false; veDo(); }
 function veDo() {
@@ -137,13 +176,16 @@ function veDo() {
   them(nay ? '' : 'nay', `<img src="hinh/the/${f.l}.webp" alt="">`, Dich('Không mặc')); for (const c of ds) { const b = them(c === nay ? 'nay' : '', khung(c), tenBo(c), c); if (c !== nay && dangMac(c)) b.insertAdjacentHTML('beforeend', `<small>${Dich('Con khác mặc')}</small>`); } chayHu();
 }
 $('dDong').onclick = () => { Am.keu('nhat'); $('dMac').hidden = true; }; $('dMac').onclick = e => { if (e.target === $('dMac')) $('dDong').onclick(); }; $('dTiem').onclick = () => { $('dMac').hidden = true; K.moTiem(); $('tCa').onclick(); };
+/* mở thẳng bộ sưu tập từ Ao Nhà Mình; bấm dấu x là về lại ao */
+function moTu() { K.moTiem(); $('tCa').onclick(); the = 'tu'; dung(); }
 /* mã đổi máy: gói bộ sưu tập, và đọc lại từ máy kia; món lạ thì bỏ qua */
 const goi = () => ca.length || daTang || Object.keys(gap).length ? { c: ca.map(c => [c.l, c.b, c.k, c.id, c.cho || 0, c.tang || 0]), g: gap, t: daTang } : undefined;
 function doc(o) {
   const r = { ca: [], gap: {}, tang: 0 }, co = new Set(); if (!o || typeof o !== 'object') return r; r.tang = Math.max(0, Math.min(TANG, o.t | 0));
   for (const x of [].concat(o.c || [])) { if (!Array.isArray(x)) continue; const c = { l: x[0], b: x[1], k: x[2], id: x[3] }; if (!dung_(c) || !Number.isSafeInteger(c.id) || co.has(c.id)) continue; co.add(c.id); if (typeof x[4] === 'string') c.cho = x[4]; if (x[5]) c.tang = 1; r.ca.push(c); }
-  for (const m in o.g || {}) if (dung_({ l: m.slice(0, 3), k: m.slice(4), b: o.g[m] })) r.gap[m] = o.g[m]; return r;
+  for (const m in o.g || {}) if (DO.LOAI[m.slice(0, 3)] && laHx(m.slice(4)) ? Number.isInteger(o.g[m]) && o.g[m] >= 0 && o.g[m] < Luat.SO_MAU : dung_({ l: m.slice(0, 3), k: m.slice(4), b: o.g[m] })) r.gap[m] = o.g[m]; return r;
 }
 const dauTang = () => { const t = $('tCa'); if (conTang() && !$('tiem').classList.contains('ca')) t.dataset.tang = conTang(); else delete t.dataset.tang; }; dauTang();
-window.TiemCa = { dauTang, macCua, macMan, tenMan, thayDo, thanHu, veHat, veThe, RONG, LECH, BAC, kieuCua, LOAI, quay, goi, doc, get ca() { return ca; }, set may(r) { may = r; }, xem, mua, xemBac };
+gapDan();
+window.TiemCa = { tenMac: f => { const c = boCua(f); return c ? tenDu(c) : ''; }, gapHiem, gapDan, moTu, dauTang, macCua, macMan, tenMan, thayDo, thanHu, veHat, veThe, RONG, LECH, BAC, kieuCua, LOAI, quay, goi, doc, get ca() { return ca; }, set may(r) { may = r; }, xem, mua, xemBac };
 })();
