@@ -3,7 +3,7 @@
 'use strict';
 const GIO = 36e5, NGAY = 24 * GIO, NO = 12 * GIO;        // cho ăn một lần no bấy lâu; hết no thì cá ngừng lớn chứ không chết
 const SUC = 40, BAN_TU = .7, LO = 1 / 3, HOP = 1.2, DE = 2;   // mỗi ao mấy con; lớn tới đâu thì bán được; lớn tới đâu thì cá hiếm lộ ra; loài hợp vùng lớn nhanh gấp mấy; cá mẹ mấy ngày đẻ một lần
-/* 20 loài, mua được ngay từ đầu. von: tiền cá con, ngay: số ngày lớn đủ, ky: ký chuẩn, lech: chênh ký hên xui, gia: giá chuẩn một ký, rieng: tên dạng quý chỉ loài đó có.
+/* 26 loài, mua được ngay từ đầu. von: tiền cá con, ngay: số ngày lớn đủ, ky: ký chuẩn, lech: chênh ký hên xui, gia: giá chuẩn một ký, rieng: tên dạng quý chỉ loài đó có.
    Loài chỉ có ở ao riêng thì khai thêm ten, tang (tầng nước hay bơi), co (cỡ hình lúc bột, giống, lớn), v (tốc độ); loài khác lấy ở CA của luat.js. Thứ tự này được lưu trong máy người chơi: chỉ thêm vào cuối, đừng đổi chỗ */
 const CA = {
   C00: { von: 10000,  ngay: 1, ky: 1,   lech: .1,  gia: 20000, rieng: 'Mào hồng ngọc' },
@@ -26,6 +26,12 @@ const CA = {
   C28: { von: 63500, ngay: 5.5, ky: 4,   lech: .25, gia: 31800, rieng: 'Hoa mai vàng', ten: 'Cá chình bông', tang: [620, 780], co: [92, 132, 212], v: 52 },
   C29: { von: 44000, ngay: 4,   ky: 5,   lech: .2,  gia: 17600, rieng: 'Mặt trời đỏ', ten: 'Cá koi', tang: [390, 660], co: [88, 120, 180], v: 68 },
   C30: { von: 57000, ngay: 5,   ky: 3.5, lech: .15, gia: 32450, rieng: 'Áo long bào', ten: 'Cá anh vũ', tang: [520, 760], co: [88, 120, 182], v: 62 },
+  C31: { von: 15000, ngay: 1.5, ky: 1,   lech: .1,  gia: 30450, rieng: 'Cánh bướm' },
+  C32: { von: 20500, ngay: 2,   ky: 2.5, lech: .15, gia: 16500, rieng: 'Vảy trái tim' },
+  C33: { von: 26000, ngay: 2.5, ky: 1,   lech: .15, gia: 52350, rieng: 'Cát vàng' },
+  C34: { von: 26000, ngay: 2.5, ky: 2,   lech: .15, gia: 26200, rieng: 'Sọc hổ vàng' },
+  C35: { von: 44000, ngay: 4,   ky: 2.5, lech: .2,  gia: 35150, rieng: 'Đốm bi ve' },
+  C36: { von: 50500, ngay: 4.5, ky: 2,   lech: .15, gia: 50300, rieng: 'Đuôi lửa ngọc' },
 };
 const LOAI = Object.keys(CA);
 /* giá một con lớn đủ = 20.000 x số ngày / (1 - .15 x (số ngày - 1) / 5), tiền cá con bằng nửa: loài 6 ngày hơn 6 lứa cá vàng đúng 15%. Thêm loài mới thì tính theo đó.
@@ -39,7 +45,7 @@ const DO = 24 * GIO, SACH = .1;                           // quét xong thì b�
 const SO_BAN = 6;                                        // mỗi ao thả tối đa mấy đồng đội
 const VUNG = { b01: 'C00', b06: 'C06', b07: 'C25', b08: 'C21', b12: 'C26', b09: 'C27', b13: 'C28', b10: 'C01', b14: 'C29', b11: 'C30', b21: 'C24',
   b22: 'C10', b23: 'C19', b24: 'C18', b25: 'C17', b26: 'C03', b27: 'C05', b28: 'C02', b29: 'C09' };   // loài hợp vùng của mỗi ao
-const PHU = { b08: 'C15' }, hopAo = (ao, l) => VUNG[ao] === l || PHU[ao] === l;   // ao nào hợp thêm một loài nữa
+const PHU = { b08: ['C15', 'C36'], b01: ['C31'], b22: ['C32'], b14: ['C33'], b09: ['C34'], b21: ['C35'] }, hopAo = (ao, l) => VUNG[ao] === l || !!PHU[ao] && PHU[ao].includes(l);   // ao nào hợp thêm loài nào nữa
 
 const kep = (v, a, b) => v < a ? a : v > b ? b : v;
 const tao = now => ({ ao: {}, lan: now, no: 0, id: 1, tang: 0, quet: now, ban: {} });   // ban: đồng đội thả cho đẹp ở mỗi ao, không ảnh hưởng gì tới cá
@@ -77,7 +83,7 @@ const DOI = 8, ngayKey = now => { const d = new Date(now); return (d.getFullYear
 const gioDoi = now => (Math.floor(new Date(now).getHours() / DOI) + 1) * DOI % 24;   // mấy giờ thì đổi giá lần tới
 const bam = (a, b) => { let t = Math.imul(a ^ 0x5bd1e995, 0x27d4eb2d) + Math.imul(b + 1, 0x9E3779B1) | 0; t = Math.imul(t ^ (t >>> 15), 0x85ebca6b); t = Math.imul(t ^ (t >>> 13), 0xc2b2ae35); return ((t ^ (t >>> 16)) >>> 0) / 4294967296; };
 const LECH_GIA = 20, DAT = 40;                           // lên xuống tối đa mấy phần trăm; loài đắt hàng cao hơn mấy phần trăm
-const datHang = key => LOAI[Math.floor(bam(key, 99) * LOAI.length)];
+const datHang = key => LOAI[Math.floor(bam(key, 99) * (key < 202612310 ? 20 : LOAI.length))];   // sáu loài thêm sau chỉ tính từ 31/12/2026, để giá đang xem không đổi giữa chừng
 const phanTram = (l, key) => datHang(key) === l ? DAT : Math.round((bam(key, LOAI.indexOf(l)) * 2 - 1) * LECH_GIA);
 const giaKy = (l, key, gia) => Math.round((gia || CA[l].gia) * (1 + phanTram(l, key) / 100) / 10) * 10;
 const lamKy = v => v < 2 ? Math.round(v * 100) / 100 : Math.round(v * 10) / 10;

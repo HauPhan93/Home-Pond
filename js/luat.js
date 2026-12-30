@@ -18,15 +18,21 @@ const TIEN = { f07: 9, f08: 17, f09: 28, f04: 63, f05: 86, f06: 115, f14: 300 };
 const CA = {
   C00: { ten: 'Cá vàng',       gia: 50,  tang: [400, 690], co: [92, 125, 172], v: 70, tien: 'f07', sp: 'Đẻ trứng ra xu đồng, nuôi 5 phút hoá rồng' },
   C05: { ten: 'Cá rô phi',     gia: 90,  tang: [430, 700], co: [86, 118, 166], v: 66, tien: 'f08', nhip: 15, sp: 'Nhả xu bạc' },
+  C31: { ten: 'Cá thè be',     gia: 105, tang: [400, 700], co: [84, 110, 160], v: 78, tien: 'f08', nhip: 13.3, sau: 1, sp: 'Nhả xu bạc, nhỏ nhất ao' },
   C19: { ten: 'Cá lia thia',   gia: 125, tang: [380, 600], co: [82, 112, 170], v: 72, tien: 'f08', nhip: 11.5, sau: 3, sp: 'Nhả xu bạc nhanh hơn cá rô phi' },
   C06: { ten: 'Cá chép đỏ',    gia: 160, tang: [390, 620], co: [88, 120, 176], v: 74, tien: 'f09', nhip: 17, sp: 'Nhả xu vàng' },
+  C32: { ten: 'Cá hường',      gia: 180, tang: [390, 660], co: [84, 116, 172], v: 62, tien: 'f09', nhip: 15.4, sau: 4, loc: .04, sp: 'Nhả xu vàng, ăn rêu cho sạch nước' },
   C18: { ten: 'Cá sặc gấm',    gia: 210, tang: [400, 640], co: [84, 114, 172], v: 68, tien: 'f09', nhip: 13.5, sau: 6, sp: 'Nhả xu vàng nhanh hơn cá chép đỏ' },
-  C02: { ten: 'Cá mè',         gia: 260, tang: [365, 480], co: [86, 118, 168], v: 82, tien: 'f04', nhip: 25, sp: 'Nhả ngọc trắng, lọc nước' },
+  C33: { ten: 'Cá bống cát sông Trà', gon: 'Cá bống cát', gia: 235, tang: [680, 780], co: [84, 112, 168], v: 48, tien: 'f09', nhip: 12.2, sau: 7, sp: 'Nhả xu vàng, nằm sát đáy cát' },
+  C02: { ten: 'Cá mè',         gia: 260, tang: [365, 480], co: [86, 118, 168], v: 82, tien: 'f04', nhip: 25, loc: .06, sp: 'Nhả ngọc trắng, lọc nước' },
+  C34: { ten: 'Cá ong căng',   gia: 290, tang: [440, 700], co: [86, 116, 172], v: 82, tien: 'f04', nhip: 23.4, sau: 10, sp: 'Nhả ngọc trắng, bơi rất lẹ' },
   C10: { ten: 'Cá thát lát',   gia: 320, tang: [470, 720], co: [88, 120, 178], v: 76, tien: 'f04', nhip: 22, sau: 9, sp: 'Nhả ngọc trắng nhanh hơn cá mè' },
   C01: { ten: 'Cá chép',       gia: 380, tang: [640, 775], co: [88, 122, 178], v: 58, tien: 'f05', nhip: 28, sp: 'Nhả ngọc xanh, hay bơi sát đáy' },
   C17: { ten: 'Cá măng rổ',    gia: 415, tang: [370, 600], co: [88, 122, 182], v: 70, tien: 'f05', nhip: 26.5, sau: 12, sp: 'Nhả ngọc xanh, bơi gần mặt nước' },
+  C35: { ten: 'Cá nâu',        gia: 435, tang: [440, 700], co: [88, 120, 180], v: 58, tien: 'f05', nhip: 25.6, sau: 13, sp: 'Nhả ngọc xanh, thân tròn đốm bi ve' },
   C24: { ten: 'Cá tai tượng',  gia: 460, tang: [430, 690], co: [90, 126, 194], v: 50, tien: 'f05', nhip: 24.5, sau: 15, sp: 'Nhả ngọc xanh nhanh hơn cá chép' },
   C03: { ten: 'Cá trắm',       gia: 520, tang: [420, 720], co: [92, 130, 200], v: 52, tien: 'f06', nhip: 31, sp: 'Nhả ngọc đỏ' },
+  C36: { ten: 'Cá heo nước ngọt', gia: 585, tang: [600, 770], co: [88, 122, 184], v: 68, tien: 'f06', nhip: 28.2, sau: 16, sp: 'Nhả ngọc đỏ, bơi gần đáy' },
   C21: { ten: 'Cá hô',         gia: 650, tang: [500, 740], co: [98, 140, 214], v: 46, tien: 'f06', nhip: 26, sau: 18, sp: 'Nhả ngọc đỏ nhanh hơn cá trắm, to nhất ao' },
   C15: { ten: 'Cá bống tượng', gia: 800, tang: [540, 760], co: [92, 130, 196], v: 60, tien: 'f14', san: 1, sp: 'Lớn lên ăn cá nhỏ, đẻ vàng thỏi' },
   // không bán: cá vàng nuôi đủ lâu thì tự hoá thành. Tính sao và nhiệm vụ như cá vàng
@@ -34,7 +40,7 @@ const CA = {
 };
 /* cá hiếm: 10 con ra 1 con, chung cho màn chơi và ao riêng (luatnuoi.js). TI_HIEM: tỉ lệ từng dạng, số thứ tự như HIEM ở luatnuoi.js và được lưu trong máy người chơi, đừng đổi.
    Màu lạ: 0 vàng kim, 1 lục ngọc, 2 tím hồng, 3 trắng ngọc, 4 lam ngọc; TRUNG_MAU: màu giống màu gốc của loài thì bỏ. HIEM_XU: trong màn, đồng tiền cá hiếm nhả ra đáng giá gấp mấy */
-const TI_HIEM = [0, .025, .02, .02, .015, .012, .008], SO_MAU = 5, TRUNG_MAU = { C00: 0, C01: 0, C03: 1, C02: 3, C10: 3, C17: 3, C19: 2, C18: 4, C09: 1, C27: 4, C29: 3, C30: 4 }, HIEM_XU = 1.2;
+const TI_HIEM = [0, .025, .02, .02, .015, .012, .008], SO_MAU = 5, TRUNG_MAU = { C00: 0, C01: 0, C03: 1, C02: 3, C10: 3, C17: 3, C19: 2, C18: 4, C09: 1, C27: 4, C29: 3, C30: 4, C31: 4, C32: 2, C33: 0, C34: 3, C35: 0, C36: 4 }, HIEM_XU = 1.2;
 function bocHiem(l, r) {
   let x = r(), h = 0, m = 0; for (let i = 1; i < TI_HIEM.length; i++) { if (x < TI_HIEM[i]) { h = i; break; } x -= TI_HIEM[i]; }
   if (h === 1) { const ds = [0, 1, 2, 3, 4].filter(i => i !== TRUNG_MAU[l]); m = ds[Math.floor(r() * ds.length)]; } return [h, m];
@@ -147,8 +153,8 @@ const THUOC = {
 /* thức ăn thừa: chìm qua 70% chiều sâu hồ mà chưa con nào ăn thì bắt đầu làm dơ nước, dơ từ từ, ăn mất giữa chừng thì thôi. tru: để thiu hẳn thì trừ tổng cộng bấy nhiêu.
    Trên mốc đó không tính gì cả. Ván lưu từ trước (quaMoi dưới 14) vẫn nằm đáy 9 giây mới trừ một lần */
 const THUA = { sau: MAT + .7 * (DAY - MAT), day: 9, tru: 5 }, duThua = (g, c) => g.quaMoi > 13 && !c.len && c.y >= THUA.sau;
-/* ao đông: từ con thứ tu + 1, mỗi con làm dơ nước thêm chừng này phần (cá mè lớn thì lọc nước nên không tính) */
-const AO_DONG = { tu: 10, them: .25 }, dongCa = g => { const n = g.quaMoi > 13 ? g.ca.reduce((s, f) => s + (f.loai !== 'C02'), 0) : 0; return n > AO_DONG.tu ? 1 + AO_DONG.them * (n - AO_DONG.tu) / n : 1; };
+/* ao đông: từ con thứ tu + 1, mỗi con làm dơ nước thêm chừng này phần (loài lọc nước, có loc ở bảng CA, thì không tính) */
+const AO_DONG = { tu: 10, them: .25 }, dongCa = g => { const n = g.quaMoi > 13 ? g.ca.reduce((s, f) => s + !CA[f.loai].loc, 0) : 0; return n > AO_DONG.tu ? 1 + AO_DONG.them * (n - AO_DONG.tu) / n : 1; };
 const CHOI = { ten: 'Chổi quét', anh: 'f15', gia: 100, sach: 10 };   // mỗi nhát quét tốn tiền, nước trong thêm bấy nhiêu
 // súng nước: mỗi bậc thêm 1 máu, súng cuối 5 máu; bậc cao đẩy xa hơn; từ Hoa sen trở lên bắn lan sang quái đứng gần (lan = tầm lan, quái bị lan chịu nửa sức)
 const TIA = [
@@ -164,7 +170,7 @@ const anToiDa = g => 2 + Math.round(bac(g)) + Math.floor(g.man / 5);   // mỗi 
 const CUU = 8;   // giây còn cứu được cá đã bị bắt
 const CONG = 112;   // cống nằm góc trái dưới, bên phải để dành cho cột nút
 /* chấm sao cuối màn: đuổi đủ quái, còn đủ tiền, cân cá đủ ký; đạt mỗi thứ một sao, qua màn thì ít nhất một sao */
-const CAN = { C00: 1, C05: 1.5, C19: 2, C06: 3, C18: 3.5, C02: 4, C10: 4.5, C01: 5, C17: 5.5, C24: 6, C15: 6, C09: 6, C03: 8, C21: 9 }, KY_CO = [.1, .4, 1];   // cân nặng lúc lớn (ký); cá bột, cá giống nhẹ hơn
+const CAN = { C00: 1, C05: 1.5, C19: 2, C06: 3, C18: 3.5, C02: 4, C10: 4.5, C01: 5, C17: 5.5, C24: 6, C15: 6, C09: 6, C03: 8, C21: 9, C31: 1.5, C32: 3, C33: 3.5, C34: 4, C35: 6, C36: 8 }, KY_CO = [.1, .4, 1];   // cân nặng lúc lớn (ký); cá bột, cá giống nhẹ hơn. Sáu loài C31 tới C36 tính ký theo giá bán trong màn, để ván nào bốc trúng loài nào thì sao cân cá vẫn khó như nhau
 // mỗi màn: tiền còn lại, số ký cá, phần quái phải đuổi được. Chọn theo kết quả máy chơi thử, cỡ người chơi khá đạt được.
 // Số ký bằng khoảng ba phần tư số ký mà máy chơi mức trung bình ('vua') nuôi được trong thời gian của màn, để còn dư mà bán. Từ màn 10 số ký gấp 1,7 mốc đó,
 // riêng màn 12, 16, 17, 18, 19 giữ đúng mốc đó để ao còn chỗ thả cá bé cho cá bống tượng ăn (chủ dự án chốt 29/12/2026; ngày 28/12 từng gấp đôi hết). Tiền từ màn 13 đã bớt 10% (29/12/2026)
@@ -206,13 +212,20 @@ function chamSao(g) {
   return [{ ma: 'quai', co: g.dem.duoiLuot, can: quai, dat: g.dem.duoiLuot >= quai }, { ma: 'tien', co: g.tien, can: tien, dat: g.tien >= tien }, { ma: 'ky', co: nang, can: ky, dat: nang >= ky }];
 }
 
-/* mỗi màn luôn có cá vàng và cá bống tượng, thêm 6 loài xào lại mỗi lần chơi. Loài màn cần và loài vừa mở thì chắc chắn có; mỗi loại tiền có ít nhất một loài để màn nào cũng nuôi lên được */
-const NHOM = 6;
-function chonNhom(g) {
+/* mỗi màn luôn có cá vàng và cá bống tượng, thêm 6 loài xào lại mỗi lần chơi:
+   1. loài màn cần và loài vừa mở thì chắc chắn có;
+   2. mỗi loại tiền có ít nhất một loài, nên ván nào cũng đủ cá rẻ tới cá đắt để nuôi lên;
+   3. ván nào cũng có một loài lọc nước (cá mè hoặc cá hường), không thì ván đó khó hơn hẳn;
+   4. một loại tiền không quá hai loài;
+   5. loài nào lâu chưa gặp thì được chọn trước (vua: nhóm cá của mấy ván gần nhất, ván mới nhất đứng đầu), nên chơi vài ván là gặp đủ và không lặp lại ván trước */
+const NHOM = 6, NHO_VAN = 6;
+function chonNhom(g, vua) {
   const co = LOAI.filter(l => l !== 'C00' && l !== 'C15' && g.man > (CA[l].sau || 0)), nhom = co.filter(l => CA[l].sau === g.man - 1 || g.m.nv && g.m.nv.ma === l);
-  const boc = ds => { if (ds.length) nhom.push(ds[Math.floor(g.r() * ds.length)]); };
+  const cu = Array.isArray(vua) ? vua.slice(0, NHO_VAN).filter(Array.isArray) : [], lau = l => { const i = cu.findIndex(n => n.includes(l)); return i < 0 ? NHO_VAN : i; };
+  const boc = ds => { const x = Math.max(...ds.map(lau)), d = ds.filter(l => lau(l) === x); if (d.length) nhom.push(d[Math.floor(g.r() * d.length)]); }, dem = l => nhom.filter(k => CA[k].tien === CA[l].tien).length;
+  if (!nhom.some(l => CA[l].loc)) boc(co.filter(l => CA[l].loc));
   for (const t of new Set(co.map(l => CA[l].tien))) if (!nhom.some(l => CA[l].tien === t)) boc(co.filter(l => CA[l].tien === t));
-  while (nhom.length < Math.min(NHOM, co.length)) boc(co.filter(l => !nhom.includes(l)));
+  while (nhom.length < Math.min(NHOM, co.length)) { const con = co.filter(l => !nhom.includes(l)), it = con.filter(l => dem(l) < 2); boc(it.length ? it : con); }
   return xepGia(nhom);
 }
 const xepGia = ds => ds.sort((a, b) => CA[a].gia - CA[b].gia);
@@ -233,7 +246,7 @@ function taoVan(W, seed, chon) {
   if (!g.song) g.congX = CONG; g.congY = 742;
   if (!g.song) g.dot = xepDot(g);
   [...new Set(chon.doi || [])].filter(m => BAN[m] || SG && SG.BAN[m] && (g.song || !SG.BAN[m].song)).slice(0, SO_DOI).forEach((m, i) => themBan(g, m, i)); if (g.song && g.song < 3 && !g.ban.some(b => b.loai === 'C16b')) themBan(g, 'C16b', 3);
-  g.nhom = chonNhom(g);
+  g.nhom = chonNhom(g, chon.vua);
   themCa(g, 'C00', 60); themCa(g, 'C00', 30);
   g.ca[0].co = 1; g.ca[0].lon = 90; g.ca[1].co = 1; g.ca[1].lon = 20;
   for (let i = 0; i < (g.m.ca || 0); i++) themCa(g, i % 3 === 2 ? g.nhom[0] : 'C00', 5 + i * 4);
@@ -460,7 +473,7 @@ function buoc(g, dt) {
   g.t += dt; g.cong = Math.max(0, g.cong - dt);
   if (g.congMo > 0) { g.congMo -= dt; g.trong += dt * 33 / 4; }
   let d = .24 - (g.m.duc || 0);                                         // ao tự lắng
-  const dong = dongCa(g); for (const f of g.ca) d -= f.loai === 'C02' ? (f.co === 2 ? -.06 : .015) : (.02 + f.co * .014) * dong;
+  const dong = dongCa(g); for (const f of g.ca) d -= CA[f.loai].loc ? (f.co === 2 ? -CA[f.loai].loc : .015) : (.02 + f.co * .014) * dong;
   for (const b of g.ban) if (b.loai === 'E03') d += .45;
   g.trong = kep(g.trong + d * dt, 0, 100);
 
@@ -895,7 +908,7 @@ function moGoi(chu) {
   } catch (e) { return null; }
 }
 const DICH_TEN = {}; for (const m in QUAI) DICH_TEN[m] = QUAI[m].ten;
-root.Luat = { bocHiem, SO_MAU, nhayDay, nhayLa, laEch, dungGio, duoiNuoc, troiGio, dangLuot, conThieu, MAN, kepMan, CHUNG, AN, THUOC, giaThuoc, uong, HOA_RONG, LOAI, viec, sucChua, giaChoi, moHop, taoVan, dongGoi, moGoi, dangDanh, SO_DOI, QUAI, daiMan, soLuot, timQuai,  buoc, thaMoi, mua, canMo, gia, moCong, nhat, quet, giucTrung, chamKhach, muc, bacNuoc, soLon, CA, BAN, CHOI, TIA, DICH_TEN, CUU, DOI, HAN, TIEN, conSong, coLon, SAO, CAP, chamSao, MIENG, kyCa, kyDu, GIA_KY, AO, H, MAT, DAY, CO,
+root.Luat = { NHO_VAN, bocHiem, SO_MAU, nhayDay, nhayLa, laEch, dungGio, duoiNuoc, troiGio, dangLuot, conThieu, MAN, kepMan, CHUNG, AN, THUOC, giaThuoc, uong, HOA_RONG, LOAI, viec, sucChua, giaChoi, moHop, taoVan, dongGoi, moGoi, dangDanh, SO_DOI, QUAI, daiMan, soLuot, timQuai,  buoc, thaMoi, mua, canMo, gia, moCong, nhat, quet, giucTrung, chamKhach, muc, bacNuoc, soLon, CA, BAN, CHOI, TIA, DICH_TEN, CUU, DOI, HAN, TIEN, conSong, coLon, SAO, CAP, chamSao, MIENG, kyCa, kyDu, GIA_KY, AO, H, MAT, DAY, CO,
   /* luatsong.js gọi hàm này để mượn đồ nghề và gắn luật cửa sông */
   gan(f) { SG = f({ thaMoi, kep, kc, bao, di, nhan, TR, PH, NG, themCa, themMoi, roiTien, roiQua, nhaCa, thuTien, danh, sucBan, denGan, gioLuot, kyCa, sucChua, TIEN, CA, QUAI, QUA, MAT, DAY, CO, dangLuot, nhanMau }); root.Luat.song = SG; return SG; } };
 })(typeof module !== 'undefined' && module.exports ? module.exports : window);

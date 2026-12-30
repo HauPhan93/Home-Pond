@@ -4,7 +4,7 @@
 const K = window.Choi, $ = i => document.getElementById(i), GIA = 1e5, TRA = GIA / 2;
 /* năm bậc, bậc 5 hay gặp nhất, bậc 1 hiếm nhất; trong một bậc thì các kiểu chia đều nhau. Tổng tỉ lệ là 100 */
 const BAC = { 5: 35, 4: 25, 3: 17.5, 2: 15, 1: 7.5 }, THU = [5, 4, 3, 2, 1], DO = window.DoCa, H = window.HieuUng, chu = p => p[Dich.en ? 1 : 0];
-const LOAI = ['C00', 'C02', 'C06', 'C03', 'C19', 'C28', 'C05', 'C18', 'C10', 'C01', 'C17', 'C27', 'C25', 'C24', 'C29', 'C21', 'C26', 'C30', 'C09', 'C15'], ten = l => (LuatNuoi.CA[l].ten ? LuatNuoi.CA[l] : Luat.CA[l]).ten;
+const LOAI = ['C00', 'C02', 'C06', 'C03', 'C19', 'C28', 'C05', 'C18', 'C10', 'C01', 'C17', 'C27', 'C25', 'C24', 'C29', 'C21', 'C26', 'C30', 'C09', 'C15', 'C31', 'C32', 'C33', 'C34', 'C35', 'C36'], ten = l => (LuatNuoi.CA[l].ten ? LuatNuoi.CA[l] : Luat.CA[l]).ten;
 const gon = l => { const t = ten(l).replace(/^Cá /, ''); return t[0].toUpperCase() + t.slice(1); };
 /* bậc 1 là hiệu ứng riêng của loài. Bậc 2 có thêm 'trang' (Trăng rằm): thân màu thật, chỉ đi với một bộ định sẵn của loài, có trăng bay quanh.
    Bậc 3 của các loài không vảy có thêm 'bong' (Bóng bảy màu), cũng một bộ định sẵn, có bảy bóng màu nối phía đuôi. DB cho biết hai loại này đi với bộ nào; TR là số ghi trong hu.tr */
