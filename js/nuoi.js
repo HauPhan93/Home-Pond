@@ -53,7 +53,7 @@ function khung(dt) {
   for (const v of g.ca) boi(v, dt); for (const b of g.ban) dao(b, dt);
   for (let i = g.cam.length - 1; i >= 0; i--) { const c = g.cam[i]; c.t += dt; c.y = Math.min(L.DAY - 10, c.y + 62 * dt); if (c.t > 14) g.cam.splice(i, 1); }
   for (let i = di.length - 1; i >= 0; i--) if (di[i].x < -160 || di[i].x > g.W + 160) { di.splice(i, 1); xepCa(); }
-  if ((nhip += dt) > .5) { nhip = 0; troi(); const f = chon && lay(); if (f) veCa($('eHinh'), f, .1, 1); }
+  if ((nhip += dt) > .5) { nhip = 0; troi(); const f = chon && lay(); if (f) veCa($('eHinh'), f, .1); }
   { const v = chon && xem.get(chon); if (v && v.mac && v.mac.hu) { TiemCa.veThe($('eHinh'), v.mac.hu, g.t); $('eHinh').dataset.ma = ''; } }
   if ((daLuu += dt) > 20) luuLai();
   Ve.ve(g, dt);
@@ -98,9 +98,8 @@ function vien(im) {
   for (let i = 0; i < w * h; i++) if (d[i * 4 + 3] > 24) { const p = i % w, q = i / w | 0; if (p < x0) x0 = p; if (p > x1) x1 = p; if (q < y0) y0 = q; if (q > y1) y1 = q; }
   const k = im.width / w; b = x1 < x0 ? [0, 0, im.width, im.height] : [Math.max(0, x0 - 1) * k, Math.max(0, y0 - 1) * k, 0, 0]; if (x1 >= x0) { b[2] = Math.min(im.width, (x1 + 2) * k) - b[0]; b[3] = Math.min(im.height, (y1 + 2) * k) - b[1]; } sat.set(im, b); return b;
 }
-function veVua(o, im, le, nep) {   // nep: chừa góc phải cho chiếc nón ở thẻ cá
-  const x = o.getContext('2d'), [a, b, w, h] = vien(im), q = Math.min(o.width * (nep ? .68 : 1 - le) / w, o.height * (1 - le) / h); x.clearRect(0, 0, o.width, o.height); x.drawImage(im, a, b, w, h, (o.width * (nep ? .87 : 1) - w * q) / 2, (o.height - h * q) / 2, w * q, h * q); }
-function veCa(o, f, le, nep) { const h = N.lo(f), mac = window.TiemCa && TiemCa.macCua(f), a = mac && Ve.hinhMac(mac), im = a || Ve.hinhRieng(f.l, f.lon, h, f.m), ma = (a ? mac.ten : '') + f.id + '|' + h + '|' + (f.lon < N.LO) + '|' + !!im + (im ? im.width : 0); if (im && im.width && o.dataset.ma !== ma) { o.dataset.ma = ma; veVua(o, im, le, nep); } }
+function veVua(o, im, le) { const x = o.getContext('2d'), [a, b, w, h] = vien(im), q = Math.min(o.width * (1 - le) / w, o.height * (1 - le) / h); x.clearRect(0, 0, o.width, o.height); x.drawImage(im, a, b, w, h, (o.width - w * q) / 2, (o.height - h * q) / 2, w * q, h * q); }
+function veCa(o, f, le) { const h = N.lo(f), mac = window.TiemCa && TiemCa.macCua(f), a = mac && Ve.hinhMac(mac), im = a || Ve.hinhRieng(f.l, f.lon, h, f.m), ma = (a ? mac.ten : '') + f.id + '|' + h + '|' + (f.lon < N.LO) + '|' + !!im + (im ? im.width : 0); if (im && im.width && o.dataset.ma !== ma) { o.dataset.ma = ma; veVua(o, im, le); } }
 
 /* ---------- thẻ cá: bán, thả đi, x là tắt ---------- */
 const lay = () => dan().find(f => f.id === chon);
@@ -116,7 +115,7 @@ function veThe() {
   { const s = Math.ceil(N.choBan(n, f, ao(), Date.now()) / 1e3), hai = v => String(v).padStart(2, '0'), o = $('eGio'); o.hidden = ban; o.className = no ? '' : 'dung'; o.textContent = `${Math.floor(s / 3600)}:${hai(Math.floor(s / 60) % 60)}:${hai(s % 60)}`; }   // đếm ngược tới mốc bán được; cá đói thì đồng hồ đứng lại
   $('eCon').textContent = f.lon >= 1 ? Dich('Đã lớn đủ ký') : !no ? Dich('Đang đói nên chưa lớn thêm') : Dich`Đã lớn ${Math.floor(f.lon * 100)}%`;
   $('eGia').innerHTML = `${ban ? VND(N.giaCa(f, key())) : VND(N.giaKy(f.l, key())) + Dich('/ký')} ${muiTen(p)}`; $('eBan').disabled = !ban; $('eChuyen').hidden = K.aoCo.length < 2;
-  veCa($('eHinh'), f, .1, 1);
+  veCa($('eHinh'), f, .1);
 }
 function giaoLai(ca, tien, chu) { hoan = { ao: ao(), ca, tien, het: Date.now() + 7000 }; luuLai(); noi(chu, 5); xepCa(); capNhat(); }
 /* chuyển sang ao khác: chọn ao trong bảng; bộ đồ đang mặc, tuổi, ký đi theo con cá. Hoàn tác thì bơi về */
@@ -145,8 +144,8 @@ $('eBan').onclick = () => { const f = lay(); if (f && N.banDuoc(f)) banCa([f]); 
 $('eTha').onclick = () => { const f = lay(); if (!f) return; Am.keu('nhat'); $('eMat').textContent = (N.lo(f) ? Dich('Đây là cá hiếm! ') : '') + (N.banDuoc(f) ? Dich`Thả đi là mất ${VND(N.giaCa(f, key()))} tiền bán. Thả thật không?` : Dich('Thả đi là không nuôi nữa. Thả thật không?')); hoiTha(1); };
 $('eGiu').onclick = () => { Am.keu('nhat'); hoiTha(0); };
 $('eThat').onclick = () => { const f = lay(); if (!f) return; const v = xem.get(f.id), ra = N.layRa(n, ao(), [f.id]); if (v) { v.di = v.x < g.W / 2 ? -260 : g.W + 260; v.ban = 0; v.chon = false; di.push(v); } Am.keu('tha'); dongThe(); giaoLai(ra, 0, Dich`${ten(f.l)} bơi ra khỏi ao rồi.`); };
-$('eDo').onclick = () => { const f = lay(); if (!f) return; Am.keu('nhat'); TiemCa.thayDo(f, () => { xepCa(); veThe(); }); };
-$('eHinh').onclick = () => $('eDo').onclick(); $('eDong').onclick = () => { Am.keu('nhat'); dongThe(); };
+$('eHinh').onclick = () => { const f = lay(); if (!f) return; Am.keu('nhat'); TiemCa.thayDo(f, () => { xepCa(); veThe(); }); };
+$('eDong').onclick = () => { Am.keu('nhat'); dongThe(); };
 $('rHoan').onclick = () => { const h = hoan; if (!h) return; if (N.SUC - N.dan(n, h.ao).length < h.ca.length || K.vi < h.tien) { noi(Dich('Ao đầy hoặc tiền đã tiêu nên không lấy lại được.'), 3); return; } hoan = null; if (h.toi) h.ca = N.layRa(n, h.toi, h.ca.map(f => f.id)); K.vi -= h.tien; N.dan(n, h.ao).push(...h.ca); di = di.filter(v => !h.ca.some(f => f.id === v.id)); luuLai(); Am.keu('nhat'); noi(Dich('Đã lấy lại cá.'), 2.5); xepCa(1); capNhat(); };
 /* chọn nhiều con để bán một lần: chạm từng con, hoặc chạm tên loài để chọn cả loài. Cá hiếm phải tự chạm mới bán */
 let lua = null;                                        // null: đang xem thường; có Set: đang chọn, giữ id các con đã chọn
