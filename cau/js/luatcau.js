@@ -17,12 +17,16 @@ const KHO = [null,
   { can: 7.0, len: .33, vung: 1.05, bao: .78, yen: 3.0, quay: 1.0, chay: .012, chung: 3.8 },
   { can: 9.0, len: .37, vung: 1.4, bao: .7, yen: 2.8, quay: 1.1, chay: .014, chung: 3.3 },
   { can: 10.5, len: .42, vung: 1.8, bao: .62, yen: 2.6, quay: 1.25, chay: .016, chung: 2.8 },
-  { can: 11.5, len: .47, vung: 2.3, bao: .55, yen: 2.5, quay: 1.35, chay: .016, chung: 2.4 },
-  { can: 12, len: .5, vung: 2.6, bao: .5, yen: 2.5, quay: 1.4, chay: .016, chung: 2.2 }];
+  { can: 9.5, len: .5, vung: 2.6, bao: .52, yen: 2.5, quay: 1.3, chay: .016, chung: 2.4, lien: .27 },
+  { can: 9.5, len: .54, vung: 3, bao: .46, yen: 2.4, quay: 1.3, chay: .016, chung: 2.3, lien: .36 }];
 /* cả hồ cùng kéo: cá yên thì cùng giữ, cá sắp vùng thì cùng nhả. can: giây cả hồ kéo chung nhịp */
-const KHO_CHUNG = { 4: { can: 13, len: .16, vung: 1.3, bao: .9, yen: 3.2, quay: 1.0 }, 5: { can: 16, len: .19, vung: 1.6, bao: .8, yen: 2.8, quay: 1.1 }, 6: { can: 19, len: .22, vung: 2.0, bao: .7, yen: 2.5, quay: 1.25 } };
-const GOI = 3.5, HAN_CHUNG = 60, TUOT = 3, CHUNG = .18, XUONG = .85, XUONG_VUNG = .5, GIAT_CUOI = .35;   // GOI: giây gọi cả hồ vào kéo; TUOT: đứt dây thì nghỉ bấy nhiêu giây
-function nhip(c, k, r, dt) { c.con -= dt; if (c.con > 0) return false; if (c.tt === 'yen') { c.tt = 'sap'; c.con = k.bao; } else if (c.tt === 'sap') { c.tt = 'vung'; c.con = k.quay * (.8 + r() * .5); } else { c.tt = 'yen'; c.con = k.yen * (.75 + r() * .5); } return true; }
+const KHO_CHUNG = { 4: { can: 14.5, len: .19, vung: 1.7, bao: .75, yen: 2.8, quay: 1.25, lien: .38, lao: .03 }, 5: { can: 15, len: .21, vung: 1.9, bao: .7, yen: 2.7, quay: 1.3, lien: .4, lao: .032 }, 6: { can: 15.5, len: .23, vung: 2.2, bao: .64, yen: 2.6, quay: 1.35, lien: .42, lao: .034 } };
+const GOI = 3.5, HAN_CHUNG = 70, TUOT = 3, CHUNG = .18, XUONG = .85, XUONG_VUNG = .5, GIAT_CUOI = .35;   // GOI: giây gọi cả hồ vào kéo; TUOT: đứt dây thì nghỉ bấy nhiêu giây
+/* lien: cá vừa vùng xong có khi chỉ nghỉ một nhịp ngắn rồi vùng tiếp, nhiều nhất hai lần liền; lao: mỗi giây cá vùng thì lôi dây ra bấy nhiêu, dù mình đã nhả tay */
+function nhip(c, k, r, dt) {
+  c.con -= dt; if (c.con > 0) return false; if (c.tt === 'yen') { c.tt = 'sap'; c.con = k.bao; } else if (c.tt === 'sap') { c.tt = 'vung'; c.con = k.quay * (.8 + r() * .5); }
+  else { c.tt = 'yen'; if (k.lien && (c.lien || 0) < 2 && r() < k.lien) { c.lien = (c.lien || 0) + 1; c.con = .7 + r() * .5; } else { c.lien = 0; c.con = k.yen * (.75 + r() * .5); } } return true;
+}
 function cang(n, tt, k, dt) { if (n.giu) n.cang += (tt === 'vung' ? k.vung : k.len) * dt; else n.cang -= (tt === 'vung' ? XUONG_VUNG : XUONG) * dt; n.cang = Math.max(0, Math.min(1, n.cang)); n.het = Math.max(0, (n.het || 0) + (n.cang >= .96 ? dt : -dt * .15)); return n.het >= GIAT_CUOI; }
 const taoKeo = kho => ({ kho, xa: 1, cang: .25, giu: false, tt: 'yen', con: KHO[kho].yen * .8, lau: 0, t: 0, het: 0 });
 /* một bước kéo cá một mình: trả về 'duoc', 'dut' (căng quá), 'song' (chùng quá), 'nhip' (cá đổi nhịp) hoặc rỗng */
@@ -112,35 +116,37 @@ const COT = ['id', 'l', 'k', 'b', 'nhom', 'kho', 'to', 't0', 's0', 'h', 'v', 'a'
 function thaCa(b, c, so = .3) { const p = viTri(c, b.t); c.o = null; c.t0 = le(b.t); c.h = p.h; c.s0 = le(Math.max(0, Math.min(DAI_LUOT - .01, p.h > 0 ? p.x + MEP : 1 + MEP - p.x))); c.y0 = le((((p.y - .08) / .84) % 1 + 1) % 1); c.so = so; c.luot = 1 + (c.nhom ? 1 : 0); c.tranh = b.t + 2.5; bao(b, 'tu', { c: goiCa(c) }); }
 const boCa = (b, c) => { b.ca.delete(c.id); };
 
-function vao(b, id, ten, dang) { if (b.nguoi.size >= TOI_DA || b.nguoi.has(id)) return false; b.nguoi.set(id, { id, ten, dang, luc: b.t, moi: 0, ca: 0, giu: false, cang: 0, het: 0, tuot: 0, gop: 0, nem: -9, tha: -9, phao: null, keo: null, nhac: -99 }); return true; }
+function vao(b, id, ten, dang) { if (b.nguoi.size >= TOI_DA || b.nguoi.has(id)) return false; b.nguoi.set(id, { id, ten, dang, luc: b.t, moi: 0, ca: 0, giu: false, cang: 0, het: 0, tuot: 0, gop: 0, ngoai: 0, nem: -9, tha: -9, phao: null, keo: null, nhac: -99 }); return true; }
 /* người chơi buông con cá đang giữ (sổng, thoát, rớt mạng quá lâu) */
 function buong(b, n, so) { const i = n.keo ? n.keo.ca : n.phao && n.phao.ca, c = i && b.ca.get(i); n.keo = null; if (n.phao) n.phao.ca = 0; if (c && c.o && c.o.ng === n.id) thaCa(b, c, so); }
 function ra(b, id) { const n = b.nguoi.get(id); if (n) buong(b, n); return b.nguoi.delete(id); }
 const canMoi = b => Math.max(1, dangChoi(b).length) * 8;
-/* người chơi gửi lên: moi (ném một nắm), tha (thả câu ở x, y), thu (thu câu), giat (giật cần), duoc và hut (kéo xong con của mình), giu (đang giữ tay hay không), noi (một câu có sẵn) */
+/* người chơi gửi lên: moi (ném một nắm), tha (thả câu ở x, y), thu (thu câu), giat (giật cần), duoc và hut (kéo xong con của mình), giu (đang giữ tay hay không), buong (v 1: thôi không kéo con cá chung nữa, câu riêng tiếp; v 0: vào kéo lại), noi (một câu có sẵn) */
 function nhan(b, id, m) {
   const n = b.nguoi.get(id); if (!n) return; n.luc = b.t; const p = n.phao, so = Number.isFinite;
   if (m.k === 'moi' && b.pha === 'moi' && b.t - n.nem >= .35) { n.nem = b.t; n.moi++; b.thung++; bao(b, 'moi', { id }); if (!b.no && b.thung >= canMoi(b)) { b.no = true; b.hiemSau = Math.min(b.hiemSau, RAI_MOI + 20); bao(b, 'dayThung', {}); } }
-  if (m.k === 'tha' && b.pha === 'cau' && !n.keo && !b.chung && b.t - n.tha >= .4 && so(m.x) && so(m.y)) { buong(b, n, .1); n.tha = b.t; n.phao = { x: le(Math.max(0, Math.min(1, m.x))), y: le(Math.max(.03, Math.min(.97, m.y))), t: b.t, ca: 0 }; bao(b, 'tha', { id, x: n.phao.x, y: n.phao.y }); }
+  if (m.k === 'tha' && b.pha === 'cau' && !n.keo && (!b.chung || n.ngoai) && b.t - n.tha >= .4 && so(m.x) && so(m.y)) { buong(b, n, .1); n.tha = b.t; n.phao = { x: le(Math.max(0, Math.min(1, m.x))), y: le(Math.max(.03, Math.min(.97, m.y))), t: b.t, ca: 0 }; bao(b, 'tha', { id, x: n.phao.x, y: n.phao.y }); }
   if (m.k === 'thu' && p) { buong(b, n, .1); n.phao = null; bao(b, 'thu', { id }); }
   if (m.k === 'giat' && p && p.ca) { const c = b.ca.get(p.ca); if (b.t - p.tc >= p.den + p.nhap - .4) mac(b, n, c); else { buong(b, n); p.t = b.t - ROI; bao(b, 'som', { id }); } }
   if ((m.k === 'duoc' || m.k === 'hut') && n.keo) { const c = b.ca.get(n.keo.ca); if (m.k === 'duoc' && b.t - n.keo.t < KHO[c.kho].can * .8) return; n.giu = false; if (m.k === 'duoc') { n.keo = null; n.ca++; b.caNho++; boCa(b, c); bao(b, 'duoc', { id, ca: c.id, d: [c.l, c.k, c.b], ky: c.k ? 0 : canKy(c.l, b.r) }); them(b); } else { buong(b, n); bao(b, 'hut', { id }); } }
-  if (m.k === 'giu') n.giu = !!m.v && !!(b.chung || n.keo);
+  if (m.k === 'giu') n.giu = !!m.v && !!(b.chung && !n.ngoai || n.keo);
+  if (m.k === 'buong' && b.chung && !n.keo && n.ngoai !== (m.v ? 1 : 0)) { n.ngoai = m.v ? 1 : 0; n.giu = false; n.cang = n.het = n.tuot = n.gop = 0; if (n.phao) { buong(b, n, .1); n.phao = null; bao(b, 'thu', { id }); } bao(b, 'buong', { id, v: n.ngoai }); }
   if (m.k === 'noi' && m.c >= 0 && m.c < NOI.length && b.t - (n.noi || -9) > 2) { n.noi = b.t; bao(b, 'noi', { id, c: m.c | 0 }); }
 }
 /* cá mắc câu: cá thường thì ai câu nấy kéo, cá hiếm thì gọi cả hồ */
 function mac(b, n, c) {
   n.phao = null; const p = viTri(c, b.t); c.o = { ng: n.id, tt: 'keo', x0: le(p.x), y0: le(p.y), x: le(p.x), y: le(p.y), t: le(b.t), den: 1, h: p.h };
   if (!c.nhom) { n.keo = { ca: c.id, t: b.t }; bao(b, 'mac', { id: n.id, ca: c.id, o: c.o }); return; }
-  c.o.ng = 0; const h = HIEM[c.l]; b.chung = { ca: c.id, l: c.l, kho: h.kho, can: h.can, tt: 'goi', con: GOI, tien: 0, suc: 0, t: 0, dat: 0 };
-  for (const x of b.nguoi.values()) { if (x.phao) { buong(b, x, .1); x.phao = null; } if (!x.keo) { x.giu = false; x.cang = 0; } x.het = x.tuot = x.gop = 0; } bao(b, 'chung', { id: n.id, ca: c.id, l: c.l, o: c.o });
+  c.o.ng = 0; const h = HIEM[c.l]; b.chung = { ca: c.id, l: c.l, kho: h.kho, can: h.can, tt: 'goi', con: GOI, tien: 0, suc: 0, t: 0, dat: 0, vang: 0, khoe: .8 + b.r() * .5 };      // khoe: con này khỏe hơn hay yếu hơn đồng loại, nên không lần nào giống lần nào
+  for (const x of b.nguoi.values()) { if (x.phao) { buong(b, x, .1); x.phao = null; } if (!x.keo) { x.giu = false; x.cang = 0; } x.het = x.tuot = x.gop = x.ngoai = 0; } bao(b, 'chung', { id: n.id, ca: c.id, l: c.l, o: c.o });
 }
 function buocChung(b, dt) {
   const g = b.chung, k = KHO_CHUNG[g.kho], c = b.ca.get(g.ca); g.t += dt; if (g.tt === 'goi') { if ((g.con -= dt) <= 0) { g.tt = 'yen'; g.con = k.yen; } return; } nhip(g, k, b.r, dt);
-  let suc = 0, lech = 0; const vaoKeo = [...b.nguoi.values()].filter(n => !n.keo && (n.giu || b.t - n.luc < CON_CHOI)); for (const n of vaoKeo) { if (n.tuot > 0) { n.tuot -= dt; if (n.tuot <= 0) n.cang = n.het = 0; continue; } if (cang(n, g.tt === 'vung' ? 'vung' : 'yen', k, dt)) { n.tuot = TUOT; n.het = 0; n.giu = false; bao(b, 'tuot', { id: n.id }); continue; } if (n.giu) { n.luc = b.t; if (g.tt !== 'vung') suc++; else lech++; } }
-  g.suc = suc; if (suc >= g.can) { g.tien += dt / k.can * Math.min(1, suc / Math.max(g.can, vaoKeo.length * .6)); g.dat += dt; for (const n of vaoKeo) if (n.giu && n.tuot <= 0) n.gop += dt; } else g.tien = Math.max(0, g.tien - dt * (lech ? .09 * lech / vaoKeo.length : g.tt === 'yen' ? .012 : 0));      // ai còn giữ lúc cá vùng thì cá chạy ra, càng nhiều người lạc nhịp càng chạy xa
-  if (g.tien < 1 && g.t < HAN_CHUNG + GOI) return; const duoc = g.tien >= 1, ids = duoc ? [...b.nguoi.values()].filter(n => n.gop >= g.dat * .2).map(n => n.id) : [];
-  b.chung = null; b.hiemSau = b.t + 70 + b.r() * 50; for (const n of b.nguoi.values()) if (!n.keo) { n.giu = false; n.cang = n.het = n.tuot = 0; } if (duoc) b.hiemDuoc.push(c.l); boCa(b, c); bao(b, duoc ? 'chungDuoc' : 'chungThoat', { ca: c.id, l: c.l, ids }); them(b);
+  let suc = 0, lech = 0; const vaoKeo = [...b.nguoi.values()].filter(n => !n.keo && !n.ngoai && (n.giu || b.t - n.luc < CON_CHOI)); for (const n of vaoKeo) { if (n.tuot > 0) { n.tuot -= dt; if (n.tuot <= 0) n.cang = n.het = 0; continue; } if (cang(n, g.tt === 'vung' ? 'vung' : 'yen', k, dt)) { n.tuot = TUOT; n.het = 0; n.giu = false; bao(b, 'tuot', { id: n.id }); continue; } if (n.giu) { n.luc = b.t; if (g.tt !== 'vung') suc++; else lech++; } }
+  g.suc = suc; if (suc >= Math.max(2, g.can - 1)) { g.tien += dt / k.can / g.khoe * (suc < g.can ? .6 : Math.min(1, suc / Math.max(g.can, vaoKeo.length * .6))); g.dat += dt; for (const n of vaoKeo) if (n.giu && n.tuot <= 0) n.gop += dt; } else g.tien = Math.max(0, g.tien - dt * ((g.tt === 'vung' ? k.lao || 0 : 0) + (lech ? .14 * lech / vaoKeo.length : g.tt === 'yen' ? .012 : 0)));      // ai còn giữ lúc cá vùng thì cá chạy ra, càng nhiều người lạc nhịp càng chạy xa
+  g.vang = dangChoi(b).filter(n => !n.ngoai).length < g.can ? g.vang + dt : 0;      // người buông nhiều quá, không đủ sức kéo thì cá đi luôn, khỏi bắt ai đợi
+  if (g.tien < 1 && g.t < HAN_CHUNG + GOI && g.vang < 3) return; const duoc = g.tien >= 1, ids = duoc ? [...b.nguoi.values()].filter(n => n.gop >= g.dat * .2).map(n => n.id) : [];
+  b.chung = null; b.hiemSau = b.t + 70 + b.r() * 50; for (const n of b.nguoi.values()) { n.ngoai = 0; if (!n.keo) { n.giu = false; n.cang = n.het = n.tuot = 0; } } if (duoc) b.hiemDuoc.push(c.l); boCa(b, c); bao(b, duoc ? 'chungDuoc' : 'chungThoat', { ca: c.id, l: c.l, ids }); them(b);
 }
 /* con cá này chịu mồi của ai: trong những người thả trúng, ai thả sớm hơn thì được, thả cùng lúc thì hên xui */
 function moiNao(b, c, ds) {
@@ -165,21 +171,21 @@ function buoc(b, dt) {
   }
 }
 /* tin gửi cho cả hồ, vài lần mỗi giây */
-function tinChung(b) { const g = b.chung; return { t: le(b.t), p: b.pha, c: Math.round(b.con * 10) / 10, s: b.nguoi.size, m: Math.round(Math.min(1, b.thung / canMoi(b)) * 100) / 100, n: b.caNho, x: g ? [g.tt, Math.round(g.con * 100) / 100, le(g.tien), g.suc, g.can, g.l] : 0, g: [...b.nguoi.values()].map(n => [n.id, n.ca, n.giu ? 1 : 0, n.tuot > 0 ? 1 : 0]) }; }
+function tinChung(b) { const g = b.chung; return { t: le(b.t), p: b.pha, c: Math.round(b.con * 10) / 10, s: b.nguoi.size, m: Math.round(Math.min(1, b.thung / canMoi(b)) * 100) / 100, n: b.caNho, x: g ? [g.tt, Math.round(g.con * 100) / 100, le(g.tien), g.suc, g.can, g.l] : 0, g: [...b.nguoi.values()].map(n => [n.id, n.ca, n.giu ? 1 : 0, n.tuot > 0 ? 1 : 0, n.ngoai]) }; }
 const tinMinh = (b, id) => { const n = b.nguoi.get(id); return [n.moi, n.ca, Math.round(n.cang * 100) / 100, Math.round(Math.max(0, n.tuot) * 10) / 10, Math.round(n.gop * 10) / 10]; };
 /* toàn cảnh hồ, gửi một lần cho người vừa vào hay vừa nối lại */
 const canhHo = b => ({ t: le(b.t), dai: b.dai, ca: [...b.ca.values()].map(goiCa), phao: [...b.nguoi.values()].filter(n => n.phao).map(n => [n.id, n.phao.x, n.phao.y]), keo: [...b.nguoi.values()].filter(n => n.keo).map(n => [n.id, n.keo.ca]), chung: b.chung ? [b.chung.ca, b.chung.l] : 0 });
 /* tấm gương của hồ ở máy người chơi: nhận tin máy chủ rồi giữ lại cho đúng, để vẽ và để tay chơi giả lập nhìn vào */
 function taoGuong() {
-  const g = { guong: true, t: 0, dai: DAI_BUOI, pha: '', con: 0, so: 0, moi: 0, nho: 0, ca: new Map(), nguoi: new Map(), chung: null, r: Math.random }, ai = id => { let n = g.nguoi.get(id); if (!n) g.nguoi.set(id, n = { id, phao: null, keo: null, giu: false, tuot: 0, cang: 0, ca: 0, moi: 0, gop: 0 }); return n; }, nhanCa = d => { const c = moCa(d); g.ca.set(c.id, c); };
+  const g = { guong: true, t: 0, dai: DAI_BUOI, pha: '', con: 0, so: 0, moi: 0, nho: 0, ca: new Map(), nguoi: new Map(), chung: null, r: Math.random }, ai = id => { let n = g.nguoi.get(id); if (!n) g.nguoi.set(id, n = { id, phao: null, keo: null, giu: false, tuot: 0, cang: 0, ca: 0, moi: 0, gop: 0, ngoai: 0 }); return n; }, nhanCa = d => { const c = moCa(d); g.ca.set(c.id, c); };
   g.ai = ai; g.canh = h => { g.t = h.t; g.dai = h.dai; g.ca.clear(); h.ca.forEach(nhanCa); for (const n of g.nguoi.values()) n.phao = n.keo = null; for (const [i, x, y] of h.phao) ai(i).phao = { x, y, t: h.t - ROI, ca: 0 }; for (const [i, ca] of h.keo) ai(i).keo = { ca, t: h.t }; g.chung = h.chung ? { ca: h.chung[0], l: h.chung[1], can: HIEM[h.chung[1]].can, tt: 'goi', con: 1, tien: 0, suc: 0 } : null; };
   g.suKien = e => {
     const n = e.id === undefined ? null : ai(e.id), c = typeof e.ca === 'number' ? g.ca.get(e.ca) : null;
     if (e.k === 'ra' || e.k === 'tu') nhanCa(e.c); if (e.k === 'di') g.ca.delete(e.ca); if (e.k === 'pha') g.pha = e.pha; if (e.k === 'tha') n.phao = { x: e.x, y: e.y, t: g.t, ca: 0 }; if (e.k === 'thu') n.phao = null;
     if (e.k === 'can' && c) { c.o = e.o; if (n.phao) Object.assign(n.phao, { ca: e.ca, tc: e.o.t, den: e.o.den, nhap: e.nhap, chim: e.chim }); } if (e.k === 'mac' && c) { c.o = e.o; n.phao = null; n.keo = { ca: e.ca, t: e.o.t }; } if ((e.k === 'som' || e.k === 'nha') && n.phao) n.phao.ca = 0;
-    if (e.k === 'duoc') { g.ca.delete(e.ca); n.keo = null; } if (e.k === 'hut') n.keo = null; if (e.k === 'tuot') n.tuot = TUOT;
-    if (e.k === 'chung') { if (c) c.o = e.o; for (const x of g.nguoi.values()) x.phao = null; g.chung = { ca: e.ca, l: e.l, can: HIEM[e.l].can, tt: 'goi', con: GOI, tien: 0, suc: 0 }; } if (e.k === 'chungDuoc' || e.k === 'chungThoat') { g.ca.delete(e.ca); g.chung = null; } };
-  g.tin = (m, toi) => { g.t = m.t; g.pha = m.p; g.con = m.c; g.so = m.s; g.moi = m.m; g.nho = m.n; const co = new Set(); for (const [i, ca, giu, tuot] of m.g) { const n = ai(i); co.add(i); n.ca = ca; if (i !== toi) n.giu = !!giu; n.tuot = tuot; } for (const i of [...g.nguoi.keys()]) if (!co.has(i)) g.nguoi.delete(i); if (m.x && g.chung) [g.chung.tt, g.chung.con, g.chung.tien, g.chung.suc] = m.x; if (m.y && co.has(toi)) { const n = ai(toi); [n.moi, n.ca, n.cang, n.tuot, n.gop] = m.y; } };
+    if (e.k === 'duoc') { g.ca.delete(e.ca); n.keo = null; } if (e.k === 'hut') n.keo = null; if (e.k === 'tuot') n.tuot = TUOT; if (e.k === 'buong') n.ngoai = e.v;
+    if (e.k === 'chung') { if (c) c.o = e.o; for (const x of g.nguoi.values()) { x.phao = null; x.ngoai = 0; } g.chung = { ca: e.ca, l: e.l, can: HIEM[e.l].can, tt: 'goi', con: GOI, tien: 0, suc: 0 }; } if (e.k === 'chungDuoc' || e.k === 'chungThoat') { g.ca.delete(e.ca); g.chung = null; } };
+  g.tin = (m, toi) => { g.t = m.t; g.pha = m.p; g.con = m.c; g.so = m.s; g.moi = m.m; g.nho = m.n; const co = new Set(); for (const [i, ca, giu, tuot, ngoai] of m.g) { const n = ai(i); co.add(i); n.ca = ca; if (i !== toi) n.giu = !!giu; n.tuot = tuot; n.ngoai = ngoai || 0; } for (const i of [...g.nguoi.keys()]) if (!co.has(i)) g.nguoi.delete(i); if (m.x && g.chung) [g.chung.tt, g.chung.con, g.chung.tien, g.chung.suc] = m.x; if (m.y && co.has(toi)) { const n = ai(toi); [n.moi, n.ca, n.cang, n.tuot, n.gop] = m.y; } };
   return g;
 }
 
@@ -198,7 +204,7 @@ const taoMay = (r, id, kheo, loai = 'choi') => ({ id, kheo, loai, cho: r() * 3, 
 function buocMay(b, m, dt, gui = x => nhan(b, m.id, x)) {
   if (m.loai === 'im') return; const n = b.nguoi.get(m.id), r = b.r; if (!n) return; m.cho -= dt; const giu = v => { if (v !== n.giu) { gui({ k: 'giu', v }); if (b.guong) n.giu = v; } }, dem = k => { m.dem[k] = (m.dem[k] || 0) + 1; };
   if (n.keo) { if (!m.keo || m.keo.ca !== n.keo.ca) { const c = b.ca.get(n.keo.ca); m.keo = { ...taoKeo(c.kho), ca: c.id }; m.tt = ''; m.thay = 'yen'; m.giu = false; m.q.length = 0; } const q = m.keo; q.giu = tayKeo(m, q.tt, q.cang, r, dt); giu(q.giu); const v = buocKeo(q, r, dt); if (v === 'duoc' || v === 'dut' || v === 'song') { dem(v + q.kho); gui({ k: v === 'duoc' ? 'duoc' : 'hut' }); m.keo = null; m.cho = 1 + r() * 2.5; } return; }
-  m.keo = null; const g = b.chung; if (g) { if (g.tt === 'goi' || n.tuot > 0) { if (n.tuot > 0) m.giu = false; return giu(false); } return giu(tayKeo(m, g.tt, n.cang, r, dt)); }
+  m.keo = null; const g = b.chung; if (g && !n.ngoai) { if (g.tt === 'goi' || n.tuot > 0) { if (n.tuot > 0) m.giu = false; return giu(false); } return giu(tayKeo(m, g.tt, n.cang, r, dt)); }
   if (b.pha === 'moi') { if (m.cho <= 0) { gui({ k: 'moi' }); m.cho = .7 + r() * 2.5; } return; } if (b.pha !== 'cau') return; const p = n.phao;
   if (p && p.ca) { if (p.ca !== m.can) { m.can = p.ca; m.som = r() < (1 - m.kheo) * .12; m.tay = .22 + r() * (1.35 - m.kheo * .95); } const s = b.t - p.tc - p.den - p.nhap; if (m.som ? s > -.6 : s > m.tay && s < p.chim) { gui({ k: 'giat' }); m.can = 0; } return; }
   if (m.cho > 0) return; if (p && b.t - p.t < 4 + r() * 5) return;

@@ -398,13 +398,15 @@ const NHANH = 1.5, HET_NHANH = 120, tocDo = t => 1 + (NHANH - 1) * Math.max(0, M
 /* máy vẽ không kịp thì tự bớt độ nét từng nấc; bớt hết mà không nhanh hơn (như lúc máy bật tiết kiệm pin, chỉ cho 30 hình một giây) thì trả lại nét như cũ */
 /* đỡ hao pin: mọi máy vẽ nhiều nhất chừng 60 hình một giây dù màn hình 90 hay 120; bật Tiết kiệm pin thì 30 hình, bớt nét, đêm mưa vẽ gọn hơn */
 let tietPin = !!luu.doc('tietPin', 0), hanVe = 0; Ve.gon(tietPin);
-function denLuot(t) { const p = tietPin ? 32 : 16; if (t < hanVe - 2 && hanVe - t < 100) return false; hanVe = Math.max(hanVe + p, t + p - 4); return true; }
+/* đang ngồi ngắm ao nuôi, chục giây không chạm máy thì vẽ 30 hình một giây cho đỡ hao pin; chạm một cái là lại 60 */
+let chamCuoi = 0; addEventListener('pointerdown', () => { chamCuoi = performance.now(); }, true); const thong = () => tietPin || !!(window.Nuoi && Nuoi.mo) && performance.now() - chamCuoi > 10000;
+function denLuot(t) { const p = thong() ? 32 : 16; if (t < hanVe - 2 && hanVe - t < 100) return false; hanVe = Math.max(hanVe + p, t + p - 4); return true; }
 const NET = [2, 1.5, 1.25]; let net = 0, dem_ = 0, tong = 0, cham = 21, goc_ = 0, lui = 0;
 function datNet() { Ve.datCo(ao, g ? g.W : W, s, Math.min(NET[net], tietPin ? 1.5 : 2, devicePixelRatio || 1)); }
 function doMuot(ms) {
   if (!(ms > 0 && ms < 250)) return; tong += ms; if (++dem_ < 120) return; const tb = tong / dem_; dem_ = tong = 0;
   if (goc_ && tb < goc_ * .88) goc_ = 0;                       // nấc vừa bớt có tác dụng, giữ
-  if (tb <= cham * (tietPin ? 2 : 1)) { goc_ = 0; return; }
+  if (tb <= cham * (thong() ? 2 : 1)) { goc_ = 0; return; }
   if (net < NET.length - 1) { if (!goc_) { goc_ = tb; lui = net; } net++; datNet(); }
   else if (goc_) { net = lui; cham = tb * 1.25; goc_ = 0; datNet(); }
 }

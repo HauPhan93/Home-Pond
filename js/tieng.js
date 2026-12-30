@@ -130,7 +130,7 @@ const EN = {
 'Hết giờ câu rồi!': 'Time is up!', 'Cùng kéo': 'Together', 'Rải mồi': 'Bait', 'Câu cá': 'Fishing',
 '{0} mắc câu!': '{0} is hooked!', 'Cần {0} người cùng giữ': '{0} people must hold', '{0} người đang giữ': '{0} people holding', 'Thúng mồi đã đầy': 'The bait basket is full',
 'Mồi cả hồ góp': 'Bait from everyone', 'Cả hồ câu {0} con': '{0} caught by the lake', '{0} người': '{0} people', 'Bạn góp {0} nắm': 'You threw {0}',
-'Bạn câu {0} con': 'You caught {0}', 'ĐANG NỐI DÂY': 'FIXING LINE', 'NHẢ TAY!': 'LET GO!', 'GIỮ ĐỂ KÉO': 'HOLD TO REEL',
+'Bạn câu {0} con': 'You caught {0}', 'ĐANG NỐI DÂY': 'FIXING LINE', 'NHẢ TAY!': 'LET GO!', 'GIỮ ĐỂ KÉO': 'HOLD TO REEL', 'BUÔNG CÁ': 'GIVE UP', 'VÀO KÉO': 'HELP PULL', 'Bạn đã buông cá': 'You let the fish go', 'Bạn đã buông, cứ thả mồi câu con khác nhé': 'You let go, cast for another fish',
 'Thúng mồi đầy rồi, cá hiếm sắp tới!': 'The basket is full, a rare fish is coming!', '{0} đang bơi tới, cả hồ để ý nhé!': '{0} is coming, watch out everyone!', '{0} khỏe lắm, cần {1} người cùng kéo': '{0} is strong, it takes {1} people', 'Sớm quá, chờ phao chìm hẳn nhé': 'Too early, wait until the float sinks',
 'Cá nhả mồi rồi': 'It let go of the bait', 'Được {0}!': 'Got {0}!', 'Đứt dây rồi, đang nối lại nhé': 'Line snapped, fixing it now', 'Kéo xong con này rồi vào phụ cả hồ nhé!': 'Land this one, then help everybody!',
 'Cả hồ cùng giữ, cá vùng thì cùng nhả!': 'All hold together, all let go when it fights!', '{0} {1} ký': '{0} {1} kg', '{0} thoát mất rồi, lần sau cùng nhịp nhé!': '{0} got away, keep the rhythm next time!', 'Mình thả cá về sông nhé!': 'Let it swim back to the river!',
