@@ -320,5 +320,5 @@ html[lang=en] .the span{font-size:17cqw}
 #hud .nutVe{left:calc(var(--l) + var(--u)*522);top:calc(var(--u)*8)}#hud .nutVe::after,#hud .nutCai::after{inset:calc(var(--u)*-8) calc(var(--u)*-3)}#tDau .nutVe{position:relative;flex:none;left:auto;top:auto;margin-left:calc(var(--u)*-18)}
 #phu .nutVe{left:calc(var(--l) + var(--u)*522);top:calc(var(--u)*8)}#tDau .nutCai svg{filter:drop-shadow(0 0 calc(var(--u)*4) #ffe9b8b0)}
 
-#tCa{flex:none;display:flex;align-items:center;gap:calc(var(--u)*8);height:calc(var(--u)*80);padding:0 calc(var(--u)*10);border:calc(var(--u)*6) solid transparent;border-image:var(--nXanh)/calc(var(--u)*34);background:none;color:#fff4d8;font:800 calc(var(--u)*36)/1 Barlow;-webkit-text-stroke:calc(var(--u)*5) #1f3d12;paint-order:stroke fill;text-transform:uppercase;white-space:nowrap}#tCa img{height:calc(var(--u)*56)}
+
 #tCaCho{position:absolute;inset:0;z-index:3;background:#0f2a25b0;display:flex;align-items:center;justify-content:center}#tGiai{font-size:calc(var(--u)*24)!important;line-height:1.12}#tCaCho>div{width:calc(var(--u)*720);padding:calc(var(--u)*70) calc(var(--u)*50) calc(var(--u)*80);text-align:center;border:calc(var(--u)*20) solid transparent;border-image:var(--kBang,var(--tKem))/calc(var(--u)*60)}#tCaCho h2{font-size:calc(var(--u)*50)}#tCaCho p{font-size:calc(var(--u)*32)}#tCaCho[hidden]{display:none}
