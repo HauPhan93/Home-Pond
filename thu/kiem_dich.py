@@ -36,11 +36,13 @@ t = doc('js/tieng.js'); t = t[t.index('const EN = {'):t.index('\nlet ma')]
 EN = {}
 for m in re.finditer(r"""'((?:[^'\\]|\\.)*)': (?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")""", t): EN[m[1]] = m[2] if m[2] is not None else m[3]
 can = {}
-for f in ('choi', 'nuoi', 'caidat', 'huongdan', 've', 'luat', 'luatsong', 'vesong', 'tiemca'):
+for f in ('choi', 'nuoi', 'caidat', 'huongdan', 've', 'luat', 'luatsong', 'vesong', 'tiemca', 'giocau', '../cau/js/vecau', '../cau/js/doca'):
     for k in quet(doc(f'js/{f}.js')): can.setdefault(k, f)
 for f in ('luat', 'luatnuoi', 'luatsong'):
     for m in re.finditer(r"\b(?:ten|sp|nut|rieng): '([^']*)'", doc(f'js/{f}.js')): can.setdefault(m[1], f)
-h = doc('index.html'); h = re.sub(r'<head>.*?</head>|<!--.*?-->|<script.*?</script>', '', h, flags=re.S)
+for m in re.finditer(r"\b(?:ten|chuyen): '([^']*)'", doc('js/caho.js')): can.setdefault(m[1], 'caho')
+for k in re.findall(r"'([^']*)'", re.search(r'NOI = \[(.*?)\]', doc('cau/js/luatcau.js'))[1]): can.setdefault(k, 'luatcau')
+h = doc('index.html') + doc('cau/index.html'); h = re.sub(r'<head>.*?</head>|<!--.*?-->|<script.*?</script>', '', h, flags=re.S)
 for x in re.findall(r'>([^<>]+)<', h) + re.findall(r'(?:aria-label|placeholder)="([^"]+)"', h):
     x = html.unescape(x).strip()
     if (VN.search(x) or x in EN) and x != 'Tiếng Việt': can.setdefault(x, 'index')

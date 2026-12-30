@@ -36,7 +36,7 @@ const nutThich = c => `<button class="cThich${laThich(c) ? ' co' : ''}" aria-pre
 function ganThich(o, c) { const n = o.querySelector('.cThich'); n.onclick = () => { const co = doiThich(c), t = ten(c.l).toLowerCase(); n.classList.toggle('co', co); n.setAttribute('aria-pressed', co); Am.keu(co ? 'lon' : 'nhat'); bao(co ? Dich`Vào màn chơi, ${t} hiếm sẽ luôn ra kiểu này.` : Dich`Đã bỏ ưa thích, ${t} hiếm lại ra Hên Xui.`); }; }
 /* gặp cá hiếm: ghi vào bộ sưu tập, bán hay thả đi rồi vẫn còn nhớ */
 function gapHiem(l, h, m) { const k = l + '_hx' + h; if (!DO.LOAI[l] || !laHx('hx' + h) || gap[k] !== undefined) return false; gap[k] = m | 0; K.luu.ghi('daGap', gap); return true; }
-const gapDan = () => { for (const f of dan()) if (LuatNuoi.lo(f)) gapHiem(f.l, f.h, f.m); }, soThe = () => ca.length + LOAI.reduce((t, l) => t + HX.filter(k => gap[l + '_' + k] !== undefined).length, 0);
+const gapDan = () => { for (const f of dan()) if (LuatNuoi.lo(f)) gapHiem(f.l, f.h, f.m); }, soThe = () => ca.length + LOAI.reduce((t, l) => t + HX.filter(k => gap[l + '_' + k] !== undefined).length, 0) + coHo();
 const xam = l => `<img class="an" src="hinh/the/${l}.webp" alt="">`;
 /* thanh bậc: chỉ ghi bậc và sao, chạm vào mới mở bảng các loại của bậc đó */
 function veLe() {
@@ -48,10 +48,12 @@ function dong() { $('tiem').classList.remove('ca'); $('cBang').hidden = true; ba
 let giaiCu = '';
 /* lọc bộ sưu tập theo loài: loc rỗng là xem tất cả. Mỗi loài có 18 loại (loài không vảy 19, thêm Bóng bảy màu): mười màu, Trăng rằm, một hiệu ứng bậc 1 và sáu dạng cá hiếm Hên Xui, không nhân với năm bộ phụ kiện */
 let loc = ''; const moiLoai = l => THU.slice().reverse().flatMap(n => n === 3 ? [...kieuCua(l, n), ...HX] : kieuCua(l, n)), soRa = l => moiLoai(l).filter(k => daRa(l, k)).length;
-function cauLoc() { const ds = loc ? [loc] : LOAI, co = ds.reduce((t, l) => t + soRa(l), 0), het = ds.reduce((t, l) => t + moiLoai(l).length, 0), t = loc ? ten(loc) : Dich('Tất cả'); return co < het ? Dich`${t}: đã ra ${co}/${het}, còn ${het - co} loại chưa xuất hiện.` : Dich`${t}: đã ra đủ ${het} loại!`; }
+/* cá hiếm của hồ câu chung nằm ở ô lọc riêng, loc = 'ho' */
+const HO = CaHo.LOAI, coHo = () => HO.filter(l => CaHo.co[l]).length, theHo = l => { const co = CaHo.co[l], b = document.createElement(co ? 'button' : 'div'); b.className = 'cO bac1' + (co ? '' : ' chua'); b.innerHTML = `<div class="cHinh ${co ? 'ho' : 'an'}"><img src="${CaHo.anh(l)}" alt=""></div><b>${co ? Dich(CaHo.CON[l].ten).replace(/^Cá /, '').replace(/^./, x => x.toUpperCase()) : '?'}</b>${sao(1)}`; if (co) b.onclick = () => { Am.keu('nhat'); xemHo(l); }; return b; };
+function cauLoc() { if (loc === 'ho') return coHo() < HO.length ? Dich`Cá hiếm ở hồ câu chung: đã kéo được ${coHo()}/${HO.length}.` : Dich('Bạn đã kéo được đủ cá hiếm ở hồ câu chung!'); const ds = loc ? [loc] : LOAI, co = ds.reduce((t, l) => t + soRa(l), loc ? 0 : coHo()), het = ds.reduce((t, l) => t + moiLoai(l).length, loc ? 0 : HO.length), t = loc ? ten(loc) : Dich('Tất cả'); return co < het ? Dich`${t}: đã ra ${co}/${het}, còn ${het - co} loại chưa xuất hiện.` : Dich`${t}: đã ra đủ ${het} loại!`; }
 function veLoc() {
   const o = $('cLoc'), cu = o.scrollLeft; o.hidden = the !== 'tu'; if (o.hidden) return;
-  o.innerHTML = `<button data-l=""><b>${Dich('Tất cả')}</b></button>` + LOAI.map(l => `<button data-l="${l}" aria-label="${ten(l)}"><img src="hinh/the/${l}.webp" alt=""><b>${soRa(l)}/${moiLoai(l).length}</b></button>`).join('');
+  o.innerHTML = `<button data-l=""><b>${Dich('Tất cả')}</b></button>` + `<button data-l="ho" class="loHo" aria-label="${Dich('Cá hiếm hồ câu')}"><img src="${CaHo.anh('ho')}" alt=""><b>${coHo()}/${HO.length}</b></button>` + LOAI.map(l => `<button data-l="${l}" aria-label="${ten(l)}"><img src="hinh/the/${l}.webp" alt=""><b>${soRa(l)}/${moiLoai(l).length}</b></button>`).join('');
   for (const b of o.children) { b.classList.toggle('co', b.dataset.l === loc); b.onclick = () => { Am.keu('nhat'); loc = b.dataset.l; dung(); }; } o.scrollLeft = cu; const lo = () => { o.classList.toggle('conTrai', o.scrollLeft > 4); o.classList.toggle('conPhai', o.scrollLeft < o.scrollWidth - o.clientWidth - 4); }; o.onscroll = lo; requestAnimationFrame(lo);   // còn loài khuất bên nào thì mép bên đó mờ dần
 }
 function dung(giu) {
@@ -61,8 +63,9 @@ function dung(giu) {
   for (const [i, t] of [['cMua', 'mua'], ['cTu', 'tu']]) $(i).className = the === t ? 'co' : ''; $('cMua').textContent = conTang() ? Dich`Tặng bạn ${conTang()} bịch` : Dich`Mua đồ: ${K.VND(GIA)}`; $('cTu').textContent = Dich`Bộ sưu tập: ${soThe()}`; $('cLe').hidden = the !== 'mua'; veLe(); veLoc(); const o = $('cDs'); o.textContent = ''; o.className = the; o.scrollTop = 0; const lat = () => { const m = the === 'mua'; o.classList.toggle('daCuon', !m && o.scrollTop > 4); $('cTrai').hidden = !m || o.scrollLeft < 8; $('cPhai').hidden = !m || o.scrollLeft > o.scrollWidth - o.clientWidth - 8; }; o.onscroll = lat; requestAnimationFrame(() => { o.scrollLeft = cu; lat(); });
   if (the === 'mua') for (const l of LOAI) { const b = document.createElement('button'), co = K.vi >= gia(); b.className = 'cTreo' + (co ? '' : ' kho'); b.dataset.ma = l; b.innerHTML = `<span><img src="hinh/tui_nuoc.webp" alt=""><img class="con" src="${`hinh/the/${l}.webp`}" alt=""></span><b>${gon(l)}</b>`; b.onclick = () => mua(l, b); o.append(b); }
   else if (!soThe() && !loc) o.innerHTML = '<p>' + Dich('Bộ sưu tập còn trống. Qua thẻ Mua đồ, chọn loài mình thích trên tường nhé!') + '</p>';
-  else [...ca, ...LOAI.flatMap(l => HX.map(k => daRa(l, k)).filter(Boolean))].filter(c => !loc || c.l === loc).sort((a, b) => bacCua(a) - bacCua(b) || (b.id || 0) - (a.id || 0)).forEach(c => { const b = document.createElement('button'), n = bacCua(c); b.className = 'cO bac' + n; b.innerHTML = (laThich(c) ? '<img class="cTim" src="hinh/i_tim.webp" alt="">' : '') + khung(c) + `<b>${tenThe(c).replace(/^Cá /, '').replace(/^./, x => x.toUpperCase())}</b>${sao(n)}`; b.onclick = () => { Am.keu('nhat'); xem(c); }; o.append(b); });
-  if (the === 'tu' && loc) for (const k of moiLoai(loc)) if (!(laHx(k) && daRa(loc, k)) && !ca.some(c => c.l === loc && c.k === k)) { const c = daRa(loc, k), b = document.createElement('div'), n = bacCua({ l: loc, k }); b.className = 'cO ' + (c ? 'tra' : 'chua') + ' bac' + n; b.innerHTML = (c ? khung(c) : `<div class="cHinh an">${xam(loc)}</div>`) + `<b>${c ? Dich('Đã trả lại') : '?'}${laHx(k) ? `<small>${Dich('Hên Xui')}</small>` : ''}</b>${sao(n)}`; o.append(b); }   // loại chưa ra thì bóng xám, ra rồi mà trả lại thì hình mờ
+  else { if (!loc || loc === 'ho') for (const l of HO) if (loc || CaHo.co[l]) o.append(theHo(l));
+  [...ca, ...LOAI.flatMap(l => HX.map(k => daRa(l, k)).filter(Boolean))].filter(c => !loc || c.l === loc).sort((a, b) => bacCua(a) - bacCua(b) || (b.id || 0) - (a.id || 0)).forEach(c => { const b = document.createElement('button'), n = bacCua(c); b.className = 'cO bac' + n; b.innerHTML = (laThich(c) ? '<img class="cTim" src="hinh/i_tim.webp" alt="">' : '') + khung(c) + `<b>${tenThe(c).replace(/^Cá /, '').replace(/^./, x => x.toUpperCase())}</b>${sao(n)}`; b.onclick = () => { Am.keu('nhat'); xem(c); }; o.append(b); }); }
+  if (the === 'tu' && loc && loc !== 'ho') for (const k of moiLoai(loc)) if (!(laHx(k) && daRa(loc, k)) && !ca.some(c => c.l === loc && c.k === k)) { const c = daRa(loc, k), b = document.createElement('div'), n = bacCua({ l: loc, k }); b.className = 'cO ' + (c ? 'tra' : 'chua') + ' bac' + n; b.innerHTML = (c ? khung(c) : `<div class="cHinh an">${xam(loc)}</div>`) + `<b>${c ? Dich('Đã trả lại') : '?'}${laHx(k) ? `<small>${Dich('Hên Xui')}</small>` : ''}</b>${sao(n)}`; o.append(b); }   // loại chưa ra thì bóng xám, ra rồi mà trả lại thì hình mờ
   chayHu(); chayHx(); dauTang();
 }
 let hBao = 0; function bao(t) { const n = $('cBao'); n.textContent = t; n.hidden = false; Am.keu('thoi'); clearTimeout(hBao); hBao = setTimeout(() => { n.hidden = true; }, 2600 + Math.max(0, t.length - 50) * 60); }
@@ -94,12 +97,17 @@ function xemHx(c) {
   o.innerHTML = `<div class="cThe"><button class="cDong" aria-label="${Dich('Đóng')}">×</button>${nutThich(c)}<div class="cTia">${khung(c)}</div><div class="cBac"><b>${Dich('Bậc')} ${n}</b>${sao(n)}</div><h2>${tenThe(c)}</h2><p>${con ? Dich`Cá hiếm Hên Xui, trong ao đang có ${con} con` : Dich('Cá hiếm Hên Xui, bạn đã từng gặp')}</p><div class="cNut"><button class="cGiu">${Dich('Đóng')}</button></div></div>`;
   const dongLai = () => { Am.keu('nhat'); o.hidden = true; dung(1); }; o.querySelector('.cGiu').onclick = o.querySelector('.cDong').onclick = dongLai; o.onclick = e => { if (e.target === o) dongLai(); }; ganThich(o, c); chayHx();
 }
+function xemHo(l) {
+  const o = $('cBang'), c = CaHo.CON[l]; o.hidden = false; o.className = 'bac1';
+  o.innerHTML = `<div class="cThe"><button class="cDong" aria-label="${Dich('Đóng')}">×</button><div class="cTia"><div class="cHinh ho"><img src="${CaHo.anh(l)}" alt=""></div></div><h2>${Dich(c.ten)}</h2><p>${Dich(c.chuyen)}</p><p>${Dich`Bạn đã cùng cả hồ kéo được ${CaHo.co[l]} lần`}</p><div class="cNut"><button class="cGiu">${Dich('Đóng')}</button></div></div>`;
+  const dongLai = () => { Am.keu('nhat'); o.hidden = true; dung(1); }; o.querySelector('.cGiu').onclick = o.querySelector('.cDong').onclick = dongLai; o.onclick = e => { if (e.target === o) dongLai(); };
+}
 function xem(c, moiMua) {
   if (laHx(c.k)) return xemHx(c);
   const o = $('cBang'), n = bacCua(c); o.hidden = false; o.className = 'bac' + n + (moiMua ? ' moi' : ''); o.innerHTML = `<div class="cThe"><button class="cDong" aria-label="${Dich('Đóng')}">×</button>${nutThich(c)}<div class="cTia">${khung(c)}</div><div class="cBac"><b>${Dich('Bậc')} ${n}</b>${sao(n)}</div><h2>${tenDu(c)}</h2><p>${tenMau(c)}</p><div class="cNut"><button class="cTra"${c.tang ? ' hidden' : ''}>${Dich`Trả lại, nhận ${K.VND(TRA)}`}</button><button class="cGiu">${Dich('Giữ lại')}</button></div></div>`;
   const dongLai = () => { o.hidden = true; dung(); if (moiMua && !K.luu.doc('nhacDo', 0)) { K.luu.ghi('nhacDo', 1); bao(Dich('Chạm vào cá trong Ao Nhà Mình để thay đồ. Vào màn chơi, cá hiếm cũng có khi mặc bộ này.')); } }, t = o.querySelector('.cTra'); o.querySelector('.cGiu').onclick = o.querySelector('.cDong').onclick = () => { Am.keu('nhat'); dongLai(); }; o.onclick = e => { if (e.target === o && !moiMua) dongLai(); };
   let chac = 0; t.onclick = () => { if (c.tang) return; if (!chac) { chac = 1; t.classList.add('chac'); t.textContent = Dich('Chạm lần nữa để trả'); Am.keu('nhat'); return; } const i = ca.findIndex(x => x.id === c.id); if (i < 0) return; ca.splice(i, 1); luuCa(); K.vi += TRA; Am.keu('mua'); dongLai(); bao(Dich`Đã trả lại, bạn nhận ${K.VND(TRA)}.`); };
-  ganThich(o, c); if (c.tang) o.querySelector('p').textContent += Dich(', quà tặng'); if (dangMac(c)) o.querySelector('p').textContent += Dich(', đang mặc');
+  ganThich(o, c); if (c.tang) o.querySelector('p').textContent += c.tang === 2 ? Dich(', câu được ở hồ câu chung') : Dich(', quà tặng'); if (dangMac(c)) o.querySelector('p').textContent += Dich(', đang mặc');
   chayHu();
 }
 function xemBac(n) {
@@ -195,12 +203,13 @@ function veDo() {
 }
 $('dDong').onclick = () => { Am.keu('nhat'); $('dMac').hidden = true; }; $('dMac').onclick = e => { if (e.target === $('dMac')) $('dDong').onclick(); }; $('dTiem').onclick = () => { $('dMac').hidden = true; K.moTiem(); $('tCa').onclick(); };
 /* mở thẳng bộ sưu tập từ Ao Nhà Mình; bấm dấu x là về lại ao */
-function moTu() { K.moTiem(); $('tCa').onclick(); the = 'tu'; dung(); }
+function moTu(l = '') { K.moTiem(); $('tCa').onclick(); the = 'tu'; loc = l; dung(); }
 /* mã đổi máy: gói bộ sưu tập, và đọc lại từ máy kia; món lạ thì bỏ qua */
-const goi = () => ca.length || daTang || Object.keys(gap).length ? { c: ca.map(c => [c.l, c.b, c.k, c.id, c.cho || 0, c.tang || 0]), g: gap, t: daTang, u: Object.fromEntries(LOAI.map(l => [l, thichCua(l)]).filter(x => x[1])) } : undefined;
+const goi = () => ca.length || daTang || Object.keys(gap).length || coHo() ? { c: ca.map(c => [c.l, c.b, c.k, c.id, c.cho || 0, c.tang || 0]), g: gap, t: daTang, h: coHo() ? CaHo.co : undefined, u: Object.fromEntries(LOAI.map(l => [l, thichCua(l)]).filter(x => x[1])) } : undefined;
 function doc(o) {
-  const r = { ca: [], gap: {}, tang: 0, thich: {} }, co = new Set(); if (!o || typeof o !== 'object') return r; r.tang = Math.max(0, Math.min(TANG, o.t | 0));
-  for (const x of [].concat(o.c || [])) { if (!Array.isArray(x)) continue; const c = { l: x[0], b: x[1], k: x[2], id: x[3] }; if (!dung_(c) || !Number.isSafeInteger(c.id) || co.has(c.id)) continue; co.add(c.id); if (typeof x[4] === 'string') c.cho = x[4]; if (x[5]) c.tang = 1; r.ca.push(c); }
+  const r = { ca: [], gap: {}, tang: 0, thich: {}, ho: {} }, co = new Set(); if (!o || typeof o !== 'object') return r; r.tang = Math.max(0, Math.min(TANG, o.t | 0)); r.ho = CaHo.sach(o.h);
+  for (const x of [].concat(o.c || [])) { if (!Array.isArray(x)) continue; const c = { l: x[0], b: x[1], k: x[2], id: x[3] }; if (!dung_(c) || !Number.isSafeInteger(c.id) || co.has(c.id)) continue; co.add(c.id); if (typeof x[4] === 'string') c.cho = x[4]; if (x[5]) c.tang = x[5] === 2 ? 2 : 1;   // 1: tiệm tặng, 2: câu được
+    r.ca.push(c); }
   for (const m in o.g || {}) if (DO.LOAI[m.slice(0, 3)] && laHx(m.slice(4)) ? Number.isInteger(o.g[m]) && o.g[m] >= 0 && o.g[m] < Luat.SO_MAU : dung_({ l: m.slice(0, 3), k: m.slice(4), b: o.g[m] })) r.gap[m] = o.g[m];
   for (const l of LOAI) { const t = o.u && typeof o.u === 'object' && Object.hasOwn(o.u, l) && o.u[l]; if (t && typeof t.k === 'string' && conThich(t, l, r.ca, r.gap)) r.thich[l] = laHx(t.k) ? { k: t.k, m: r.gap[l + '_' + t.k] } : { k: t.k, b: t.b }; } return r;
 }

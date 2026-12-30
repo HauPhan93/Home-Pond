@@ -425,10 +425,13 @@ addEventListener('resize', co); addEventListener('orientationchange', () => setT
 function veNha() { window.Choi.roiMan(); if (window.Nuoi && Nuoi.mo) return Nuoi.dong(); for (const m of ['tiem', 'phu', 'nang', 'dsMan', 'chon']) $(m).hidden = true; song = xemSong = 0; khung.classList.remove('song'); Ve.xoaHet(); $('mo').hidden = false; sangHai(); }
 const vaoAo = () => { $('mo').hidden = true; if (moVanCu()) return; if (songMo() && sl.bao && moVanCu('vanSong')) return; moChon(); };
 const sangHai = () => { buocHai = true; hienDau(); };
-$('nChoi').onclick = () => { Am.mo(); Am.keu('nhat'); if (!ten_ && !luu.doc('daHoi', 0)) hoiTen(sangHai); else sangHai(); };   // chưa đặt tên thì hỏi một lần
+$('nChoi').onclick = () => { Am.mo(); Am.keu('nhat'); const tiep = () => window.CaiDat && CaiDat.hoiNv ? CaiDat.hoiNv(sangHai) : sangHai(); if (!ten_ && !luu.doc('daHoi', 0)) hoiTen(tiep); else tiep(); };   // chưa đặt tên, chưa chọn nhân vật thì hỏi một lần
 $('nTen').onclick = () => hoiTen(); $('nGiu').onclick = () => { Am.keu('nhat'); vaoAo(); };
+/* câu cá chung là một trang riêng (thư mục cau), lối vào ở giocau.js. Câu xong về lại màn đầu, hoặc mở thẳng bộ sưu tập */
+const tuCau = () => { let v = ''; try { v = sessionStorage.getItem('aonha.tuCau') || ''; sessionStorage.removeItem('aonha.tuCau'); } catch (e) {} if (v) { sangHai(); if (v === 'tu' || v === 'ho') TiemCa.moTu(v === 'ho' ? 'ho' : ''); } };
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });      // bấm nút lùi về thì tải lại, để thấy bộ đồ vừa câu được
 hienTen(); if (aoNay !== 'b01') Ve.datAo(aoNay); 
-Ve.nap(() => { $('nChoi').disabled = false; $('nChoi').firstChild.textContent = choiCu ? Dich('Chơi tiếp') : Dich('Thả cá'); sanSang = true; hienDau(); requestAnimationFrame(lap); }, p => { $('nChoi').firstChild.textContent = Dich('Đào ao ') + Math.round(p * 100) + '%'; });
+Ve.nap(() => { $('nChoi').disabled = false; $('nChoi').firstChild.textContent = choiCu ? Dich('Chơi tiếp') : Dich('Thả cá'); sanSang = true; hienDau(); tuCau(); requestAnimationFrame(lap); }, p => { $('nChoi').firstChild.textContent = Dich('Đào ao ') + Math.round(p * 100) + '%'; });
 /* tải ngầm bản đồ Tiệm ao và những hình chưa lưu: chỉ lúc không ở trong màn chơi, vào màn thì ngưng cho máy rảnh tay */
 let tho = null, dangTai = false, banDo = 0; try { if (/^https?:$/.test(location.protocol)) { navigator.serviceWorker.register('sw.js').catch(() => {}); navigator.serviceWorker.ready.then(r => { tho = r; }); } } catch (e) {}
 setInterval(() => { if (!sanSang) return; const ranh = !g || nghi; if (ranh && !banDo) { banDo = new Image(); banDo.src = 'hinh/td1.webp'; } if (tho && tho.active && ranh !== dangTai) { dangTai = ranh; tho.active.postMessage(ranh ? 'luuHet' : 'dung'); } }, 3000);

@@ -148,3 +148,5 @@
 .cThich{position:absolute;left:calc(var(--u)*4);top:calc(var(--u)*4);z-index:1;padding:calc(var(--u)*10);background:none;border:0}.cThich img{display:block;width:calc(var(--u)*92);height:calc(var(--u)*92);object-fit:contain;filter:grayscale(1) brightness(1.5);opacity:.75;transition:transform .2s cubic-bezier(.2,1.8,.5,1)}.cThich.co img{filter:drop-shadow(0 0 calc(var(--u)*2) #fff4d8) drop-shadow(0 0 calc(var(--u)*2) #fff4d8) drop-shadow(0 0 calc(var(--u)*2) #fff4d8);opacity:1;transform:scale(1.1)}
 .cO .cTim{position:absolute;left:calc(var(--u)*4);top:calc(var(--u)*6);width:calc(var(--u)*30);height:calc(var(--u)*30);object-fit:contain;z-index:1}
 .cO:has(>.cTim)>.cHinh{translate:calc(var(--u)*5) calc(var(--u)*6);scale:.92}
+/* cá hiếm của hồ câu chung: hình dài, vừa khít ô */
+.cHinh.ho:not(.an)>*{left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none;object-fit:contain}.cO .cHinh.ho:not(.an)>*{width:80%!important}.cO.chua .an>img[src*=cau]{left:4%;width:78%}#cLoc .loHo img{object-fit:contain}

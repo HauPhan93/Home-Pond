@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>Máy chơi thử buổi câu chung</title><script src="../cau/js/luatcau.js"></script><script>
+/* chạy nhiều buổi bằng tay chơi giả lập. so: số người, kheo: [thấp, cao], loai: 'choi' | 'deu' | 'im', con: giây */
+function chayBuoi({ so = 12, kheo = [.15, 1], loai = 'choi', con = 900, dt = .05 } = {}) {
+  const L = LuatCau, b = L.taoBuoi({ con }), may = [], lo = new Set(), di = new Map(); let hiemToi = 0, loi = [], trung = 0, nhay = 0; const hi = { duoc: {}, thoat: {} }, bo = new Map(), moi = [];
+  for (let i = 1; i <= so; i++) { L.vao(b, i, 'M' + i, i % 12); may.push(L.taoMay(Math.random, i, so === 1 ? kheo[1] : kheo[0] + (kheo[1] - kheo[0]) * (i - 1) / (so - 1), loai)); moi.push([]); }
+  const bay = new Map();
+  while (b.pha !== 'xong') { for (const m of may) L.buocMay(b, m, dt); L.buoc(b, dt);
+    for (const e of b.tin.splice(0)) { if (e.k === 'hiemToi') hiemToi++; if (e.k === 'chungDuoc') { hi.duoc[e.l] = (hi.duoc[e.l] || 0) + 1; for (const i of e.ids) moi[i - 1].push(e.l); } if (e.k === 'chungThoat') hi.thoat[e.l] = (hi.thoat[e.l] || 0) + 1; if (e.k === 'duoc') { may[e.id - 1].dem.ca = (may[e.id - 1].dem.ca || 0) + 1; if (e.d[1]) moi[e.id - 1].push(e.d.join()); } if (e.k === 'tu' || e.k === 'can') bay.delete(e.c ? e.c[0] : e.ca); }
+    if (b.pha !== 'xong' && b.ca.size !== L.SO_CA) loi.push('số cá ' + b.ca.size);
+    const co = new Set(); for (const c of b.ca.values()) { if (c.k) { const m = c.l + c.k; if (co.has(m)) trung++; co.add(m); } const q = L.viTri(c, b.t), t = bay.get(c.id); if (t && !c.o && Math.abs(q.x - t[0]) > .05 && Math.abs(t[0] - .5) < .6) nhay++; bay.set(c.id, [q.x, q.y]); if (!Number.isFinite(q.x + q.y)) loi.push('NaN'); }
+  }
+  const tong = {}; for (const m of may) for (const k in m.dem) tong[k] = (tong[k] || 0) + m.dem[k];
+  return { may, moi, tong, hiemToi, hi, loi: [...new Set(loi)], trung, nhay, daRa: b.daRa.size };
+}
+function gom(o, n = 6) { const r = Array.from({ length: n }, () => chayBuoi(o)), tb = f => Math.round(r.reduce((s, x) => s + f(x), 0) / n * 10) / 10, so = r[0].may.length, boCua = i => tb(x => new Set(x.moi[i].filter(k => k[0] === 'C')).size), hiemCua = i => tb(x => new Set(x.moi[i].filter(k => k[0] !== 'C')).size), cong = k => r.reduce((o, x) => { for (const l in x.hi[k]) o[l] = (o[l] || 0) + x.hi[k][l]; return o; }, {}); const t = {}; for (const x of r) for (const k in x.tong) t[k] = (t[k] || 0) + x.tong[k];
+  const kho = {}; for (let k = 1; k <= 7; k++) { const d = t['duoc' + k] || 0, h = (t['dut' + k] || 0) + (t['song' + k] || 0); kho[k] = `${(d / n / so).toFixed(1)} con/người, kéo được ${d + h ? Math.round(d / (d + h) * 100) : 0}%`; }
+  return { nguoi: so, tha: tb(x => x.tong.tha / so), ca: tb(x => (x.tong.ca || 0) / so), kho, boMoi: { vung: boCua(0), giua: boCua(so >> 1), gioi: boCua(so - 1) }, loaiHiem: { vung: hiemCua(0), gioi: hiemCua(so - 1) }, hiemToi: tb(x => x.hiemToi), hiemDuoc: cong('duoc'), hiemThoat: cong('thoat'), loi: r.flatMap(x => x.loi), trung: tb(x => x.trung), nhay: tb(x => x.nhay), boRa: tb(x => x.daRa) }; }
+</script>
