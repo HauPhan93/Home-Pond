@@ -23,7 +23,7 @@ const CA = {
   C06: { ten: 'Cá chép đỏ',    gia: 160, tang: [390, 620], co: [88, 120, 176], v: 74, tien: 'f09', nhip: 17, sp: 'Nhả xu vàng' },
   C32: { ten: 'Cá hường',      gia: 180, tang: [390, 660], co: [84, 116, 172], v: 62, tien: 'f09', nhip: 15.4, sau: 4, loc: .04, sp: 'Nhả xu vàng, ăn rêu cho sạch nước' },
   C18: { ten: 'Cá sặc gấm',    gia: 210, tang: [400, 640], co: [84, 114, 172], v: 68, tien: 'f09', nhip: 13.5, sau: 6, sp: 'Nhả xu vàng nhanh hơn cá chép đỏ' },
-  C33: { ten: 'Cá bống cát sông Trà', gon: 'Cá bống cát', gia: 235, tang: [680, 780], co: [84, 112, 168], v: 48, tien: 'f09', nhip: 12.2, sau: 7, sp: 'Nhả xu vàng, nằm sát đáy cát' },
+  C36: { ten: 'Cá heo nước ngọt', gia: 235, tang: [600, 770], co: [88, 122, 184], v: 68, tien: 'f09', nhip: 12.2, sau: 7, sp: 'Nhả xu vàng, bơi gần đáy' },
   C02: { ten: 'Cá mè',         gia: 260, tang: [365, 480], co: [86, 118, 168], v: 82, tien: 'f04', nhip: 25, loc: .06, sp: 'Nhả ngọc trắng, lọc nước' },
   C34: { ten: 'Cá ong căng',   gia: 290, tang: [440, 700], co: [86, 116, 172], v: 82, tien: 'f04', nhip: 23.4, sau: 10, sp: 'Nhả ngọc trắng, bơi rất lẹ' },
   C10: { ten: 'Cá thát lát',   gia: 320, tang: [470, 720], co: [88, 120, 178], v: 76, tien: 'f04', nhip: 22, sau: 9, sp: 'Nhả ngọc trắng nhanh hơn cá mè' },
@@ -32,7 +32,7 @@ const CA = {
   C35: { ten: 'Cá nâu',        gia: 435, tang: [440, 700], co: [88, 120, 180], v: 58, tien: 'f05', nhip: 25.6, sau: 13, sp: 'Nhả ngọc xanh, thân tròn đốm bi ve' },
   C24: { ten: 'Cá tai tượng',  gia: 460, tang: [430, 690], co: [90, 126, 194], v: 50, tien: 'f05', nhip: 24.5, sau: 15, sp: 'Nhả ngọc xanh nhanh hơn cá chép' },
   C03: { ten: 'Cá trắm',       gia: 520, tang: [420, 720], co: [92, 130, 200], v: 52, tien: 'f06', nhip: 31, sp: 'Nhả ngọc đỏ' },
-  C36: { ten: 'Cá heo nước ngọt', gia: 585, tang: [600, 770], co: [88, 122, 184], v: 68, tien: 'f06', nhip: 28.2, sau: 16, sp: 'Nhả ngọc đỏ, bơi gần đáy' },
+  C33: { ten: 'Cá bống cát sông Trà', gon: 'Cá bống cát', gia: 585, tang: [680, 780], co: [84, 112, 168], v: 48, tien: 'f06', nhip: 28.2, sau: 16, sp: 'Nhả ngọc đỏ, nằm sát đáy cát' },
   C21: { ten: 'Cá hô',         gia: 650, tang: [500, 740], co: [98, 140, 214], v: 46, tien: 'f06', nhip: 26, sau: 18, sp: 'Nhả ngọc đỏ nhanh hơn cá trắm, to nhất ao' },
   C15: { ten: 'Cá bống tượng', gia: 800, tang: [540, 760], co: [92, 130, 196], v: 60, tien: 'f14', san: 1, sp: 'Lớn lên ăn cá nhỏ, đẻ vàng thỏi' },
   // không bán: cá vàng nuôi đủ lâu thì tự hoá thành. Tính sao và nhiệm vụ như cá vàng
@@ -170,7 +170,7 @@ const anToiDa = g => 2 + Math.round(bac(g)) + Math.floor(g.man / 5);   // mỗi 
 const CUU = 8;   // giây còn cứu được cá đã bị bắt
 const CONG = 112;   // cống nằm góc trái dưới, bên phải để dành cho cột nút
 /* chấm sao cuối màn: đuổi đủ quái, còn đủ tiền, cân cá đủ ký; đạt mỗi thứ một sao, qua màn thì ít nhất một sao */
-const CAN = { C00: 1, C05: 1.5, C19: 2, C06: 3, C18: 3.5, C02: 4, C10: 4.5, C01: 5, C17: 5.5, C24: 6, C15: 6, C09: 6, C03: 8, C21: 9, C31: 1.5, C32: 3, C33: 3.5, C34: 4, C35: 6, C36: 8 }, KY_CO = [.1, .4, 1];   // cân nặng lúc lớn (ký); cá bột, cá giống nhẹ hơn. Sáu loài C31 tới C36 tính ký theo giá bán trong màn, để ván nào bốc trúng loài nào thì sao cân cá vẫn khó như nhau
+const CAN = { C00: 1, C05: 1.5, C19: 2, C06: 3, C18: 3.5, C02: 4, C10: 4.5, C01: 5, C17: 5.5, C24: 6, C15: 6, C09: 6, C03: 8, C21: 9, C31: 1.5, C32: 3, C33: 8, C34: 4, C35: 6, C36: 3.5 }, KY_CO = [.1, .4, 1];   // cân nặng lúc lớn (ký); cá bột, cá giống nhẹ hơn. Sáu loài C31 tới C36 tính ký theo giá bán trong màn, để ván nào bốc trúng loài nào thì sao cân cá vẫn khó như nhau
 // mỗi màn: tiền còn lại, số ký cá, phần quái phải đuổi được. Chọn theo kết quả máy chơi thử, cỡ người chơi khá đạt được.
 // Số ký bằng khoảng ba phần tư số ký mà máy chơi mức trung bình ('vua') nuôi được trong thời gian của màn, để còn dư mà bán. Từ màn 10 số ký gấp 1,7 mốc đó,
 // riêng màn 12, 16, 17, 18, 19 giữ đúng mốc đó để ao còn chỗ thả cá bé cho cá bống tượng ăn (chủ dự án chốt 29/12/2026; ngày 28/12 từng gấp đôi hết). Tiền từ màn 13 đã bớt 10% (29/12/2026)

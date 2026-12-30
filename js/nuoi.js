@@ -4,7 +4,7 @@
 const L = window.Luat, N = Dich.duLieu(window.LuatNuoi), K = window.Choi, $ = i => document.getElementById(i), VND = K.VND, R = Math.random;
 let n = N.moGoi(K.luu.doc('nuoi', null), Date.now()) || N.tao(Date.now()), g = null, mo = false, xem = new Map(), di = [], chon = 0, hoan = null, henNoi = 0, nhip = 0, daLuu = 0, khoa = false;
 const ts = l => N.CA[l].ten ? N.CA[l] : L.CA[l], ten = l => ts(l).ten, ao = () => K.aoNay, dan = () => N.dan(n, ao()), key = () => N.ngayKey(Date.now()), so = v => v.toLocaleString(Dich.vung);
-const gon = l => { const t = ten(l).replace(/^Cá /, ''); return t[0].toUpperCase() + t.slice(1); };
+const gon = l => { const t = (ts(l).gon || ten(l)).replace(/^Cá /, ''); return t[0].toUpperCase() + t.slice(1); };
 const luuLai = () => { if (!khoa) K.luu.ghi('nuoi', N.dongGoi(n)); daLuu = 0; };
 const TO9 = [88, 122, 200];                              // cá chép rồng nuôi từ nhỏ nên có cỡ riêng cho lúc bé
 

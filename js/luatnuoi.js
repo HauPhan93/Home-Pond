@@ -28,16 +28,18 @@ const CA = {
   C30: { von: 57000, ngay: 5,   ky: 3.5, lech: .15, gia: 32450, rieng: 'Áo long bào', ten: 'Cá anh vũ', tang: [520, 760], co: [88, 120, 182], v: 62 },
   C31: { von: 15000, ngay: 1.5, ky: 1,   lech: .1,  gia: 30450, rieng: 'Cánh bướm' },
   C32: { von: 20500, ngay: 2,   ky: 2.5, lech: .15, gia: 16500, rieng: 'Vảy trái tim' },
-  C33: { von: 26000, ngay: 2.5, ky: 1,   lech: .15, gia: 52350, rieng: 'Cát vàng' },
+  C33: { von: 50500, ngay: 4.5, ky: 1,   lech: .15, gia: 100600, rieng: 'Cát vàng' },
   C34: { von: 26000, ngay: 2.5, ky: 2,   lech: .15, gia: 26200, rieng: 'Sọc hổ vàng' },
   C35: { von: 44000, ngay: 4,   ky: 2.5, lech: .2,  gia: 35150, rieng: 'Đốm bi ve' },
-  C36: { von: 50500, ngay: 4.5, ky: 2,   lech: .15, gia: 50300, rieng: 'Đuôi lửa ngọc' },
+  C36: { von: 26000, ngay: 2.5, ky: 2,   lech: .15, gia: 26200, rieng: 'Đuôi lửa ngọc' },
 };
 const LOAI = Object.keys(CA);
 /* giá một con lớn đủ = 20.000 x số ngày / (1 - .15 x (số ngày - 1) / 5), tiền cá con bằng nửa: loài 6 ngày hơn 6 lứa cá vàng đúng 15%. Thêm loài mới thì tính theo đó.
    Cá mua trước DOI_GIA vẫn bán theo giá cũ nếu giá cũ cao hơn */
 const DOI_GIA = Date.UTC(2026, 11, 30, 5, 5), GIA_CU = { C00: 16000, C05: 15500, C19: 13500, C02: 8500, C06: 13000, C18: 13500, C01: 11000, C10: 12500, C17: 13500, C03: 10500, C24: 16500, C21: 13000, C15: 25500, C09: 27000, C25: 26500, C26: 15000, C27: 47000, C28: 35000, C29: 19500, C30: 35500 };
-const giaCua = f => f.s < DOI_GIA ? Math.max(CA[f.l].gia, GIA_CU[f.l] || 0) : CA[f.l].gia;
+/* cá heo nước ngọt mua lúc còn giá 50.500 thì vẫn bán được giá lúc đó */
+const DOI_HEO = Date.UTC(2026, 11, 30, 7, 3), HEO_CU = 50300;
+const giaCua = f => f.l === 'C36' && f.s < DOI_HEO ? HEO_CU : f.s < DOI_GIA ? Math.max(CA[f.l].gia, GIA_CU[f.l] || 0) : CA[f.l].gia;
 // cá hiếm (tỉ lệ ở bocHiem trong luat.js): giá gấp mấy, ký gấp mấy; RIENG là dạng quý riêng của từng loài, khó gặp nhất. Số thứ tự được lưu trong máy người chơi, đừng đổi
 const HIEM = [null, { ten: 'Màu lạ', gia: 2, ky: 1 }, { ten: 'Vây đẹp', gia: 2, ky: 1 }, { ten: 'Đuôi to', gia: 2, ky: 1 }, { ten: 'Khổng lồ', gia: 1, ky: 1.3 }, { ten: 'Cá mẹ', gia: 1, ky: 1 }, { ten: '', gia: 5, ky: 1 }], ME = 5, RIENG = 6;
 const MAX_KY = 1.5;                                      // hên cỡ nào cũng không quá bấy nhiêu lần ký chuẩn
