@@ -262,6 +262,23 @@ ao.addEventListener('pointerdown', e => {
 });
 ao.addEventListener('pointermove', e => { if (!nghi && g && keo[e.pointerId]) { const [x, y] = diem(e), k = keo[e.pointerId]; if (g.song) SG.vuot(g, k[0], k[1], x, y); k[0] = x; k[1] = y; L.nhat(g, x, y, Math.max(70, 32 / s)); } });
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => delete keo[e.pointerId]);
+/* kéo tay mọi danh sách dài: dòng 'touchmove' ở dưới chặn vuốt của trình duyệt nên phải tự cuộn. Tự cuộn cũng đúng cả khi máy cầm dọc, khung xoay ngang */
+let keoDs = null, vuaKeo = false, henDs = 0, dsTruot = null;
+const viTri = (e, d) => d === 'x' ? (xoay ? e.clientY : e.clientX) : (xoay ? -e.clientX : e.clientY);
+function timDs(n) { for (; n && n !== document.body; n = n.parentElement) { if (n === cuon) return null; const c = getComputedStyle(n), du = { x: /auto|scroll/.test(c.overflowX) ? n.scrollWidth - n.clientWidth : 0, y: /auto|scroll/.test(c.overflowY) ? n.scrollHeight - n.clientHeight : 0 }, d = du.x > du.y ? 'x' : 'y'; if (du[d] > 2) return { o: n, d, het: du[d], man: (d === 'x' ? n.clientWidth : n.clientHeight) * .9, nac: c.scrollSnapType !== 'none' }; } return null; }
+function datDs(k, v) { v = Math.max(0, Math.min(k.het, v)); if (k.d === 'x') k.o.scrollLeft = v; else k.o.scrollTop = v; return v; }
+function dungDs() { cancelAnimationFrame(henDs); if (dsTruot) dsTruot.o.style.scrollSnapType = ''; dsTruot = null; }
+function truotDs(k, dich) {
+  dich = Math.max(0, Math.min(k.het, dich));
+  if (k.nac && dich < k.het) { const c = getComputedStyle(k.o), le = parseFloat(k.d === 'x' ? c.scrollPaddingLeft : c.scrollPaddingTop) || 0; let gan = k.het; for (const b of k.o.children) { const v = Math.max(0, (k.d === 'x' ? b.offsetLeft - (b.offsetParent === k.o ? 0 : k.o.offsetLeft) : b.offsetTop - (b.offsetParent === k.o ? 0 : k.o.offsetTop)) - le); if (Math.abs(v - dich) < Math.abs(gan - dich)) gan = v; } dich = Math.min(gan, k.het); }   // dừng ngay đầu hàng, không để thẻ bị cắt ngang
+  dsTruot = k; let cu = performance.now(), v = k.v0; const buoc = t => { v += (dich - v) * (1 - Math.exp(-(t - cu) / 110)); cu = t; if (Math.abs(dich - v) < 1) { datDs(k, dich); dungDs(); return; } datDs(k, v); henDs = requestAnimationFrame(buoc); }; henDs = requestAnimationFrame(buoc);
+}
+document.addEventListener('pointerdown', e => { if (keoDs && !e.isPrimary) return; keoDs = null; vuaKeo = false; dungDs(); if (e.button || !e.target.closest || e.target.closest('textarea,input')) return; const k = timDs(e.target); if (!k) return; const x = viTri(e, k.d); keoDs = Object.assign(k, { id: e.pointerId, x0: x, x, dau: k.d === 'x' ? k.o.scrollLeft : k.o.scrollTop, v: 0, t: e.timeStamp }); }, true);
+document.addEventListener('pointermove', e => { const k = keoDs; if (!k || e.pointerId !== k.id) return; const x = viTri(e, k.d); if (!vuaKeo) { if (Math.abs(x - k.x0) < 9) return; vuaKeo = true; k.x0 = x; if (k.nac) k.o.style.scrollSnapType = 'none'; } const dt = Math.max(1, e.timeStamp - k.t); k.v = k.v * .6 + (k.x - x) / dt * .4; k.x = x; k.t = e.timeStamp; k.v0 = datDs(k, k.dau + k.x0 - x); }, true);
+for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, e => { const k = keoDs; if (!k || e.pointerId !== k.id) return; keoDs = null; if (vuaKeo) truotDs(k, k.v0 + (e.timeStamp - k.t < 90 ? Math.max(-k.man, Math.min(k.man, k.v * 260)) : 0) + (k.nac && k.o.children[0] ? Math.sign(k.v0 - k.dau) * .3 * k.o.children[0][k.d === 'x' ? 'offsetWidth' : 'offsetHeight'] : 0)); }, true);
+document.addEventListener('click', e => { if (vuaKeo && e.detail) { vuaKeo = false; e.stopPropagation(); e.preventDefault(); } }, true);   // vừa kéo xong thì không tính là bấm; detail 0 là bấm bằng bàn phím
+document.addEventListener('dragstart', e => e.preventDefault());
+document.addEventListener('wheel', e => { const k = timDs(e.target); if (!k || k.d !== 'x' || k.nac || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault(); datDs(k, k.o.scrollLeft + e.deltaY); }, { passive: false });
 for (const t of ['gesturestart', 'dblclick', 'contextmenu', 'touchmove']) document.addEventListener(t, e => { if (!e.target.closest || !e.target.closest('textarea,input')) e.preventDefault(); }, { passive: false });
 
 /* ---------- tự lưu ván đang chơi ---------- */

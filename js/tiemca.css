@@ -136,3 +136,7 @@
 /* nút trong thẻ cá: bỏ khung tre, giữ nền. Nền cắt từ chính hình nút cũ */
 #eNut button,#eHoi button{border-image:url(../hinh/nen_rom.webp) 48 fill/calc(var(--u)*24)!important}#eNut #eBan,#eHoi #eGiu{border-image:url(../hinh/nen_xanh.webp) 48 fill/calc(var(--u)*24)!important}#eHoi #eThat{border-image:url(../hinh/nen_do.webp) 48 fill/calc(var(--u)*24)!important}
 #eNut,#eNut:not(:has(#eChuyen[hidden])){gap:calc(var(--u)*12)}#eNut button,#eHoi button{min-height:calc(var(--u)*80)!important}
+/* hàng lọc loài: mép mờ dần là còn loài khuất bên đó, kéo ngang để xem */
+#cLoc{--moT:0px;--moP:0px;cursor:grab;-webkit-mask-image:linear-gradient(to right,transparent,#000 var(--moT),#000 calc(100% - var(--moP)),transparent);mask-image:linear-gradient(to right,transparent,#000 var(--moT),#000 calc(100% - var(--moP)),transparent)}#cLoc.conTrai{--moT:calc(var(--u)*60)}#cLoc.conPhai{--moP:calc(var(--u)*60)}
+#cDs.tu.daCuon{-webkit-mask-image:linear-gradient(transparent calc(var(--u)*10),#000 calc(var(--u)*17),#000 calc(100% - var(--u)*16),transparent);mask-image:linear-gradient(transparent calc(var(--u)*10),#000 calc(var(--u)*17),#000 calc(100% - var(--u)*16),transparent)}
+#cTuong::before,#cTuong::after{pointer-events:none}
