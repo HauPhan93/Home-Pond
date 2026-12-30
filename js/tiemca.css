@@ -126,3 +126,13 @@
 .cO>.cSao{gap:0}.cO>.cSao u{width:calc(var(--u)*15.5);height:calc(var(--u)*15.5)}.be .cO>.cSao u{width:calc(var(--u)*18.5);height:calc(var(--u)*18.5)}
 /* dải nhắc là mảnh giấy cũ, chữ nâu; riêng báo gấp vẫn màu đỏ cho dễ thấy */
 #nhac:not(.gap),#rNhac,#cBao{border:calc(var(--u)*8) solid transparent;border-image:url(../hinh/giay_ten.webp) 48 fill/calc(var(--u)*27);background:none;color:#4a2a12;-webkit-text-stroke:0;text-shadow:none;padding:calc(var(--u)*9) calc(var(--u)*24) calc(var(--u)*11)}
+/* thẻ cá có ba nút: Bán, Chuyển, Thả đi; bảng chọn ao để chuyển cá */
+#eNut:not(:has(#eChuyen[hidden])){gap:calc(var(--u)*6)}#eNut:not(:has(#eChuyen[hidden])) button{flex:1 1 auto;font-size:calc(var(--u)*31);padding-left:0;padding-right:0;min-width:0;white-space:nowrap}#eChuyen[hidden]{display:none}
+#bDs.chuyen .oCa canvas{border-radius:calc(var(--u)*10);margin-bottom:calc(var(--u)*3)}#khung:not(.be) #bDs.chuyen .oCa b{font-size:calc(var(--u)*25)}#bDs.chuyen .oCa b{letter-spacing:-.01em}#khung #bDs.chuyen .oCa b.dai{font-size:calc(var(--u)*21)}#khung.be #bDs.chuyen .oCa b.dai{font-size:calc(var(--u)*27)}
+/* ao đầy: hình nhạt, chữ xám, không chạm được */
+#bDs.chuyen .dayAo canvas{filter:grayscale(1);opacity:.55}#bDs.chuyen .dayAo b,#bDs.chuyen .dayAo u,#bDs.chuyen .dayAo small{color:#a39a88}#bDs.chuyen .dayAo:active{transform:none}
+/* có nút Hoàn tác thì dải nhắc đứng bên phải nó */
+#nuoi:has(#rBang[hidden]):has(#rHoan:not([hidden])) #rNhac{left:calc(var(--l) + var(--u)*430);right:calc(var(--p) + var(--u)*175)}
+/* nút trong thẻ cá: bỏ khung tre, giữ nền. Nền cắt từ chính hình nút cũ */
+#eNut button,#eHoi button{border-image:url(../hinh/nen_rom.webp) 48 fill/calc(var(--u)*24)!important}#eNut #eBan,#eHoi #eGiu{border-image:url(../hinh/nen_xanh.webp) 48 fill/calc(var(--u)*24)!important}#eHoi #eThat{border-image:url(../hinh/nen_do.webp) 48 fill/calc(var(--u)*24)!important}
+#eNut,#eNut:not(:has(#eChuyen[hidden])){gap:calc(var(--u)*12)}#eNut button,#eHoi button{min-height:calc(var(--u)*80)!important}

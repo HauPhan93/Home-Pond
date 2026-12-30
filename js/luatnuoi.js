@@ -82,6 +82,8 @@ function choBan(n, f, ao, now) { const can = conNgay(f, ao, BAN_TU) * NGAY; let 
 
 function mua(n, ao, l, so, r, now) { const ra = []; for (let i = 0; i < so && dan(n, ao).length < SUC; i++) ra.push(themCa(n, ao, l, r, now)); return ra; }
 function layRa(n, ao, ids) { const ds = dan(n, ao), ra = ds.filter(f => ids.includes(f.id)); n.ao[ao] = ds.filter(f => !ids.includes(f.id)); return ra; }   // bán hoặc thả đi
+/* chuyển một con từ ao này sang ao kia; ao kia đầy thì trả về null và cá ở yên chỗ cũ */
+function chuyen(n, tu, toi, id) { if (tu === toi || !VUNG[toi] || dan(n, toi).length >= SUC) return null; const [f] = layRa(n, tu, [id]); if (f) dan(n, toi).push(f); return f || null; }
 const duKy = (n, ao) => dan(n, ao).filter(f => f.lon >= 1 && !f.h);   // nút Bán hết chỉ lấy cá đủ ký, luôn chừa cá hiếm
 
 /* ---------- gói lại để lưu và làm mã sao lưu: mỗi con cá 19 chữ ---------- */
@@ -100,5 +102,5 @@ function moGoi(o, now) {
   return n;
 }
 const tenHiem = f => { const h = lo(f); return !h ? '' : h === RIENG ? CA[f.l].rieng : HIEM[h].ten; };
-root.LuatNuoi = { CA, LOAI, HIEM, ME, RIENG, tenHiem, VUNG, SUC, NO, NGAY, GIO, BAN_TU, LO, HOP, tao, dan, themCa, troi, choAn, quetAo, sach, SO_BAN, conNo, ngayKey, datHang, phanTram, giaKy, ky, lo, giaCa, banDuoc, conNgay, choBan, mua, layRa, duKy, dongGoi, moGoi };
+root.LuatNuoi = { CA, LOAI, HIEM, ME, RIENG, tenHiem, VUNG, SUC, NO, NGAY, GIO, BAN_TU, LO, HOP, tao, dan, themCa, troi, choAn, quetAo, sach, SO_BAN, conNo, ngayKey, datHang, phanTram, giaKy, ky, lo, giaCa, banDuoc, conNgay, choBan, mua, layRa, chuyen, duKy, dongGoi, moGoi };
 })(typeof module !== 'undefined' && module.exports ? module.exports : window);
