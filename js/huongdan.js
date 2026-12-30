@@ -54,7 +54,7 @@ const hinh = m => { const v = VIEN[m]; return v ? `<svg viewBox="${v.slice(0, 4)
 const hoa = s => s[0].toUpperCase() + s.slice(1), dong = (...x) => `<div class="dong">${x.join(' ')}</div>`, lonLen = m => `<div class="dong lonLen">${hinh(m + (m === 'C00' ? '_giong' : '_con'))}<span>${Dich('lớn thành')}</span>${hinh(m + '_lon')}</div>`;
 const KIN = (t, s) => `<s>?</s><h3>${t}</h3><p>${s}</p>`;   // ô bên phải của con chưa gặp
 
-const O_HIEM = { m: 'hiem', ten: Dich('Cá hiếm'), hinh: 'C02_quy', ct: () => hinh('C02_quy') + '<h3>' + Dich('Cá hiếm') + '</h3><p>' + Dich('Loài nào cũng có thể ra cá hiếm, Hên Xui thôi! Lớn lên một cỡ mới lộ ra. Nhả nhiều xu hơn cá thường.') + '</p>' };
+const O_HIEM = { m: 'hiem', ten: Dich('Cá hiếm'), hinh: 'C02_quy', ct: () => hinh('C02_quy') + '<h3>' + Dich('Cá hiếm') + '</h3><p>' + Dich('Con nào có trong bộ sưu tập thì Hên Xui sẽ ra chơi. Lớn lên một cỡ mới lộ ra. Nhả nhiều xu hơn cá thường.') + '</p>' };
 
 /* mỗi trang có lưới: m là mã, ten, hinh, kin (chưa gặp) kèm chữ nhỏ dưới dấu ?, ct dựng ô bên phải */
 function trangCa() {

@@ -206,7 +206,7 @@ function xuLy() {
       case 'san': mot('san', Dich('Cá bống tượng vừa ăn một con cá nhỏ. Chờ chút, nó sẽ đẻ vàng thỏi!'), 5); break;
       case 'ngoc': if (e.ma === 'f14') mot('kc', Dich('Vàng thỏi 300 xu! Chạm nhặt ngay kẻo vỡ.'), 4, 1); break;
       case 'chetDoi': nhac(e.ten + Dich(' chết đói rồi. Thấy số đếm là phải cho ăn ngay nhé.'), 3.5, 1); break;
-      case 'hiem': if (window.TiemCa && !TiemCa.macMan(e.f)) TiemCa.gapHiem(e.ma, e.f.h, e.f.m); mot('hiem', Dich('Cá hiếm! Con này nhả nhiều xu hơn cá thường.'), 5); break;
+      case 'hiem': mot('hiem', Dich('Cá hiếm! Con này nhả nhiều xu hơn cá thường.'), 5); break;
       case 'de': mot('de', Dich('Trứng bám ở cuống sen, nở ra xu đồng. Cá đắt hơn thì ra tiền quý hơn.'), 5); break;
       case 'no': mot('no', Dich('Chạm vào bọt để nhặt xu trước khi bọt vỡ.'), 5); break;
       case 'thoi': mot('thoi', Dich('Thức ăn thừa thối làm nước đục. Thả vừa đủ thôi.'), 5); break;

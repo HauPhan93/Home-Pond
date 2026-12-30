@@ -298,7 +298,7 @@ const bacNuoc = g => g.trong >= 70 ? 3 : g.trong >= 45 ? 2 : g.trong >= 22 ? 1 :
 function themCa(g, loai, doi) {
   const k = CA[loai], f = { id: g.id++, loai, co: 0, lon: 0, doi: doi === undefined ? 45 : doi,
     x: g.song ? NG(g, .3 + .5 * g.r()) : 300 + g.r() * (g.W - 600), y: MAT + 30, vx: 0, vy: 60, huong: g.r() < .5 ? -1 : 1, dx: 0, dy: 0, cho: 0, de: 5, ngoc: k.nhip || 0, so: 0, nhai: 0, lo: 0 };
-  if (g.quaMoi > 8) [f.h, f.m] = bocHiem(loai, g.r);   // ván lưu từ trước thì không có cá hiếm
+  if (g.quaMoi > 8) { [f.h, f.m] = bocHiem(loai, g.r); if (f.h && !root.Luat.coDo(loai)) f.h = f.m = 0; }   // ván lưu từ trước thì không có; loài chưa có con hiếm nào trong bộ sưu tập thì luôn là cá thường
   f.dx = f.x; f.dy = k.tang[0] + 60; f.cho = 1.5; g.ca.push(f); bao(g, 'tha', { x: f.x }); return f;
 }
 /* phải có mấy cá lớn thì loài này mới bán: càng nhiều cá lớn thì càng mở loài đắt hơn */
@@ -539,7 +539,7 @@ function buocCa(g, f, i, dt) {
   if (f.doi <= DOI) f.keu = 0; else if (!f.keu) { f.keu = 1; bao(g, 'doi', { ma: f.loai, san: k.san && f.co === 2 }); }
   if (conSong(f, g) <= 0) { if (SG && SG.cuuSong(g, f)) return; g.ca.splice(i, 1); g.dem.mat++; g.dem.doi++; bao(g, 'chetDoi', { x: f.x, y: f.y, ten: k.ten, ca: f }); return; }
   f.tuoi = (f.tuoi || 0) + dt; if (g.thuoc.tien > 0) f.beo = 1;   // uống Tăng sản lượng thì cá trong ao nặng thêm, giữ tới hết màn, mỗi con một lần
-  if (f.loai === 'C00' && f.co === 2 && f.tuoi >= HOA_RONG) { f.loai = 'C09'; if (f.h === 1 && f.m === TRUNG_MAU.C09) f.m = 0; f.toi = null; f.ngoc = 6; f.lo = 1.4; f.doi = Math.min(f.doi, 40); g.dem.rong = (g.dem.rong || 0) + 1; bao(g, 'hoaRong', { x: f.x, y: f.y }); return; }
+  if (f.loai === 'C00' && f.co === 2 && f.tuoi >= HOA_RONG) { f.loai = 'C09'; if (f.h && !root.Luat.coDo('C09')) f.h = f.m = 0; if (f.h === 1 && f.m === TRUNG_MAU.C09) f.m = 0; f.toi = null; f.ngoc = 6; f.lo = 1.4; f.doi = Math.min(f.doi, 40); g.dem.rong = (g.dem.rong || 0) + 1; bao(g, 'hoaRong', { x: f.x, y: f.y }); return; }
   if (f.co < 2 && f.ngon !== undefined && f.doi <= DOI && (f.lon += CAN_LON[f.co] * dt / (AN.moi[f.ngon].lon * CHIA[f.co])) >= CAN_LON[f.co]) { f.lon = 0; f.co++; f.lo = 1; if (k.san && f.co === 2) f.doi = 62; bao(g, 'lon', { x: f.x, y: f.y, co: f.co, ma: f.loai }); if (f.h && f.co === 1) bao(g, 'hiem', { x: f.x, y: f.y, ma: f.loai, h: f.h, f }); }
   let toc = k.v * (f.benh ? .6 : 1), muc = null;
   // sợ khách
@@ -908,7 +908,8 @@ function moGoi(chu) {
   } catch (e) { return null; }
 }
 const DICH_TEN = {}; for (const m in QUAI) DICH_TEN[m] = QUAI[m].ten;
-root.Luat = { NHO_VAN, bocHiem, SO_MAU, nhayDay, nhayLa, laEch, dungGio, duoiNuoc, troiGio, dangLuot, conThieu, MAN, kepMan, CHUNG, AN, THUOC, giaThuoc, uong, HOA_RONG, LOAI, viec, sucChua, giaChoi, moHop, taoVan, dongGoi, moGoi, dangDanh, SO_DOI, QUAI, daiMan, soLuot, timQuai,  buoc, thaMoi, mua, canMo, gia, moCong, nhat, quet, giucTrung, chamKhach, muc, bacNuoc, soLon, CA, BAN, CHOI, TIA, DICH_TEN, CUU, DOI, HAN, TIEN, conSong, coLon, SAO, CAP, chamSao, MIENG, kyCa, kyDu, GIA_KY, AO, H, MAT, DAY, CO,
+/* coDo: loài này trong bộ sưu tập đã có con hiếm nào chưa, tiemca.js gắn vào. Trong màn chỉ những loài đó mới ra cá hiếm; mở con mới thì chỉ ở Ao Nhà, tiệm và hồ câu chung */
+root.Luat = { coDo: () => false, NHO_VAN, bocHiem, SO_MAU, nhayDay, nhayLa, laEch, dungGio, duoiNuoc, troiGio, dangLuot, conThieu, MAN, kepMan, CHUNG, AN, THUOC, giaThuoc, uong, HOA_RONG, LOAI, viec, sucChua, giaChoi, moHop, taoVan, dongGoi, moGoi, dangDanh, SO_DOI, QUAI, daiMan, soLuot, timQuai,  buoc, thaMoi, mua, canMo, gia, moCong, nhat, quet, giucTrung, chamKhach, muc, bacNuoc, soLon, CA, BAN, CHOI, TIA, DICH_TEN, CUU, DOI, HAN, TIEN, conSong, coLon, SAO, CAP, chamSao, MIENG, kyCa, kyDu, GIA_KY, AO, H, MAT, DAY, CO,
   /* luatsong.js gọi hàm này để mượn đồ nghề và gắn luật cửa sông */
   gan(f) { SG = f({ thaMoi, kep, kc, bao, di, nhan, TR, PH, NG, themCa, themMoi, roiTien, roiQua, nhaCa, thuTien, danh, sucBan, denGan, gioLuot, kyCa, sucChua, TIEN, CA, QUAI, QUA, MAT, DAY, CO, dangLuot, nhanMau }); root.Luat.song = SG; return SG; } };
 })(typeof module !== 'undefined' && module.exports ? module.exports : window);

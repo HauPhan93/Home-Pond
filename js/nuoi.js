@@ -171,7 +171,10 @@ $('bHet').onclick = () => { if (lua) return banLua();
 
 /* ---------- bảng mua cá, bảng giá, bảng xem cả ao ---------- */
 const anh = {};
-function moBang(kieu) { lua = null; for (const k in anh) if (anh[k].complete && !anh[k].width) delete anh[k]; dongThe(); $('rNhac').className = ''; Am.keu('nhat'); $('rBang').dataset.kieu = kieu; $('rBang').hidden = false; veBang(); }
+function moBang(kieu) { lua = null; for (const k in anh) if (anh[k].complete && !anh[k].width) delete anh[k]; dongThe(); $('rNhac').className = ''; Am.keu('nhat'); $('rBang').dataset.kieu = kieu; $('rBang').hidden = false; veBang(); $('bDs').scrollTop = 0; }
+/* báo cho người chơi biết danh sách còn cá phía dưới */
+const conDuoi = () => { const h = $('bDs'); h.classList.toggle('conDuoi', h.scrollHeight - h.clientHeight - h.scrollTop > 6); h.classList.toggle('quaTren', h.scrollTop > 6); };
+$('bDs').addEventListener('scroll', conDuoi, { passive: true }); new ResizeObserver(conDuoi).observe($('bDs')); new MutationObserver(conDuoi).observe($('bDs'), { childList: true });
 const hinhDan = () => { for (const o of $('bDs').querySelectorAll('canvas')) { const f = dan().find(f => f.id === +o.dataset.id); if (f) veCa(o, f, .02); } };
 /* mỗi con một ô, con sắp bán được đứng trước; bấm vào ô là mở thẻ con đó */
 function veDan() {

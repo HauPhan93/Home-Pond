@@ -165,11 +165,15 @@ function macCua(f) {
   if (f.lon < N.LO) return { ten: mau === 'goc' ? '' : `skin/be/${f.l}_${f.l !== 'C00' ? 'con' : f.lon < .15 ? 'bot' : 'giong'}_${mau}`, hat: b1 ? { l: f.l, con: 1 } : null };
   return coHu(c) ? macHu(c) : { ten: hinh(c).slice(5, -5), rong: 1 };
 }
-/* trong màn chơi: loài có kiểu ưa thích thì cá hiếm luôn ra kiểu đó, đổi ưa thích giữa ván thì con đang bơi cũng đổi theo. Chưa chọn thì con cá hiếm nào cùng loài với bộ đã mua thì một nửa số lần hiện ra trong bộ đó, còn lại vẫn là cá hiếm như trước. Số cá hiếm và số xu không đổi.
-   Bộ được chọn ghi vào f.bo để lưu ván rồi chơi tiếp vẫn đúng con đó. Cỡ một chưa lộ, cỡ hai đổi màu, cỡ ba đeo đủ phụ kiện */
+/* trong màn chơi: cá hiếm chỉ là những con đã có trong bộ sưu tập (bộ đồ đang giữ, cá Hên Xui đã từng gặp ở Ao Nhà) hoặc đã thả tim. Loài chưa có con nào thì luôn ra cá thường, và chơi màn không mở thêm con mới. Tỉ lệ gặp ở bocHiem (luat.js), số xu không đổi.
+   Có kiểu ưa thích thì luôn ra kiểu đó, đổi ưa thích giữa ván thì con đang bơi cũng đổi theo; chưa chọn thì ra một con bất kỳ trong các con đã có.
+   Bộ được chọn ghi vào f.bo để lưu ván rồi chơi tiếp vẫn đúng con đó; cá Hên Xui thì f.bo là 0, dạng nằm ở f.h và f.m. Cỡ một chưa lộ, cỡ hai đổi màu, cỡ ba đeo đủ phụ kiện */
+const daCo = l => ca.filter(c => c.l === l && dung_(c)).concat(HX.filter(k => gap[l + '_' + k] !== undefined).map(k => ({ l, k, m: gap[l + '_' + k] })));
+Luat.coDo = l => !!DO.LOAI[l] && (!!thichCua(l) || daCo(l).length > 0);
 function macMan(f) {
-  if (!f.h || !DO.LOAI[f.loai]) return null; const t = thichCua(f.loai); if (t) { if (laHx(t.k)) { f.h = +t.k[2]; f.m = t.m | 0; f.bo = 0; } else if (!f.bo || f.bo.l !== f.loai || f.bo.k !== t.k || f.bo.b !== t.b) f.bo = { l: f.loai, b: t.b, k: t.k }; }
-  if (f.bo === undefined || f.bo && f.bo.l !== f.loai) { const ds = ca.filter(c => c.l === f.loai), c = ds.length && may() < .5 ? ds[Math.floor(may() * ds.length)] : null; f.bo = c ? { l: c.l, b: c.b, k: c.k } : 0; }
+  if (!f.h) return null; if (!Luat.coDo(f.loai)) { f.h = f.m = f.bo = 0; return null; }
+  let t = thichCua(f.loai); if (!t && !(f.bo ? ca.some(c => c.l === f.loai && c.l === f.bo.l && c.b === f.bo.b && c.k === f.bo.k) : f.bo === 0 && gap[f.loai + '_hx' + f.h] !== undefined)) { const ds = daCo(f.loai); t = ds[Math.floor(may() * ds.length)]; }
+  if (t) { if (laHx(t.k)) { f.h = +t.k[2]; f.m = t.m | 0; f.bo = 0; } else if (!f.bo || f.bo.l !== f.loai || f.bo.k !== t.k || f.bo.b !== t.b) f.bo = { l: f.loai, b: t.b, k: t.k }; }
   const c = f.bo; if (!c || !dung_(c)) return null; const m = [c.l, c.b, c.k, f.co].join(); if (nhoMac[m] !== undefined) return nhoMac[m];
   const mau = nenCua(c.l, c.k), b1 = c.k === 'bac1', nho_ = f.co < 2 && c.l !== 'C09';
   return nhoMac[m] = nho_ ? { ten: mau === 'goc' ? '' : `skin/be/${c.l}_${c.l === 'C00' ? 'giong' : 'con'}_${mau}`, hat: b1 ? { l: c.l, con: 1 } : null } : coHu(c) ? macHu(c) : { ten: hinh(c).slice(5, -5), rong: 1 };

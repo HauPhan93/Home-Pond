@@ -178,13 +178,13 @@ function hinhRieng(l, lon, h, m, dan) {                    // dan: đang chơi m
 /* cỡ vẽ của cá: lúc lớn vẽ nhỏ lại cho ao đỡ chật (lia thia vây xoè to nên nhỏ thêm chút); chỉ đổi hình, luật ăn và số ký vẫn theo cỡ trong luat.js */
 const NHO_LON = .85, NHO_RIENG = { C19: .8 };
 const TO_KHONG_LO = 1.2;                              // cá hiếm dạng khổng lồ vẽ to hơn mấy lần
-const coVe = f => NHO * L.CA[f.loai].co[f.co] * (f.co === 2 ? NHO_RIENG[f.loai] || NHO_LON : 1) * (f.h === 4 && f.co ? TO_KHONG_LO : 1);
+const coVe = f => NHO * L.CA[f.loai].co[f.co] * (f.co === 2 ? NHO_RIENG[f.loai] || NHO_LON : 1) * (f.h === 4 && !f.bo && f.co ? TO_KHONG_LO : 1);
 const ANHCA = (f) => f.loai + '_' + (f.loai === 'C00' ? L.CO[f.co] : f.co === 2 ? 'lon' : 'con');
 /* cá trong màn: tên hình, chỗ và cỡ vẽ. Cá hiếm lên cỡ hai thì lộ hình hiếm (khung hình đó rộng hơn nên bù lại cỡ và chỗ); huong: 1 phải, -1 trái, hoặc cos của góc xoay */
 function hinhCa(f, x, co, huong) {
   /* cá còn nhỏ thì chỉ chuẩn bị sẵn hình, chưa lộ ra */
   const m = f.h && f.loai !== undefined && window.TiemCa && TiemCa.macMan(f), a = m && napMac(m); if (a && f.co) return m.rong ? [a, x - huong * TiemCa.LECH * co * TiemCa.RONG, co * TiemCa.RONG] : [a, x, co];
-  const r = f.h && hinhRieng(f.loai, 1, f.h, f.m, 1), t = r && f.co ? r : ANHCA(f);
+  const r = f.h && !f.bo && hinhRieng(f.loai, 1, f.h, f.m, 1), t = r && f.co ? r : ANHCA(f);
   if (!/_h/.test(t)) return [t, x, co];
   return [t, x - huong * CaHiem.LECH * co * CaHiem.RONG, co * CaHiem.RONG];
 }
