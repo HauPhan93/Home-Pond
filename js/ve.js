@@ -135,7 +135,20 @@ function suKien(e) {
 const anhAn = g => L.AN.moi[g.anLv.moi].anh;
 /* cá ở ao riêng: hình nạp khi cần, cá hiếm dựng thêm bản riêng một lần rồi dùng lại; chưa dựng xong thì tạm vẽ hình thường */
 let khoiMoi = 0;
-function napCa(t) { if (A[t]) return A[t].width ? t : ''; const im = A[t] = new Image(); im.onload = () => Ca3D.dungKhoi(t, im); im.onerror = () => setTimeout(() => { if (A[t] === im) delete A[t]; }, 2000); im.src = hinh(t); return ''; }   // mạng chập chờn làm hụt hình thì lát sau tải lại
+/* tự dọn: hình nạp thêm lúc nuôi (loài, cá hiếm, bộ đồ, cảnh ao) đều ghi lại lần dùng cuối. Quá GIU hình thì bỏ bớt hình lâu không thấy nhất, cần lại thì nạp lại. Hình có sẵn trong TEN không bao giờ bỏ */
+const GIU = 90, GIU_AO = 2, NGHI = 8000, SAN = new Set(TEN), luc = {}, lucAo = {}; let lanDon = 0;
+const dung = t => { if (!SAN.has(t)) luc[t] = performance.now(); };
+function don() {
+  const nay = performance.now(); if (nay - lanDon < 1000) return; lanDon = nay;
+  const cu = Object.keys(luc).filter(t => A[t]).sort((a, b) => luc[a] - luc[b]); let du = cu.length - GIU;
+  for (const t of cu) { if (du <= 0 || nay - luc[t] < NGHI) break; if (!A[t].width || A[t].cho || /^hu_/.test(t) && !TiemCa.boHu(t)) continue; delete A[t]; delete luc[t]; Ca3D.bo(t); du--; }
+  lucAo[maAo] = nay; const ao = Object.keys(lucAo).filter(m => m !== maAo && m !== maCu && m !== 'b20' && !SAN.has(m) && A[m] && A[m].width).sort((a, b) => lucAo[b] - lucAo[a]);
+  for (const m of ao.slice(GIU_AO - 1)) if (nay - lucAo[m] > NGHI) { delete A[m]; delete lucAo[m]; }
+}
+/* dựng khối cá lần lượt, mỗi khung hình chỉ dựng trong vài phần nghìn giây, để mở ao đông cá không khựng */
+const hangKhoi = []; let henKhoi = 0;
+function dungHang() { henKhoi = 0; const a = performance.now(); do { const [t, im] = hangKhoi.shift(); im.cho = 0; if (A[t] === im) Ca3D.dungKhoi(t, im); } while (hangKhoi.length && performance.now() - a < 5); if (hangKhoi.length) henKhoi = requestAnimationFrame(dungHang); }
+function napCa(t) { dung(t); if (A[t]) return A[t].width && !A[t].cho ? t : ''; const im = A[t] = new Image(); im.cho = 1; im.onload = () => { hangKhoi.push([t, im]); if (!henKhoi) henKhoi = requestAnimationFrame(dungHang); }; im.onerror = () => setTimeout(() => { if (A[t] === im) delete A[t]; }, 2000); im.src = hinh(t); return ''; }   // mạng chập chờn làm hụt hình thì lát sau tải lại
 /* con có hình chéo (_x1) và chính diện (_x2) thì lúc xoay người chuyển dần qua hai hình đó, khỏi dẹp lép; hướng trái là lật gương. Hình tải khi con đó xuất hiện, chưa tải xong thì xoay kiểu cũ */
 const GOC = window.GOC_NHIN || {}, napGoc = k => { if (!A[k]) { const im = A[k] = new Image(); im.onload = () => Ca3D.dungKhoi(k, im, true); im.onerror = () => setTimeout(() => { delete A[k]; }, 4000); im.src = hinh(k); } return Ca3D.co(k); };
 const coGoc = t => { if (GOC[t] === undefined) return false; const a = napGoc(t + '_x1'), b = napGoc(t + '_x2'); return a && b; };
@@ -153,7 +166,7 @@ const dangDung = {};
 function hinhRieng(l, lon, h, m, dan) {                    // dan: đang chơi màn thì dựng hình cá hiếm rải ra nhiều khung hình cho khỏi khựng
   const N = window.LuatNuoi, co = lon >= N.LO, hd = co ? h : 0; if (hd === N.RIENG) { const q = napCa(l + '_quy'); if (q) return q; }
   const t = napCa(l + (co || l === 'C09' ? '_lon' : l === 'C00' ? lon < .15 ? '_bot' : '_giong' : '_con')); if (!t || !CaHiem.can(hd)) return t;
-  const k = `${l}_h${hd}${hd === 1 ? m : ''}`;
+  const k = `${l}_h${hd}${hd === 1 ? m : ''}`; dung(k);
   if (dan) {
     if (A[k] && (Ca3D.co(k) || !Ca3D.co(t))) return k; if (khoiMoi) return t; khoiMoi = 1;
     if (A[k]) { Ca3D.dungKhoi(k, A[k]); return t; }
@@ -219,7 +232,7 @@ const nen = () => A[maAo] && A[maAo].width ? A[maAo] : A.b01;
 let lanAo = 0;                                           // bấm đổi ao thật nhanh thì chỉ lần bấm cuối được đổi cảnh, hình tải chậm về sau bỏ qua
 function datAo(ma, xong) {
   const lan = ++lanAo;
-  if (!CANH[ma] || ma === 'b20') ma = 'b01';
+  if (!CANH[ma] || ma === 'b20') ma = 'b01'; lucAo[ma] = performance.now();
   if (ma === 'b11' && !A.n01) { A.n01 = new Image(); A.n01.src = hinh('n01'); }
   const doi = () => { const duoc = !!A[ma].width; if (duoc) { if (lan === lanAo) { if (window.Am) Am.vung(ma); maAo = ma; DEN = CANH[ma].den; } } else delete A[ma]; if (xong) xong(duoc); };
   if (A[ma] && A[ma].width) return doi();
@@ -411,6 +424,7 @@ function cuong(ben, dt) {
   c.restore();
 }
 function ve(g, dt) {
+  don();
   gNay = g; if (!!g.song !== (maAo === 'b20') && (!g.song || VS && VS.duHinh())) vaoSong(!!g.song); const song_ = maAo === 'b20';
   T += dt; rung = Math.max(0, rung - dt * 28);
   c.setTransform(S, 0, 0, S, 0, 0); if (rung > 0 && !giam) c.translate((Math.random() - .5) * rung, (Math.random() - .5) * rung);
@@ -547,7 +561,7 @@ function denNha(a, trong, run) {
   toa(QAM, xd + 170 * DEN.ben, M - 4, 400, 50, .38 * a * run); toa(QAM, xd + 190 * DEN.ben, M + 90, 460, 260, .3 * a * (.4 + .6 * trong));
 }
 /* đồ của cá ở ao riêng (tiemca.js). Bộ bậc 1 có thân chuyển màu: mỗi khung hình vẽ lại nhiều nhất một con, mỗi con chừng 12 lần một giây */
-function napMac(m) { if (!m || !m.ten) return ''; if (!m.hu) return napCa(m.ten); if (A[m.ten]) return m.ten; const o = TiemCa.thanHu(m.hu, T); if (!o) return ''; A[m.ten] = o; o.luc = T; Ca3D.dungKhoi(m.ten, o); return m.ten; }
+function napMac(m) { if (!m || !m.ten) return ''; if (!m.hu) return napCa(m.ten); dung(m.ten); if (A[m.ten]) return m.ten; if (!TiemCa.sanHu(m.hu) || khoiMoi) return ''; khoiMoi = 1; const o = TiemCa.thanHu(m.hu, T); if (!o) return ''; A[m.ten] = o; o.luc = T; Ca3D.dungKhoi(m.ten, o); return m.ten; }
 function doiThan(dan) { let cu = null; for (const d of dan) { const m = d.mac, o = m && m.hu && d.ten === m.ten && A[m.ten]; if (o && o.dong && T - o.luc > .08 && (!cu || o.luc < cu[0].luc)) cu = [o, m]; } if (cu) { TiemCa.thanHu(cu[1].hu, T); cu[0].luc = T; Ca3D.thay(cu[1].ten, cu[0]); } }
 function hatMac(d, phan) { const m = d.mac; if (m && m.hat && (m.hat.con || d.ten === m.ten)) TiemCa.veHat(c, m.hat, T, d.gx, d.y, d.cao, Math.cos(d.quay), d.chui, phan); }
 const napSang = () => { if (!AM) { AM = vetSang('255,206,120'); LANH = vetSang('190,222,255'); QAM = quang('255,196,104'); QCAM = quang('255,122,40'); QLANH = quang('206,226,255'); } };
@@ -766,6 +780,6 @@ function veHat(dt) {
     c.globalAlpha = Math.min(1, (1 - p.t / p.s) * 2); if (p.k === 'bot') c.drawImage(A.bot, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); else if (p.k === 'sao') sao(p.x, p.y, p.r, '#ffe27a'); else { c.fillStyle = p.k === 'bun' ? 'rgba(104,82,36,.6)' : 'rgba(215,248,250,.9)'; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); } }
   c.globalAlpha = 1;
 }
-window.Ve = { get chanBien() { return chanBien; }, noi(x, y, s, m, co) { chu.push({ x, y, s, m, co, t: 0, lau: 1 }); }, toe(x, y, n) { them(n || 10, x, y, { v: 130, r: 9, s: .9, k: 'sao' }); }, song(x) { dapNuoc(x, 90, 3); }, hinhMac(m) { const k = napMac(m); return k && A[k]; }, hinhRieng(l, lon, h, m) { khoiMoi = 0; const t = hinhRieng(l, lon, h, m); return t && A[t]; }, hinh, datTen(t) { tenAo = t; }, gon(v) { gon = v; }, leBien(x) { leBien = x; }, datAo, nap, datCo, ve, suKien, xoaHet() { hat = []; chu = []; tia = []; xac = []; choi = []; luoi = []; dien = []; vien = {}; cuop = {}; rung = 0; gNay = null; if (VS) VS.xoa(); Khop.xoa(); },
+window.Ve = { get chanBien() { return chanBien; }, noi(x, y, s, m, co) { chu.push({ x, y, s, m, co, t: 0, lau: 1 }); }, toe(x, y, n) { them(n || 10, x, y, { v: 130, r: 9, s: .9, k: 'sao' }); }, song(x) { dapNuoc(x, 90, 3); }, hinhMac(m) { khoiMoi = 0; const k = napMac(m); return k && A[k]; }, hinhRieng(l, lon, h, m) { khoiMoi = 0; const t = hinhRieng(l, lon, h, m); return t && A[t]; }, hinh, datTen(t) { tenAo = t; }, gon(v) { gon = v; }, leBien(x) { leBien = x; }, datAo, nap, datCo, ve, suKien, xoaHet() { hat = []; chu = []; tia = []; xac = []; choi = []; luoi = []; dien = []; vien = {}; cuop = {}; rung = 0; gNay = null; if (VS) VS.xoa(); Khop.xoa(); },
   gan(f) { VS = f({ A, tinh, uon, mem, them, chuVe, demNguoc, vongCho, vuong, thanhMau, sao, bong, bongNoi, dapNuoc, nuoc, coVe, hinhCa, hinh, gocPhang, vePhang, tamPhang, get chu() { return chu; }, get tia() { return tia; }, get c() { return c; }, get g() { return gNay; }, get W() { return W; }, get T() { return T; }, NHO, set rung(v) { rung = Math.max(rung, v); } }); window.Ve.song_ = VS; } };
 })();

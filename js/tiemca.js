@@ -158,6 +158,12 @@ const nhoMac = {}, tenMan = f => macMan(f) ? tenDu(f.bo) : '';
 const RONG = 1.5, LECH = (.36 + .5) / RONG - .5, tamHu = {};
 /* thân cá bậc 1 vẽ sẵn ra tấm 512 để dán lên cá bơi; con có thân chuyển màu thì ve.js gọi lại đều đều */
 function thanHu({ l, b, tr }, t) { const k = kHu(l, b, 1, tr), m = l + b + (tr || ''); if (!k) return null; const o = tamHu[m] || (tamHu[m] = document.createElement('canvas')); if (o.width !== 512) o.width = o.height = 512; const S = Math.round(512 / k.khung[2]), c = o.getContext('2d'); c.clearRect(0, 0, 512, 512); c.save(); c.translate(-k.khung[0] * S, -k.khung[1] * S); H.veCa(c, k, t, S, 'than'); c.restore(); o.dong = k.dong; return o; }
+/* ve.js báo một bộ bậc 1 lâu rồi không vẽ: bỏ hình của nó. Đang mở tiệm hay tủ đồ thì để đó, lát dọn sau */
+function boHu(t) {
+  if (!$('tiem').hidden || !$('dMac').hidden) return false; const q = /^hu_(C\d\d)_(\d+?)(?:t(\d))?$/.exec(t); if (!q) return true; const tr = q[3] || ''; delete tamHu[q[1] + q[2] + tr]; delete kho[q[1] + q[2] + 'n' + tr];
+  for (const m in kho) if (!kho[m].nhe) delete kho[m]; const con = new Set(Object.values(kho).flatMap(k => [k.img, k.imgMat])); for (const s in anh) if (anh[s].complete && anh[s].naturalWidth && !con.has(anh[s])) delete anh[s]; return true;
+}
+const sanHu = h => !!kHu(h.l, h.b, 1, h.tr);   // tải hình trước, chưa vẽ
 const conHu = {}, SAC = { chay: k => k.mau, may: k => k.may.map(m => m[1]), sao_choi: k => k.ds.flatMap(d => [d[2], d[1]]), vay_chop: k => k.mau, ngoc: k => k.mau };
 /* phần bay quanh cá trong ao: x, y là giữa con cá, co là bề rộng cá, ngang từ -1 (quay trái) tới 1 (quay phải) */
 function veHat(c, { l, b, con, tr }, t, x, y, co, ngang, chui, phan) {
@@ -187,5 +193,5 @@ function doc(o) {
 }
 const dauTang = () => { const t = $('tCa'); if (conTang() && !$('tiem').classList.contains('ca')) t.dataset.tang = conTang(); else delete t.dataset.tang; }; dauTang();
 gapDan();
-window.TiemCa = { tenMac: f => { const c = boCua(f); return c ? tenDu(c) : ''; }, gapHiem, gapDan, moTu, dauTang, macCua, macMan, tenMan, thayDo, thanHu, veHat, veThe, RONG, LECH, BAC, kieuCua, LOAI, quay, goi, doc, get ca() { return ca; }, set may(r) { may = r; }, xem, mua, xemBac };
+window.TiemCa = { tenMac: f => { const c = boCua(f); return c ? tenDu(c) : ''; }, gapHiem, gapDan, moTu, dauTang, macCua, macMan, tenMan, thayDo, thanHu, sanHu, boHu, veHat, veThe, RONG, LECH, BAC, kieuCua, LOAI, quay, goi, doc, get ca() { return ca; }, set may(r) { may = r; }, xem, mua, xemBac };
 })();

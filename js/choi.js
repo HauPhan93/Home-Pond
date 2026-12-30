@@ -74,14 +74,14 @@ cuon.addEventListener('scroll', () => { if (Math.abs(cuon.scrollLeft - traiDo) >
 for (const [i, d] of [['tTrai', -1], ['tPhai', 1]]) $(i).onclick = () => { Am.keu('nhat'); truotDo(traiDo + d * cuon.clientWidth * .7); };
 addEventListener('resize', () => { if (!$('tiem').hidden) datDo(traiDo); });
 function dungTiem() {
-  $('soVi').textContent = QUAN(vi); $('tGiai').textContent = Dich`Mỗi ao nuôi được ${LuatNuoi.SUC} con cá. Cá dư bán ${VND(L.GIA_KY)}/ký.`; const h = $('tDo'); h.textContent = '';
+  $('soVi').textContent = QUAN(vi); $('tGiai').textContent = Dich`Nuôi cùng lúc ${LuatNuoi.SO_AO} ao, mỗi ao ${LuatNuoi.SUC} con cá. Cá dư bán ${VND(L.GIA_KY)}/ký.`; const h = $('tDo'); h.textContent = '';
   for (const m in VUNG) { const a = L.AO[m], [x, y, w, k, nx, ny] = VUNG[m], co = aoCo.includes(m), b = document.createElement('button'); b.dataset.ma = m; b.className = m === aoNay ? 'nay' : co ? 'co' : !a.qua && vi >= a.gia ? 'du' : ''; b.style.cssText = `left:${x}%;top:${y}%;width:${w}%;height:${k}%`;
     b.innerHTML = `<span style="left:${nx}%;top:${ny}%"><b>${a.ten}</b><i>${m === aoNay ? Dich('Đang ở') : a.qua ? co ? Dich('Quà của bạn') : Dich('Quà tặng') : co ? Dich('Đã mua') : VND(a.gia)}</i></span>`; b.onclick = () => xemAo(m); h.append(b); }
 }
 const tenCa = l => (LuatNuoi.CA[l].ten ? LuatNuoi.CA[l] : L.CA[l]).ten;
 function xemAo(m) {
   Am.keu('nhat'); Am.vung(m); const a = L.AO[m], co = aoCo.includes(m), o = $('tXem'), thieu = a.gia - vi, n = $('xMua'); o.hidden = false; o.querySelector('img').src = Ve.hinh(m); o.querySelector('h2').textContent = a.ten;
-  o.querySelector('p').textContent = Dich`${a.sp} Thêm ${LuatNuoi.SUC} chỗ nuôi, ${tenCa(LuatNuoi.VUNG[m]).toLowerCase()} lớn nhanh hơn.` + (a.qua ? co ? '' : Dich(' Qua đủ 12 màn Cuộc Chiến Cửa Sông thì được tặng.') : co || thieu <= 0 ? '' : Dich` Còn thiếu ${VND(thieu)}.`);
+  o.querySelector('p').textContent = Dich`${a.sp} Nuôi được ${LuatNuoi.SUC} con, ${[LuatNuoi.VUNG[m], LuatNuoi.PHU[m]].filter(Boolean).map(l => tenCa(l).toLowerCase()).join(Dich(' và '))} lớn nhanh hơn.` + (a.qua ? co ? '' : Dich(' Qua đủ 12 màn Cuộc Chiến Cửa Sông thì được tặng.') : co || thieu <= 0 ? '' : Dich` Còn thiếu ${VND(thieu)}.`);
   n.disabled = m === aoNay || !co && (a.qua || thieu > 0); n.textContent = m === aoNay ? Dich('Đang ở ao này') : co ? Dich('Đổi qua ao này') : a.qua ? Dich('Quà tặng') : Dich`Mua ${VND(a.gia)}`;
   n.onclick = () => { if (!aoCo.includes(m)) { if (a.qua || vi < a.gia) return; vi -= a.gia; aoCo.push(m); luu.ghi('vi', vi); luu.ghi('aoCo', aoCo); Am.keu('lon'); } else Am.keu('nhat'); aoNay = m; luu.ghi('aoNay', m); Ve.datAo(m); o.hidden = true; dungTiem(); };
 }

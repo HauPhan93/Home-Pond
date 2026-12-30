@@ -32,7 +32,7 @@ function chay(c,k,t,S){const o=k.tam||(k.tam=document.createElement('canvas'));i
  if(k.song)for(let i=-60;i<60;i++){const y=i*S/80;x.setTransform(1,0,0,1,S/2+Math.sin(i*.16+t*TAU/VONG)*S*.045,S/2);x.fillRect(-S,y,S*2,S/80+1)}else x.fillRect(-S,-S,S*2,S*2);x.restore();
  x.globalCompositeOperation='multiply';dan(x,k,k.imgMat,S);x.globalCompositeOperation='destination-in';dan(x,k,k.imgMat,S);c.drawImage(o,0,0)}
 /* trăng rằm nhỏ bay vòng phía trên lưng, kéo theo vệt sao, rọi ánh sáng xuống thân */
-const VONG_TRANG=VONG*1.3,anhT=new Map();let hinhTrang=null;
+const VONG_TRANG=VONG*1.3,anhT=new WeakMap();let hinhTrang=null;
 function layTrang(){if(hinhTrang)return hinhTrang;const o=document.createElement('canvas');o.width=o.height=320;const c=o.getContext('2d'),R=80,X=160,Y=160;dom(c,X,Y,158,'#fff0b0',.95);const g=c.createRadialGradient(X-R*.35,Y-R*.4,R*.1,X,Y,R);g.addColorStop(0,'#fffdf0');g.addColorStop(.6,'#ffeeb0');g.addColorStop(1,'#ffd670');c.fillStyle=g;c.beginPath();c.arc(X,Y,R,0,TAU);c.fill();c.clip();
  c.fillStyle='rgba(222,170,84,.5)';for(const[a,b,r]of[[-.4,-.36,.17],[.4,-.5,.12],[.5,.12,.19],[-.08,.42,.15],[-.62,.2,.11]]){c.beginPath();c.arc(X+a*R,Y+b*R,r*R,0,TAU);c.fill()}return hinhTrang=o}
 function choTrang(k,p,S){const w=k.x1-k.x0,cx=(k.x0+k.x1)/2+w*.02,cy=Math.max(.09,k.y0-.078);return[(cx+Math.cos(p)*w*.4)*S,(cy+Math.sin(p)*.05)*S,Math.sin(p)]}
@@ -43,7 +43,7 @@ function trangNho(c,k,t,S,truoc){const P=t/VONG_TRANG*TAU,[x,y,z]=choTrang(k,P,S
 function anhTrang(c,k,t,S){let A=anhT.get(k.imgMat);if(!A){const N=240;A=[-1,0,1].map(u=>{const o=document.createElement('canvas');o.width=o.height=N;const x=o.getContext('2d'),[X]=choTrang(k,Math.acos(u),N);dom(x,X,(k.y0+.09)*N,N*.36,'#fff2c0',1);x.globalCompositeOperation='destination-in';dan(x,k,k.imgMat,N);return o});anhT.set(k.imgMat,A)}
  const p=t/VONG_TRANG*TAU,u=Math.cos(p),m=.55+.25*Math.sin(p);c.save();c.globalCompositeOperation='screen';[Math.max(0,-u),1-Math.abs(u),Math.max(0,u)].forEach((f,i)=>{if(f<.02)return;c.globalAlpha=m*f;c.drawImage(A[i],0,0,S,S)});c.restore()}
 /* bóng bảy màu: bảy cái bóng nối phía đuôi, uốn theo nhịp bơi. Nhuộm sẵn một lần cho mỗi hình cá rồi dùng chung */
-const BONG_MAU=['#ff5a6a','#ff9f3f','#ffe04a','#5fd87a','#3fb8f0','#6a7af0','#c06af0'],khoBong=new Map();
+const BONG_MAU=['#ff5a6a','#ff9f3f','#ffe04a','#5fd87a','#3fb8f0','#6a7af0','#c06af0'],khoBong=new WeakMap();
 function layBong(im){let B=khoBong.get(im);if(!B){B=BONG_MAU.map(m=>{const o=document.createElement('canvas');o.width=o.height=300;const x=o.getContext('2d');x.drawImage(im,0,0,300,300);x.globalCompositeOperation='source-atop';x.globalAlpha=.86;x.fillStyle=m;x.fillRect(0,0,300,300);return o});khoBong.set(im,B)}return B}
 function bongMau(c,k,t,S){const B=layBong(k.img),cy=(k.y0+k.y1)/2,[ox,oy,w]=k.khung;
  for(let i=6;i>=0;i--){const n=i+1,p=t*1.7-n*.55,d=n*(.026+.006*Math.sin(t*.9)),z=1-n*.022;c.save();c.globalAlpha*=.86-i*.085;c.translate((k.x1-d)*S,(cy+Math.sin(p)*.0065*n)*S);c.rotate(Math.sin(p-.8)*.012*n);c.scale(z,z);c.drawImage(B[i],(ox-k.x1)*S,(oy-cy)*S,w*S,w*S);c.restore()}}

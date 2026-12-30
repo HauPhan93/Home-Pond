@@ -114,7 +114,7 @@ function veThe() {
   $('eLon').firstChild.style.transform = `scaleX(${f.lon})`; $('eLon').classList.toggle('du', f.lon >= 1); const no = N.conNo(n, Date.now());
   { const s = Math.ceil(N.choBan(n, f, ao(), Date.now()) / 1e3), hai = v => String(v).padStart(2, '0'), o = $('eGio'); o.hidden = ban; o.className = no ? '' : 'dung'; o.textContent = `${Math.floor(s / 3600)}:${hai(Math.floor(s / 60) % 60)}:${hai(s % 60)}`; }   // đếm ngược tới mốc bán được; cá đói thì đồng hồ đứng lại
   $('eCon').textContent = f.lon >= 1 ? Dich('Đã lớn đủ ký') : !no ? Dich('Đang đói nên chưa lớn thêm') : Dich`Đã lớn ${Math.floor(f.lon * 100)}%`;
-  $('eGia').innerHTML = `${ban ? VND(N.giaCa(f, key())) : VND(N.giaKy(f.l, key())) + Dich('/ký')} ${muiTen(p)}`; $('eBan').disabled = !ban; $('eChuyen').hidden = K.aoCo.length < 2;
+  $('eGia').innerHTML = `${ban ? VND(N.giaCa(f, key())) : VND(N.giaKy(f.l, key(), N.giaCua(f))) + Dich('/ký')} ${muiTen(p)}`; $('eBan').disabled = !ban; $('eChuyen').hidden = K.aoCo.length < 2;
   veCa($('eHinh'), f, .1);
 }
 function giaoLai(ca, tien, chu) { hoan = { ao: ao(), ca, tien, het: Date.now() + 7000 }; luuLai(); noi(chu, 5); xepCa(); capNhat(); }
@@ -124,15 +124,17 @@ $('eChuyen').onclick = () => { idChuyen = chon; if (lay()) moBang('chuyen'); };
 function veChuyen() {
   const f = dan().find(f => f.id === idChuyen), h = $('bDs'); if (!f) { $('rBang').hidden = true; return; }
   $('bTua').textContent = Dich`Chuyển ${(TiemCa.tenMac(f) || ten(f.l)).replace(/^Cá /, 'cá ')}`; $('bLoi').textContent = Dich('Chạm vào ao muốn đưa cá sang. Ao hợp thì cá lớn nhanh hơn.'); $('bHet').hidden = true; h.textContent = ''; h.className = 'chuyen';
-  const ds = Object.keys(L.AO).filter(m => m !== ao() && K.aoCo.includes(m)).sort((a, b) => (N.VUNG[b] === f.l) - (N.VUNG[a] === f.l) || L.AO[a].gia - L.AO[b].gia);
+  const ds = Object.keys(L.AO).filter(m => m !== ao() && K.aoCo.includes(m)).sort((a, b) => N.hopAo(b, f.l) - N.hopAo(a, f.l) || L.AO[a].gia - L.AO[b].gia);
   for (const m of ds) {
-    const so = N.dan(n, m).length, day = so >= N.SUC, hop = N.VUNG[m] === f.l, b = document.createElement('button'), im = new Image(); b.className = 'oCa' + (hop && !day ? ' noi' : '') + (day ? ' dayAo' : ''); b.disabled = day;
-    b.innerHTML = `<canvas width="300" height="150"></canvas><b${L.AO[m].ten.length > 17 ? ' class="dai"' : ''}>${L.AO[m].ten}</b><span><u>${so}/${N.SUC}</u>${day ? `<small class="day_">${Dich('Đầy')}</small>` : hop ? `<small>${Dich('Hợp cá này')}</small>` : ''}</span>`;
+    const so = N.dan(n, m).length, kin = !N.duocNuoi(n, m, ao()), day = so >= N.SUC || kin, hop = N.hopAo(m, f.l), b = document.createElement('button'), im = new Image(); b.className = 'oCa' + (hop && !day ? ' noi' : '') + (day ? ' dayAo' : ''); b.disabled = day;
+    b.innerHTML = `<canvas width="300" height="150"></canvas><b${L.AO[m].ten.length > 17 ? ' class="dai"' : ''}>${L.AO[m].ten}</b><span><u>${so}/${N.SUC}</u>${day ? `<small class="day_">${kin ? Dich`Đủ ${N.SO_AO} ao` : Dich('Đầy')}</small>` : hop ? `<small>${Dich('Hợp cá này')}</small>` : ''}</span>`;
     im.onload = () => { const w = im.width, c = Math.min(im.height, w / 2); b.firstChild.getContext('2d').drawImage(im, 0, (im.height - c) * .3, w, c, 0, 0, 300, 150); }; im.src = Ve.hinh(m); b.onclick = () => chuyenCa(f.id, m); h.append(b);
   }
 }
+const duAo = () => { noi(Dich`Đang nuôi đủ ${N.SO_AO} ao rồi. Bán hoặc chuyển hết cá ở một ao thì nuôi được ao mới.`, 5); Am.keu('het'); };
 function chuyenCa(id, toi) {
   if (N.dan(n, toi).length >= N.SUC) { noi(Dich`${L.AO[toi].ten} đầy rồi, tối đa ${N.SUC} con.`, 3); Am.keu('het'); return; }
+  if (!N.duocNuoi(n, toi, ao())) { duAo(); return; }
   troi(); const v = xem.get(id), f = N.chuyen(n, ao(), toi, id); $('rBang').hidden = true; if (!f) return;
   if (v) { v.di = v.x < g.W / 2 ? -260 : g.W + 260; v.ban = 0; v.chon = false; di.push(v); } Am.keu('tha'); dongThe(); giaoLai([f], 0, Dich`${TiemCa.tenMac(f) || ten(f.l)} đã sang ${L.AO[toi].ten}.`); hoan.toi = toi;
 }
@@ -164,7 +166,7 @@ function veLua(ds) {
 $('bChon').onclick = () => doiLua(!lua);
 $('bHet').onclick = () => { if (lua) return banLua();
   const ds = N.duKy(n, ao()), hiem = dan().filter(f => f.lon >= 1 && f.h).length, tien = ds.reduce((s, f) => s + N.giaCa(f, key()), 0); if (!ds.length) return; Am.keu('nhat');
-  K.bang(Dich('Bán hết cá đủ ký'), Dich`Bán ${ds.length} con, được ${VND(tien)} theo giá hôm nay.` + (hiem ? Dich` Chừa lại ${hiem} cá hiếm.` : ''), [[Dich('Bán hết'), () => { const con = N.duKy(n, ao()); $('rBang').hidden = true; if (con.length) banCa(con); }], [Dich('Để sau'), () => {}]]);
+  K.bang(Dich('Bán hết cá đủ ký'), Dich`Bán ${ds.length} con, được ${VND(tien)} theo giá lúc này.` + (hiem ? Dich` Chừa lại ${hiem} cá hiếm.` : ''), [[Dich('Bán hết'), () => { const con = N.duKy(n, ao()); $('rBang').hidden = true; if (con.length) banCa(con); }], [Dich('Để sau'), () => {}]]);
 };
 
 /* ---------- bảng mua cá, bảng giá, bảng xem cả ao ---------- */
@@ -192,20 +194,21 @@ function veDoi() {
 function veBang() {
   $('bChon').hidden = $('bLoai').hidden = true; $('bLoi').hidden = false; $('bHet').disabled = false;
   if ($('rBang').dataset.kieu === 'dan') return veDan(); if ($('rBang').dataset.kieu === 'ban') return veDoi(); if ($('rBang').dataset.kieu === 'chuyen') return veChuyen();
-  const mua = $('rBang').dataset.kieu === 'mua', h = $('bDs'), hop = N.VUNG[ao()], hot = N.datHang(key()); $('bTua').textContent = mua ? Dich('Mua cá con') : Dich('Giá hôm nay'); $('bHet').hidden = true; h.textContent = ''; h.className = '';
-  $('bLoi').textContent = mua ? Dich`Còn ${N.SUC - dan().length} chỗ. Cá hiếm thì Hên Xui, lớn được một phần ba mới lộ ra.` : Dich`Hôm nay ${ten(hot).toLowerCase()} đắt hàng. Giá mỗi ký, đổi lúc 0 giờ.`;
-  const ds = N.LOAI.slice().sort((a, b) => mua ? (b === hop) - (a === hop) || N.CA[a].von - N.CA[b].von : N.phanTram(b, key()) - N.phanTram(a, key()));
+  const mua = $('rBang').dataset.kieu === 'mua', h = $('bDs'), hop = l => N.hopAo(ao(), l), hot = N.datHang(key()); $('bTua').textContent = mua ? Dich('Mua cá con') : Dich('Giá lúc này'); $('bHet').hidden = true; h.textContent = ''; h.className = '';
+  $('bLoi').textContent = mua && !N.duocNuoi(n, ao()) ? Dich`Đang nuôi đủ ${N.SO_AO} ao rồi. Bán hoặc chuyển hết cá ở một ao thì nuôi được ao mới.` : mua ? Dich`Còn ${N.SUC - dan().length} chỗ. Cá hiếm thì Hên Xui, lớn được một phần ba mới lộ ra.` : Dich`${ten(hot)} đang đắt hàng. Giá mỗi ký, đổi tiếp lúc ${N.gioDoi(Date.now())} giờ.`;
+  const ds = N.LOAI.slice().sort((a, b) => mua ? hop(b) - hop(a) || N.CA[a].von - N.CA[b].von : N.phanTram(b, key()) - N.phanTram(a, key()));
   for (const l of ds) {
-    const k = N.CA[l], b = document.createElement(mua ? 'button' : 'div'); b.className = 'oCa' + (mua && l === hop || !mua && l === hot ? ' noi' : '') + (mua && K.vi < k.von ? ' kho' : ''); b.dataset.ma = l;
-    b.innerHTML = `<canvas width="300" height="150"></canvas><b>${gon(l)}</b><span>` + (mua ? `<u>${VND(k.von)}</u>${l === hop ? `<small>${Dich('Hợp ao này')}</small>` : ''}` : `<u>${VND(N.giaKy(l, key()))}</u>${muiTen(N.phanTram(l, key()))}`) + '</span>';
+    const k = N.CA[l], b = document.createElement(mua ? 'button' : 'div'); b.className = 'oCa' + (mua && hop(l) || !mua && l === hot ? ' noi' : '') + (mua && (K.vi < k.von || !N.duocNuoi(n, ao())) ? ' kho' : ''); b.dataset.ma = l;
+    b.innerHTML = `<canvas width="300" height="150"></canvas><b>${gon(l)}</b><span>` + (mua ? `<u>${VND(k.von)}</u>${hop(l) ? `<small>${Dich('Hợp ao này')}</small>` : ''}` : `<u>${VND(N.giaKy(l, key()))}</u>${muiTen(N.phanTram(l, key()))}`) + '</span>';
     const im = anh[l] || (anh[l] = new Image()), ve = () => veVua(b.firstChild, im, .02); if (!im.src) im.src = Ve.hinh(l + '_lon'); if (im.complete && im.width) ve(); else im.addEventListener('load', ve, { once: true });
     if (mua) b.onclick = () => moChonSo(l); h.append(b);
   }
 }
 /* bấm vào cá để chọn số lượng: − + từng con, giữ tay thì chạy nhanh; không quá chỗ trống và số tiền đang có */
 let muaL = '', muaSo = 1, henGiu = 0;
-const toiDa = l => Math.max(0, Math.min(N.SUC - dan().length, Math.floor(K.vi / N.CA[l].von)));
+const toiDa = l => !N.duocNuoi(n, ao()) ? 0 : Math.max(0, Math.min(N.SUC - dan().length, Math.floor(K.vi / N.CA[l].von)));
 function moChonSo(l) {
+  if (!N.duocNuoi(n, ao())) { duAo(); return; }
   if (N.SUC - dan().length < 1) { noi(Dich`Ao đầy rồi, tối đa ${N.SUC} con.`, 3); Am.keu('het'); return; } if (!toiDa(l)) { noi(Dich`Còn thiếu ${VND(N.CA[l].von - K.vi)} để mua ${ten(l).toLowerCase()}.`, 3); Am.keu('het'); return; }
   Am.keu('nhat'); muaL = l; muaSo = 1; { const im = anh[l], ve = () => { if (muaL === l) veVua($('qHinh'), im, .1); }; if (im.complete && im.width) ve(); else im.addEventListener('load', ve, { once: true }); } $('rChon').hidden = false; veChonSo();
 }

@@ -35,7 +35,7 @@ const LUAT = {
     ['f01', Dich('Cho ăn'), Dich('Một lần no 12 giờ cho mọi ao. Tắt game cá vẫn lớn.')],
     ['f15', Dich('Quét ao'), Dich('Miễn phí. Ao càng sạch cá càng lớn nhanh, tới 10%.')],
     ['C10_lon', Dich('Bán cá'), Dich('Lớn 70% là bán được, đủ ký lời hơn. Vào Xem cá để bán nhiều con.')],
-    ['f08', Dich('Giá cá'), Dich('Giá đổi mỗi ngày. Thấy ▲ là đang được giá.')],
+    ['f08', Dich('Giá cá'), Dich('Giá đổi 8 tiếng một lần. Thấy ▲ là đang được giá.')],
     ['C02_quy', Dich('Cá hiếm'), Dich('Hên Xui mới có, lớn một phần ba mới lộ ra. Bán được nhiều tiền hơn.')],
   ]],
 };
@@ -64,7 +64,7 @@ function trangCa() {
         : hinh(m + '_lon') + `<h3>${c.ten}</h3>` + (c.gia ? dong(MUA, `<img src="${Ve.hinh('f09')}" alt="">`, dang ? L.gia(dang, m) : c.gia) : '') + dong(Dich('Nhả'), `<img src="${Ve.hinh(c.tien)}" alt="">`, TIEN[c.tien]) + `<p>${MEO[m]}</p>` + (c.gia ? lonLen(m) : '') }; }).concat(O_HIEM) };
 }
 function trangQuy() {
-  return { cot: [2, 2], o: QUY.map(m => { const c = N.CA[m], ao = Object.keys(N.VUNG).find(a => N.VUNG[a] === m);
+  return { cot: [2, 2], o: QUY.map(m => { const c = N.CA[m], ao = Object.keys(N.VUNG).find(a => N.hopAo(a, m));
     return { m, ten: c.ten, hinh: m + '_lon', ct: () => hinh(m + '_lon') + `<h3>${c.ten}</h3>` + dong(Dich('Cá con'), K.VND(c.von)) + `<p>${Dich('Chỉ nuôi được ở Ao nhà mình.')} ${ao ? Dich`Thích ${L.AO[ao].ten}, nuôi ở đó lớn nhanh hơn.` : ''}</p>` + lonLen(m) }; }) };
 }
 function trangBan(B, co, cot) {
