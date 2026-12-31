@@ -20,7 +20,7 @@ function hinh(c) {
   const k = hieuUng(c); if (!k) return null; const m = c.l + c.b + c.k; let o = tam[m]; if (!o || k.dong && T - o.ve > .08) { o = o || (tam[m] = document.createElement('canvas')); if (o.width !== 384) o.width = o.height = 384; const S = 384 / k.khung[2], x = o.getContext('2d'); x.clearRect(0, 0, 384, 384); x.save(); x.translate(-k.khung[0] * S, -k.khung[1] * S); H.veCa(x, k, T, Math.round(S), 'than'); x.restore(); o.ve = T; } return { im: o, rong: RONG / THAN, lech: LECH, k };
 }
 /* phần bay quanh cá; phan: 'sau' vẽ trước thân, 'truoc' vẽ sau thân. dai: bề dài thân */
-function hat(x, h, X, Y, dai, huong, phan) { if (!h || !h.k) return; const w = h.k.khung[2] / RONG, S = dai / THAN / w; x.save(); x.translate(X, Y); x.scale(huong, 1); x.translate(-(h.k.khung[0] + .86 * w) * S, -(h.k.khung[1] + .75 * w) * S); H.veCa(x, h.k, T, S, phan); x.restore(); }
+function hat(x, h, X, Y, dai, huong, phan, chui = 0) { if (!h || !h.k) return; const w = h.k.khung[2] / RONG, S = dai / THAN / w; x.save(); x.translate(X, Y); x.scale(huong, 1); if (chui) x.rotate(chui); x.translate(-(h.k.khung[0] + .86 * w) * S, -(h.k.khung[1] + .75 * w) * S); H.veCa(x, h.k, T, S, phan); x.restore(); }
 const vien = c => { let [a, b, x, y] = DO.VIEN[c.l][c.b]; if (c.k === 'trang') b -= .16; if (c.k === 'bong') a -= .1; return [a, b, x, y]; };
 function don(t) { T = t; for (const s in anh) if (T - anh[s].luc > 25 && !/hinh\/[a-z_]+\.webp$/.test(s)) delete anh[s]; for (const m in so) if (T - so[m].luc > 25) { delete so[m]; delete tam[m]; } }
 

@@ -65,7 +65,7 @@ function dungMay() {
   const o = { alpha: true, premultipliedAlpha: true, antialias: Math.min(innerWidth, innerHeight) >= 460, depth: true, stencil: false, preserveDrawingBuffer: false };
   gl = cv.getContext('webgl2', o) || cv.getContext('webgl', o); if (!gl) return false;
   // gắn vào trang nhưng giấu đi: có bản Safari chép tấm vẽ nằm ngoài trang rất chậm. Điện thoại thì bỏ làm mịn viền (antialias ở trên), đỡ gần nửa công vẽ
-  cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:1px;visibility:hidden;pointer-events:none'; document.getElementById('khung').prepend(cv);
+  cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:1px;visibility:hidden;pointer-events:none'; (document.getElementById('khung') || document.body).prepend(cv);
   caiMay(); return true;
 }
 function caiMay() {
@@ -94,15 +94,16 @@ function doDay(im, deu) {
 
 /* deu: thân dày đều, không thuôn về phía đuôi như cá (ếch, trai, rô-bốt...) */
 /* che: tấm hình chỉ giữ lại một phần của im (cái vây, cái càng), vẽ đè lên thân đúng chỗ cũ vì vẫn dùng độ dày của im */
-function dungKhoi(ten, im, deu, che) {
+/* D: cỡ hình dán lên thân, con vẽ nhỏ thì 256 là đủ */
+function dungKhoi(ten, im, deu, che, D = 512) {
   if (hong || !im || !im.width) return;
   try {
     if (!gl && !dungMay()) { hong = true; return; }
-    anh[ten] = [im, deu, che]; if (gl.isContextLost()) return;
+    anh[ten] = [im, deu, che, D]; if (gl.isContextLost()) return;
     const z = doDay(im, deu), dinh = [], tam = [], thua = [], e = 1 / N;
-    const k = document.createElement('canvas'); k.width = k.height = 512; const x = k.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(che || im, 0, 0, 512, 512);
-    const d = x.getImageData(0, 0, 512, 512).data, co = new Uint8Array(N * N);                 // chỉ giữ ô có hình
-    for (let j = 0; j < 512; j += 2) for (let i = 0; i < 512; i += 2) if (d[(j * 512 + i) * 4 + 3] > 4) co[((j * N / 512) | 0) * N + ((i * N / 512) | 0)] = 1;
+    const k = document.createElement('canvas'); k.width = k.height = D; const x = k.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(che || im, 0, 0, D, D);
+    const d = x.getImageData(0, 0, D, D).data, co = new Uint8Array(N * N);                 // chỉ giữ ô có hình
+    for (let j = 0; j < D; j += 2) for (let i = 0; i < D; i += 2) if (d[(j * D + i) * 4 + 3] > 4) co[((j * N / D) | 0) * N + ((i * N / D) | 0)] = 1;
     for (const ben of [1, -1]) {
       const dau = dinh.length / 6;
       for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
