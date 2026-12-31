@@ -141,14 +141,20 @@ const dung = t => { if (!SAN.has(t)) luc[t] = performance.now(); };
 function don() {
   const nay = performance.now(); if (nay - lanDon < 1000) return; lanDon = nay;
   const cu = Object.keys(luc).filter(t => A[t]).sort((a, b) => luc[a] - luc[b]); let du = cu.length - GIU;
-  for (const t of cu) { if (du <= 0 || nay - luc[t] < NGHI) break; if (!A[t].width || A[t].cho || /^hu_/.test(t) && !TiemCa.boHu(t)) continue; delete A[t]; delete luc[t]; Ca3D.bo(t); du--; }
+  for (const t of cu) { if (du <= 0 || nay - luc[t] < NGHI) break; if (!A[t].width || A[t].cho || /^hu_/.test(t) && !TiemCa.boHu(t)) continue; delete A[t]; delete luc[t]; Lac.bo(t); du--; }
   lucAo[maAo] = nay; const ao = Object.keys(lucAo).filter(m => m !== maAo && m !== maCu && m !== 'b20' && !SAN.has(m) && A[m] && A[m].width).sort((a, b) => lucAo[b] - lucAo[a]);
   for (const m of ao.slice(GIU_AO - 1)) if (nay - lucAo[m] > NGHI) { delete A[m]; delete lucAo[m]; }
 }
 /* dựng khối cá lần lượt, mỗi khung hình chỉ dựng trong vài phần nghìn giây, để mở ao đông cá không khựng */
-const hangKhoi = []; let henKhoi = 0;
-function dungHang() { henKhoi = 0; const a = performance.now(); do { const [t, im] = hangKhoi.shift(); im.cho = 0; if (A[t] === im) Ca3D.dungKhoi(t, im); } while (hangKhoi.length && performance.now() - a < 5); if (hangKhoi.length) henKhoi = requestAnimationFrame(dungHang); }
-function napCa(t) { dung(t); if (A[t]) return A[t].width && !A[t].cho ? t : ''; const im = A[t] = new Image(); im.cho = 1; im.onload = () => { hangKhoi.push([t, im]); if (!henKhoi) henKhoi = requestAnimationFrame(dungHang); }; im.onerror = () => setTimeout(() => { if (A[t] === im) delete A[t]; }, 2000); im.src = hinh(t); return ''; }   // mạng chập chờn làm hụt hình thì lát sau tải lại
+const hangKhoi = []; let henKhoi = 0; const xepHang = (t, im) => { if (hangKhoi.some(h => h[1] === im)) return; hangKhoi.push([t, im]); if (!henKhoi) henKhoi = requestAnimationFrame(dungHang); };
+/* cá đeo phụ kiện có món treo thì hiện liền một khối trước, rồi tách món ra cho lắc lư (lac.js): mỗi lần một con, cách nhau một nhịp để mở ao đông cá không khựng. Đang tiết kiệm pin thì để liền */
+const hangTach = []; let henTach = 0;
+function tachDo() { henTach = 0; const [t, im] = hangTach.shift(); if (A[t] === im && !gon && Ca3D.co(t) && !Lac.co(t)) { if (Lac.tai(t, () => xepTach(t, im))) { Ca3D.bo(t); Lac.dung(t, im); } } if (hangTach.length) henTach = setTimeout(tachDo, 90); }
+function xepTach(t, im) { if (gon || !Lac.can(t) || hangTach.some(h => h[1] === im)) return; hangTach.push([t, im]); if (!henTach) henTach = setTimeout(tachDo, 90); }
+function dungCa(t, im) { if (Ca3D.co(t)) Lac.bo(t); Ca3D.dungKhoi(t, im); xepTach(t, im); }
+const doiGon = () => { for (const t in A) if (A[t] && A[t].width && !A[t].cho && Lac.can(t) && Ca3D.co(t)) if (gon) xepHang(t, A[t]); else xepTach(t, A[t]); };
+function dungHang() { henKhoi = 0; const a = performance.now(); do { const [t, im] = hangKhoi.shift(); im.cho = 0; if (A[t] === im) dungCa(t, im); } while (hangKhoi.length && performance.now() - a < 5); if (hangKhoi.length) henKhoi = requestAnimationFrame(dungHang); }
+function napCa(t) { dung(t); if (A[t]) return A[t].width && !A[t].cho ? t : ''; const im = A[t] = new Image(); im.cho = 1; im.onload = () => xepHang(t, im); im.onerror = () => setTimeout(() => { if (A[t] === im) delete A[t]; }, 2000); im.src = hinh(t); return ''; }   // mạng chập chờn làm hụt hình thì lát sau tải lại
 /* con có hình chéo (_x1) và chính diện (_x2) thì lúc xoay người chuyển dần qua hai hình đó, khỏi dẹp lép; hướng trái là lật gương. Hình tải khi con đó xuất hiện, chưa tải xong thì xoay kiểu cũ */
 const GOC = window.GOC_NHIN || {}, napGoc = k => { if (!A[k]) { const im = A[k] = new Image(); im.onload = () => Ca3D.dungKhoi(k, im, true); im.onerror = () => setTimeout(() => { delete A[k]; }, 4000); im.src = hinh(k); } return Ca3D.co(k); };
 const coGoc = t => { if (GOC[t] === undefined) return false; const a = napGoc(t + '_x1'), b = napGoc(t + '_x2'); return a && b; };
@@ -482,7 +488,7 @@ function ve(g, dt) {
     const o = c.getTransform(), trong = g.trong / 100;
     for (const b of g.ban) if (Khop.co(b.loai) && !b.bam) veBanKhoi(b, dt, trong);
     for (const b of g.ban) if (b.dan) veDan(b, dt, trong); else if (KHOI.test(b.loai)) { const q = vien['v' + b.id] || (vien['v' + b.id] = { x: b.x, y: b.y }), s = dt > 0 ? 1 / dt : 0, me = b.loai === 'E00'; const d = Object.assign(dang(b.id, { x: b.x, y: b.y, vx: (b.x - q.x) * s, vy: (b.y - q.y) * s, huong: b.huong }, dt, NHO * (me ? 225 : b.loai === 'E07' ? 205 : 150)), { trong }); q.x = b.x; q.y = b.y; if (b.loai === 'E07') { d.chui *= .5; if (b.lam > 0) d.sac = [1, .95, .45, .25 + .25 * Math.sin(T * 40)]; } if (me && b.lam > 0) d.nhai = Math.sin(b.lam * 20); veXoay(b.loai, d); }
-    for (const d of dan) { d.trong = trong; veXoay(d.ten, d); }
+    for (const d of dan) { d.trong = trong; const l = Lac.co(d.ten) && lacCua(d, dt); veXoay(d.ten, d, l && (p => Lac.ve(d.ten, p, l))); }
     for (const k of g.quai) if (Khop.co(k.loai)) {
       const met = k.tt === 'met', R = k.loai === 'R01', d = Khop.dang(k.loai, k.id, k, k.te > 0 ? 0 : dt, dongHo(k), k.nuot > 0, TO[k.loai]); if (k.te > 0) teCung(d);
       if (k.dau > 0) { d.x += (Math.random() - .5) * 10; d.sac = k.dau > .16 ? TRANG : null; } d.chui += met ? Math.sin(T * 3) * .22 : k.choang > 0 ? Math.sin(T * 16) * .1 : 0; d.trong = trong;
@@ -561,8 +567,10 @@ function denNha(a, trong, run) {
   toa(QAM, xd + 170 * DEN.ben, M - 4, 400, 50, .38 * a * run); toa(QAM, xd + 190 * DEN.ben, M + 90, 460, 260, .3 * a * (.4 + .6 * trong));
 }
 /* đồ của cá ở ao riêng (tiemca.js). Bộ bậc 1 có thân chuyển màu: mỗi khung hình vẽ lại nhiều nhất một con, mỗi con chừng 12 lần một giây */
-function napMac(m) { if (!m || !m.ten) return ''; if (!m.hu) return napCa(m.ten); dung(m.ten); if (A[m.ten]) return m.ten; if (!TiemCa.sanHu(m.hu) || khoiMoi) return ''; khoiMoi = 1; const o = TiemCa.thanHu(m.hu, T); if (!o) return ''; A[m.ten] = o; o.luc = T; Ca3D.dungKhoi(m.ten, o); return m.ten; }
-function doiThan(dan) { let cu = null; for (const d of dan) { const m = d.mac, o = m && m.hu && d.ten === m.ten && A[m.ten]; if (o && o.dong && T - o.luc > .08 && (!cu || o.luc < cu[0].luc)) cu = [o, m]; } if (cu) { TiemCa.thanHu(cu[1].hu, T); cu[0].luc = T; Ca3D.thay(cu[1].ten, cu[0]); } }
+function napMac(m) { if (!m || !m.ten) return ''; if (!m.hu) return napCa(m.ten); dung(m.ten); if (A[m.ten]) return m.ten; if (!TiemCa.sanHu(m.hu) || khoiMoi) return ''; khoiMoi = 1; const o = TiemCa.thanHu(m.hu, T); if (!o) return ''; A[m.ten] = o; o.luc = T; dungCa(m.ten, o); return m.ten; }
+/* phụ kiện của một con đang lắc tới đâu */
+function lacCua(d, dt) { const f = d.f, k = 'l' + f.id, s = vien[k] || (vien[k] = { q: d.quay }), w = dt > 0 ? (d.quay - s.q) / dt : 0; s.q = d.quay; return Lac.buoc(s, d.ten, f.id, dt, T, Math.hypot(f.vx || 0, f.vy || 0) / d.cao, w, (f.vy || 0) / d.cao); }
+function doiThan(dan) { let cu = null; for (const d of dan) { const m = d.mac, o = m && m.hu && d.ten === m.ten && A[m.ten]; if (o && o.dong && T - o.luc > .08 && (!cu || o.luc < cu[0].luc)) cu = [o, m]; } if (cu) { TiemCa.thanHu(cu[1].hu, T); cu[0].luc = T; Ca3D.thay(cu[1].ten, Lac.than(cu[1].ten, cu[0])); } }
 function hatMac(d, phan) { const m = d.mac; if (m && m.hat && (m.hat.con || d.ten === m.ten)) TiemCa.veHat(c, m.hat, T, d.gx, d.y, d.cao, Math.cos(d.quay), d.chui, phan); }
 const napSang = () => { if (!AM) { AM = vetSang('255,206,120'); LANH = vetSang('190,222,255'); QAM = quang('255,196,104'); QCAM = quang('255,122,40'); QLANH = quang('206,226,255'); } };
 function veDemNen(a, trong, sangTrang) {
@@ -600,7 +608,7 @@ function veMua(bao, a, trong) {
   g = c.createLinearGradient(0, M - 90, 0, M - 20); g.addColorStop(0, 'rgba(206,222,230,0)'); g.addColorStop(.7, 'rgba(206,222,230,.26)'); g.addColorStop(1, 'rgba(206,222,230,.06)'); c.globalAlpha = a * (1 - .5 * dem); c.fillStyle = g; c.fillRect(-20, M - 90, W + 40, 70);   // hơi nước là là trên mặt ao
   if (dem > .01) { c.save(); c.globalCompositeOperation = 'lighter'; denNha(dem * a * .55, trong, 1 + .04 * Math.sin(T * 7)); c.restore(); }
   LOP.forEach(([so, dai, rong, v, dam], l) => {
-    const n = Math.round(so * (gon ? .5 : 1) * (1 + .4 * bao) * W / 1600), vong = [];
+    const n = Math.round(so * (gon ? .35 : .5) * (1 + .4 * bao) * W / 1600), vong = [];
     c.save(); c.transform(1, 0, -k, 1, 0, 0);
     for (let i = 0; i < n; i++) {
       const id = i + l * 500, xa = l ? ngau(id, 9) : ngau(id, 9) * .5, yd = M - 27 + xa * 30, D = yd + dai, vv = v * (.88 + ngau(id, 3) * .24), q = T * vv / D + ngau(id, 1), s = Math.floor(q), y = (q - s) * D, con = Math.min(1, (dai - y + yd) / dai);
@@ -780,6 +788,6 @@ function veHat(dt) {
     c.globalAlpha = Math.min(1, (1 - p.t / p.s) * 2); if (p.k === 'bot') c.drawImage(A.bot, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); else if (p.k === 'sao') sao(p.x, p.y, p.r, '#ffe27a'); else { c.fillStyle = p.k === 'bun' ? 'rgba(104,82,36,.6)' : 'rgba(215,248,250,.9)'; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); } }
   c.globalAlpha = 1;
 }
-window.Ve = { get chanBien() { return chanBien; }, noi(x, y, s, m, co) { chu.push({ x, y, s, m, co, t: 0, lau: 1 }); }, toe(x, y, n) { them(n || 10, x, y, { v: 130, r: 9, s: .9, k: 'sao' }); }, song(x) { dapNuoc(x, 90, 3); }, hinhMac(m) { khoiMoi = 0; const k = napMac(m); return k && A[k]; }, hinhRieng(l, lon, h, m) { khoiMoi = 0; const t = hinhRieng(l, lon, h, m); return t && A[t]; }, hinh, datTen(t) { tenAo = t; }, gon(v) { gon = v; }, leBien(x) { leBien = x; }, datAo, nap, datCo, ve, suKien, xoaHet() { hat = []; chu = []; tia = []; xac = []; choi = []; luoi = []; dien = []; vien = {}; cuop = {}; rung = 0; gNay = null; if (VS) VS.xoa(); Khop.xoa(); },
+window.Ve = { get chanBien() { return chanBien; }, noi(x, y, s, m, co) { chu.push({ x, y, s, m, co, t: 0, lau: 1 }); }, toe(x, y, n) { them(n || 10, x, y, { v: 130, r: 9, s: .9, k: 'sao' }); }, song(x) { dapNuoc(x, 90, 3); }, hinhMac(m) { khoiMoi = 0; const k = napMac(m); return k && A[k]; }, hinhRieng(l, lon, h, m) { khoiMoi = 0; const t = hinhRieng(l, lon, h, m); return t && A[t]; }, hinh, datTen(t) { tenAo = t; }, gon(v) { if (gon !== !!v) { gon = !!v; doiGon(); } }, leBien(x) { leBien = x; }, datAo, nap, datCo, ve, suKien, xoaHet() { hat = []; chu = []; tia = []; xac = []; choi = []; luoi = []; dien = []; vien = {}; cuop = {}; rung = 0; gNay = null; if (VS) VS.xoa(); Khop.xoa(); },
   gan(f) { VS = f({ A, tinh, uon, mem, them, chuVe, demNguoc, vongCho, vuong, thanhMau, sao, bong, bongNoi, dapNuoc, nuoc, coVe, hinhCa, hinh, gocPhang, vePhang, tamPhang, get chu() { return chu; }, get tia() { return tia; }, get c() { return c; }, get g() { return gNay; }, get W() { return W; }, get T() { return T; }, NHO, set rung(v) { rung = Math.max(rung, v); } }); window.Ve.song_ = VS; } };
 })();

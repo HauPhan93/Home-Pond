@@ -42,10 +42,14 @@
 #cTuong{position:relative;flex:1;min-height:0;display:flex}#cTuong .tLat{z-index:2}#cTrai{left:calc(var(--u)*-14)}#cPhai{right:calc(var(--u)*-14);transform:translateY(-50%) scaleX(-1)}
 #cDs.mua{display:grid;grid-template:repeat(2,minmax(0,1fr))/none;grid-auto-flow:column;grid-auto-columns:25%;scroll-snap-type:x mandatory;grid-auto-rows:auto;gap:calc(var(--u)*4) 0;max-width:none;margin:0;width:auto;overflow:auto hidden;touch-action:pan-x;justify-content:safe center}
 .cTreo{--g:calc(var(--u)*47);container-type:size;scroll-snap-align:start;position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;padding:0;border:0;background:none;color:var(--muc)}
-.cTreo>span{position:relative;flex:none;width:min(84cqw,calc((100cqh - var(--g))*.797));aspect-ratio:510/640;transform-origin:50% 6%;animation:cDu 3.6s ease-in-out infinite alternate}.cTreo:nth-child(3n)>span{animation-delay:-1.3s}.cTreo:nth-child(3n+1)>span{animation-delay:-2.4s}.cTreo>span img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.cTreo .con{inset:40% 11% 9% 11%;width:78%;height:51%}
+.cTreo>span{position:relative;flex:none;width:min(84cqw,calc((100cqh - var(--g))*.797));aspect-ratio:510/640;transform-origin:50% 6%;animation:cDu 3.6s ease-in-out infinite alternate}.cTreo:nth-child(3n)>span{animation-delay:-1.3s}.cTreo:nth-child(3n+1)>span{animation-delay:-2.4s}.cTreo>span img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.cTreo .tui{position:absolute;inset:0;transform-origin:50% 6%}.cTreo>span .con{inset:40% 11% 9% 11%;width:78%;height:51%}.cTreo>span .bong{left:-15.7%;top:-12.5%;width:131.4%;height:125%;transform:translate(3.5%,3.5%);transform-origin:50% 16%}.cTreo>span .day{left:22%;top:80%;width:56%;height:15%}.cTreo .ca{position:absolute;left:4%;top:28.5%;width:92%;height:73.3%}
+/* bịch đang động: cá khối thay hình cá phẳng, cả bịch do bichca.js đưa nên thôi đưa bằng css */
+.cTreo.dong>span{animation:none}.cTreo.dong .con{display:none}.cTreo.dong.thay :is(.tui,.bong,.ca,.day,.truoc){will-change:transform}
+.cTreo .bot{display:none;position:absolute;left:80%;top:74%;width:3.2%;aspect-ratio:1;border-radius:50%;border:1px solid #ffffffb0;background:radial-gradient(circle at 35% 30%,#fff,#fff0 45%);opacity:0;animation:cBot 5s linear infinite}.cTreo .bot.nho{left:15%;top:72%;width:2.2%;animation-delay:-2.6s}.cTreo.dong.thay .bot{display:block}.cTreo:nth-child(odd) .bot{animation-duration:6.2s}
+@keyframes cBot{12%{opacity:.85}80%{opacity:.8}to{transform:translate(-40%,-620%);opacity:0}}
 /* tên cá viết trên một mảnh giấy cũ, nằm dưới bịch, không đè lên bịch */
 .cTreo>b{flex:none;margin:calc(var(--u)*3) 0 0;display:flex;align-items:center;justify-content:center;min-width:calc(var(--u)*124);height:calc(var(--u)*43);padding:0 calc(var(--u)*17) calc(var(--u)*3);background:url(../hinh/giay_ten.webp) center/100% 100% no-repeat;font:800 calc(var(--u)*25)/1 Barlow;white-space:nowrap}
-.cTreo.cho .con{filter:brightness(0) opacity(.3)}.cTreo.kho .con{filter:saturate(.35)}.cTreo:active>span{animation:none;transform:scale(.95)}.cTreo.go>span{animation:cGo .4s ease-in forwards}
+.cTreo.cho .con{filter:brightness(0) opacity(.3)}.cTreo.kho :is(.con,.ca){filter:saturate(.35)}.cTreo:active>span{animation:none;transform:scale(.95)}.cTreo.go>span{animation:cGo .4s ease-in forwards}
 @keyframes cDu{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}@keyframes cGo{40%{transform:translateY(-6%) scale(1.06)}to{transform:translateY(30%) scale(1.15);opacity:0}}
 .be .cTreo{--g:calc(var(--u)*53)}.be .cTreo>b{font-size:calc(var(--u)*30);min-width:calc(var(--u)*140);height:calc(var(--u)*49)}
 #cTu.nay{animation:cNay .5s ease-out}@keyframes cNay{40%{transform:scale(1.14)}}
@@ -150,3 +154,5 @@
 .cO:has(>.cTim)>.cHinh{translate:calc(var(--u)*5) calc(var(--u)*6);scale:.92}
 /* cá hiếm của hồ câu chung: hình dài, vừa khít ô */
 .cHinh.ho:not(.an)>*{left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none;object-fit:contain}.cO .cHinh.ho:not(.an)>*{width:80%!important}.cO.chua .an>img[src*=cau]{left:4%;width:78%}#cLoc .loHo img{object-fit:contain}
+/* iPad màn vuông: thanh trên hẹp, tiền nhiều thì câu hướng dẫn nhỏ lại cho đủ chữ */
+@media (max-aspect-ratio:7/5){#tDau{gap:calc(var(--u)*16)}#tGiai{font-size:calc(var(--u)*20)!important;line-height:1.08}}

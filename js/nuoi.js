@@ -56,7 +56,7 @@ function khung(dt) {
   if ((nhip += dt) > .5) { nhip = 0; troi(); const f = chon && lay(); if (f) veCa($('eHinh'), f, .1); }
   { const v = chon && xem.get(chon); if (v && v.mac && v.mac.hu) { TiemCa.veThe($('eHinh'), v.mac.hu, g.t); $('eHinh').dataset.ma = ''; } }
   if ((daLuu += dt) > 20) luuLai();
-  Ve.ve(g, dt);
+  if ($('tiem').hidden) Ve.ve(g, dt);          // tiệm đang che kín ao thì khỏi vẽ ao
 }
 /* cho giờ thật trôi; vang: gộp những gì xảy ra lúc tắt game thành một câu */
 function troi(vang) {

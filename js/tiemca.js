@@ -44,7 +44,7 @@ function veLe() {
 }
 
 let san = null; function mo() { san = san || ['tui_bi_an', 'tui_co', 'tay_dua'].map(n => { const i = new Image(); i.src = `hinh/${n}.webp`; return i; }); $('tiem').classList.add('ca'); the = 'mua'; loc = ''; dung(); }
-function dong() { $('tiem').classList.remove('ca'); $('cBang').hidden = true; ban = false; $('tGiai').textContent = giaiCu; dauTang(); }
+function dong() { BichCa.thoi(); $('tiem').classList.remove('ca'); $('cBang').hidden = true; ban = false; $('tGiai').textContent = giaiCu; dauTang(); }
 let giaiCu = '';
 /* lọc bộ sưu tập theo loài: loc rỗng là xem tất cả. Mỗi loài có 18 loại (loài không vảy 19, thêm Bóng bảy màu): mười màu, Trăng rằm, một hiệu ứng bậc 1 và sáu dạng cá hiếm Hên Xui, không nhân với năm bộ phụ kiện */
 let loc = ''; const moiLoai = l => THU.slice().reverse().flatMap(n => n === 3 ? [...kieuCua(l, n), ...HX] : kieuCua(l, n)), soRa = l => moiLoai(l).filter(k => daRa(l, k)).length;
@@ -61,12 +61,12 @@ function dung(giu) {
   const cu = giu ? $('cDs').scrollLeft : 0;
   $('soVi').textContent = K.QUAN(K.vi); $('tGiai').textContent = the === 'tu' ? cauLoc() : conTang() ? Dich`Tiệm tặng bạn ${conTang()} bịch. Chọn một loài treo trên tường nhé!` : Dich('Chọn một loài treo trên tường, tiệm đưa bạn một bọc bí ẩn.');
   for (const [i, t] of [['cMua', 'mua'], ['cTu', 'tu']]) $(i).className = the === t ? 'co' : ''; $('cMua').textContent = conTang() ? Dich`Tặng bạn ${conTang()} bịch` : Dich`Mua đồ: ${K.VND(GIA)}`; $('cTu').textContent = Dich`Bộ sưu tập: ${soThe()}`; $('cLe').hidden = the !== 'mua'; veLe(); veLoc(); const o = $('cDs'); o.textContent = ''; o.className = the; o.scrollTop = 0; const lat = () => { const m = the === 'mua'; o.classList.toggle('daCuon', !m && o.scrollTop > 4); $('cTrai').hidden = !m || o.scrollLeft < 8; $('cPhai').hidden = !m || o.scrollLeft > o.scrollWidth - o.clientWidth - 8; }; o.onscroll = lat; requestAnimationFrame(() => { o.scrollLeft = cu; lat(); });
-  if (the === 'mua') for (const l of LOAI) { const b = document.createElement('button'), co = K.vi >= gia(); b.className = 'cTreo' + (co ? '' : ' kho'); b.dataset.ma = l; b.innerHTML = `<span><img src="hinh/tui_nuoc.webp" alt=""><img class="con" src="${`hinh/the/${l}.webp`}" alt=""></span><b>${gon(l)}</b>`; b.onclick = () => mua(l, b); o.append(b); }
+  if (the === 'mua') for (const l of LOAI) { const b = document.createElement('button'), co = K.vi >= gia(); b.className = 'cTreo' + (co ? '' : ' kho'); b.dataset.ma = l; b.innerHTML = BichCa.the(l) + `<b>${gon(l)}</b>`; b.onclick = () => mua(l, b); o.append(b); }
   else if (!soThe() && !loc) o.innerHTML = '<p>' + Dich('Bộ sưu tập còn trống. Qua thẻ Mua đồ, chọn loài mình thích trên tường nhé!') + '</p>';
   else { if (!loc || loc === 'ho') for (const l of HO) if (loc || CaHo.co[l]) o.append(theHo(l));
   [...ca, ...LOAI.flatMap(l => HX.map(k => daRa(l, k)).filter(Boolean))].filter(c => !loc || c.l === loc).sort((a, b) => bacCua(a) - bacCua(b) || (b.id || 0) - (a.id || 0)).forEach(c => { const b = document.createElement('button'), n = bacCua(c); b.className = 'cO bac' + n; b.innerHTML = (laThich(c) ? '<img class="cTim" src="hinh/i_tim.webp" alt="">' : '') + khung(c) + `<b>${tenThe(c).replace(/^Cá /, '').replace(/^./, x => x.toUpperCase())}</b>${sao(n)}`; b.onclick = () => { Am.keu('nhat'); xem(c); }; o.append(b); }); }
   if (the === 'tu' && loc && loc !== 'ho') for (const k of moiLoai(loc)) if (!(laHx(k) && daRa(loc, k)) && !ca.some(c => c.l === loc && c.k === k)) { const c = daRa(loc, k), b = document.createElement('div'), n = bacCua({ l: loc, k }); b.className = 'cO ' + (c ? 'tra' : 'chua') + ' bac' + n; b.innerHTML = (c ? khung(c) : `<div class="cHinh an">${xam(loc)}</div>`) + `<b>${c ? Dich('Đã trả lại') : '?'}${laHx(k) ? `<small>${Dich('Hên Xui')}</small>` : ''}</b>${sao(n)}`; o.append(b); }   // loại chưa ra thì bóng xám, ra rồi mà trả lại thì hình mờ
-  chayHu(); chayHx(); dauTang();
+  if (the === 'mua') BichCa.chay(o); else BichCa.thoi(); chayHu(); chayHx(); dauTang();
 }
 let hBao = 0; function bao(t) { const n = $('cBao'); n.textContent = t; n.hidden = false; Am.keu('thoi'); clearTimeout(hBao); hBao = setTimeout(() => { n.hidden = true; }, 2600 + Math.max(0, t.length - 50) * 60); }
 
