@@ -139,7 +139,7 @@ let khoiMoi = 0;
 const GIU = 90, GIU_AO = 2, NGHI = 8000, SAN = new Set(TEN), luc = {}, lucAo = {}; let lanDon = 0;
 const dung = t => { if (!SAN.has(t)) luc[t] = performance.now(); };
 function don() {
-  const nay = performance.now(); if (nay - lanDon < 1000) return; lanDon = nay;
+  const nay = performance.now(); if (nay - lanDon < 1000) return; lanDon = nay; if (window.TiemCa) TiemCa.donHat(T);
   const cu = Object.keys(luc).filter(t => A[t]).sort((a, b) => luc[a] - luc[b]); let du = cu.length - GIU;
   for (const t of cu) { if (du <= 0 || nay - luc[t] < NGHI) break; if (!A[t].width || A[t].cho || /^hu_/.test(t) && !TiemCa.boHu(t)) continue; delete A[t]; delete luc[t]; Lac.bo(t); du--; }
   lucAo[maAo] = nay; const ao = Object.keys(lucAo).filter(m => m !== maAo && m !== maCu && m !== 'b20' && !SAN.has(m) && A[m] && A[m].width).sort((a, b) => lucAo[b] - lucAo[a]);

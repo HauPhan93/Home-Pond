@@ -147,9 +147,18 @@ let hHu = 0, luc = 0; function chayHu() {
   cancelAnimationFrame(hHu); const ds = () => [...document.querySelectorAll('#tCaHang canvas.hu, #dMac canvas.hu')];
   const ve = t => { const cs = ds(); if (!cs.length) return; hHu = requestAnimationFrame(ve); if (t - luc < 30) return; luc = t; for (const o of cs) { const v = o.getBoundingClientRect(); if (v.width && v.bottom > 0 && v.top < innerHeight && v.right > 0 && v.left < innerWidth) veO(o, t / 1000); } }; hHu = requestAnimationFrame(ve);
 }
+/* cá bậc 1: thêm một lớp bay quanh cho nổi (hieuung5.js), sau lưng rồi trước mặt; Trăng rằm, Bóng bảy màu, cá con, lúc tiết kiệm pin hay máy giảm chuyển động thì không có */
+const lop5 = (c, l, tr, k, t, S, truoc) => { if (!tr && !EM && !K.tietPin) HieuUng5.ve(c, l, k, t, S, truoc); };
+/* trên thẻ: lớp sau lưng mờ dần ở mép ô cho khỏi bị cắt thẳng và khỏi chạm cột sao */
+function moMep(c) {
+  const w = c.canvas.width, h = c.canvas.height; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-in';
+  for (const g of [c.createLinearGradient(0, 0, w, 0), c.createLinearGradient(0, 0, 0, h)]) { g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.16, '#000'); g.addColorStop(.8, '#000'); g.addColorStop(.97, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+  c.restore();
+}
+const sau5 = (c, l, tr, k, t, S) => { if (tr || EM || K.tietPin) return; lop5(c, l, tr, k, t, S, false); moMep(c); };
 function veO(o, t) {                                     // ô vẽ có cùng khung với hình của các bộ khác nên đặt vào đâu cũng vừa
   const k = kHu(o.dataset.l, +o.dataset.b, 0, +o.dataset.tr || 0); if (!k) return; if (o.style.background) o.style.background = ''; const [ox, oy, w] = k.khung, S = Math.round(Math.max(60, Math.min(560, Math.min(o.clientWidth, o.clientHeight) * Math.min(2, devicePixelRatio))) / w), px = Math.round(S * w);
-  if (o.width !== px) o.width = o.height = px; const c = o.getContext('2d'); c.clearRect(0, 0, px, px); c.save(); c.translate(-ox * S, -oy * S); H.veCa(c, k, t, S); c.restore();
+  if (o.width !== px) o.width = o.height = px; const c = o.getContext('2d'); c.clearRect(0, 0, px, px); c.save(); c.translate(-ox * S, -oy * S); const l = o.dataset.l, tr = +o.dataset.tr || 0; sau5(c, l, tr, k, t, S); H.veCa(c, k, t, S); lop5(c, l, tr, k, t, S, true); c.restore();
 }
 for (const [i, d] of [['cTrai', -1], ['cPhai', 1]]) $(i).onclick = () => { Am.keu('nhat'); const o = $('cDs'), c = o.children; o.scrollBy({ left: d * 4 * (c[2].offsetLeft - c[0].offsetLeft), behavior: 'smooth' }); };   // mỗi hàng bốn con, bấm một lần sang bốn con kế tiếp
 $('cMua').onclick = () => { Am.keu('nhat'); the = 'mua'; dung(); }; $('cTu').onclick = () => { Am.keu('nhat'); the = 'tu'; dung(); };
@@ -190,13 +199,27 @@ function boHu(t) {
 const sanHu = h => !!kHu(h.l, h.b, 1, h.tr);   // tải hình trước, chưa vẽ
 const conHu = {}, SAC = { chay: k => k.mau, may: k => k.may.map(m => m[1]), sao_choi: k => k.ds.flatMap(d => [d[2], d[1]]), vay_chop: k => k.mau, ngoc: k => k.mau };
 /* phần bay quanh cá trong ao: x, y là giữa con cá, co là bề rộng cá, ngang từ -1 (quay trái) tới 1 (quay phải) */
+/* cá 5 sao: các con cùng một bộ có phần bay quanh giống hệt nhau, nên mỗi bộ chỉ vẽ sẵn ra hai tấm (sau lưng, trước mặt) chừng 15 lần một giây rồi dán cho từng con; mỗi khung hình vẽ lại nhiều nhất 4 bộ. Bộ nào 10 giây không thấy thì bỏ tấm */
+const tamHat = {}, BIEN = .9, DON = 10; let luotHat = 0, conLuot = 0;
+function donHat(t) { for (const m in tamHat) if (Math.abs(t - tamHat[m].dung) > DON) { for (const o of tamHat[m].o) o.width = o.height = 0; delete tamHat[m]; } }   // ve.js gọi mỗi giây
+function layHat(l, b, k, t, cx, cy) {
+  if (t !== luotHat) { luotHat = t; conLuot = 4; }
+  const m = l + b; let q = tamHat[m]; if (!q) { q = tamHat[m] = { luc: -9, o: [0, 1].map(() => document.createElement('canvas')) }; const p = Math.min(innerWidth, innerHeight) < 460 ? 300 : 440; for (const o of q.o) o.width = o.height = p; } q.dung = t;
+  if (q.luc < 0 || Math.abs(t - q.luc) > .062 && conLuot > 0) {
+    conLuot--; q.luc = t; HieuUng5.dam = .68; const p = q.o[0].width, S = p / BIEN / 2;
+    q.o.forEach((o, i) => { const c = o.getContext('2d'); c.clearRect(0, 0, p, p); c.save(); c.translate(p / 2 - cx * S, p / 2 - cy * S); if (!i) lop5(c, l, 0, k, t, S, false); H.veCa(c, k, t, S, i ? 'truoc' : 'sau'); if (i) lop5(c, l, 0, k, t, S, true); c.restore(); }); HieuUng5.dam = 1;
+  }
+  return q.o;
+}
 function veHat(c, { l, b, con, tr }, t, x, y, co, ngang, chui, phan) {
   let k, S, cx = .5, cy = .5; if (con) { const h = DO.LOAI[l].hu; k = conHu[l] || (conHu[l] = { kieu: 'bui', nhe: 1, con: 1, x0: .05, x1: .95, y0: .24, y1: .78, sac: SAC[h.kieu] ? SAC[h.kieu](h) : null }); S = co; }
   else { k = kHu(l, b, 1, tr); if (!k) return; const w = k.khung[2] / RONG; S = co / w; cx = k.khung[0] + .86 * w; cy = k.khung[1] + .75 * w; }
-  c.save(); c.translate(x, y); c.scale(Math.abs(ngang) < .3 ? (ngang < 0 ? -.3 : .3) : ngang, 1); c.rotate(chui || 0); c.translate(-cx * S, -cy * S); H.veCa(c, k, t, S, phan); c.restore();
+  c.save(); c.translate(x, y); c.scale(Math.abs(ngang) < .3 ? (ngang < 0 ? -.3 : .3) : ngang, 1); c.rotate(chui || 0);
+  if (con || tr || EM || K.tietPin) { c.translate(-cx * S, -cy * S); H.veCa(c, k, t, S, phan); } else c.drawImage(layHat(l, b, k, t, cx, cy)[phan === 'sau' ? 0 : 1], -BIEN * S, -BIEN * S, BIEN * 2 * S, BIEN * 2 * S);
+  c.restore();
 }
 /* con cá trên thẻ: đủ hiệu ứng */
-function veThe(o, { l, b, tr }, t) { const k = kHu(l, b, 0, tr); if (!k) return false; const c = o.getContext('2d'), S = Math.round(o.height / (tr === 1 ? .88 : .76)); c.clearRect(0, 0, o.width, o.height); c.save(); c.translate((o.width - S) / 2, o.height * .5 - S * (tr === 1 ? .46 : .49)); H.veCa(c, k, t, S); c.restore(); return true; }
+function veThe(o, { l, b, tr }, t) { const k = kHu(l, b, 0, tr); if (!k) return false; const c = o.getContext('2d'), S = Math.round(o.height / (tr === 1 ? .88 : .76)); c.clearRect(0, 0, o.width, o.height); c.save(); c.translate((o.width - S) / 2, o.height * .5 - S * (tr === 1 ? .46 : .49)); sau5(c, l, tr, k, t, S); H.veCa(c, k, t, S); lop5(c, l, tr, k, t, S, true); c.restore(); return true; }
 let cho = null, xongMac = null;
 function thayDo(f, xong) { cho = f; xongMac = xong; $('dMac').hidden = false; veDo(); }
 function veDo() {
@@ -219,5 +242,5 @@ function doc(o) {
 }
 const dauTang = () => { const ca = oCa(); for (const [i, an] of [['tCa', ca], ['nTiemCa', 0]]) if (conTang() && !an) $(i).dataset.tang = conTang(); else delete $(i).dataset.tang; $('tNganAo').className = ca ? '' : 'co'; $('tCa').className = ca ? 'co' : ''; }; dauTang();
 gapDan();
-window.TiemCa = { tenMac: f => { const c = boCua(f); return c ? tenDu(c) : ''; }, gapHiem, gapDan, moTu, veAo, dauTang, macCua, macMan, thichCua, doiThich, tenMan, thayDo, thanHu, sanHu, boHu, veHat, veThe, RONG, LECH, BAC, kieuCua, LOAI, quay, goi, doc, get ca() { return ca; }, set may(r) { may = r; }, xem, mua, xemBac };
+window.TiemCa = { tenMac: f => { const c = boCua(f); return c ? tenDu(c) : ''; }, gapHiem, gapDan, moTu, veAo, dauTang, macCua, macMan, thichCua, doiThich, tenMan, thayDo, thanHu, sanHu, boHu, veHat, donHat, veThe, RONG, LECH, BAC, kieuCua, LOAI, quay, goi, doc, get ca() { return ca; }, set may(r) { may = r; }, xem, mua, xemBac };
 })();

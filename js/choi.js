@@ -398,12 +398,15 @@ const NHANH = 1.5, HET_NHANH = 120, tocDo = t => 1 + (NHANH - 1) * Math.max(0, M
 /* máy vẽ không kịp thì tự bớt độ nét từng nấc; bớt hết mà không nhanh hơn (như lúc máy bật tiết kiệm pin, chỉ cho 30 hình một giây) thì trả lại nét như cũ */
 /* đỡ hao pin: mọi máy vẽ nhiều nhất chừng 60 hình một giây dù màn hình 90 hay 120; bật Tiết kiệm pin thì 30 hình, bớt nét, đêm mưa vẽ gọn hơn */
 let tietPin = !!luu.doc('tietPin', 0), hanVe = 0; Ve.gon(tietPin);
-/* đang ngồi ngắm ao nuôi, chục giây không chạm máy thì vẽ 30 hình một giây cho đỡ hao pin; chạm một cái là lại 60 */
-let chamCuoi = 0; addEventListener('pointerdown', () => { chamCuoi = performance.now(); }, true); const thong = () => tietPin || !!(window.Nuoi && Nuoi.mo) && performance.now() - chamCuoi > 10000;
+/* ba giây không chạm máy thì vẽ 30 hình một giây cho đỡ hao pin, cả ao nuôi lẫn màn chơi; chạm một cái là lại 60, đang giữ hay kéo tay thì vẫn 60 */
+let chamCuoi = 0; for (const k of ['pointerdown', 'pointermove', 'pointerup', 'touchmove']) addEventListener(k, () => { chamCuoi = performance.now(); }, { capture: true, passive: true }); const thong = () => tietPin || performance.now() - chamCuoi > 3000;
 function denLuot(t) { const p = thong() ? 32 : 16; if (t < hanVe - 2 && hanVe - t < 100) return false; hanVe = Math.max(hanVe + p, t + p - 4); return true; }
 const NET = [2, 1.5, 1.25]; let net = 0, dem_ = 0, tong = 0, cham = 21, goc_ = 0, lui = 0;
-function datNet() { Ve.datCo(ao, g ? g.W : W, s, Math.min(NET[net], tietPin ? 1.5 : 2, devicePixelRatio || 1)); }
+/* điện thoại màn nhỏ mà rất nét: vẽ 1,75 lần là mắt không thấy khác, bớt được gần một phần tư số điểm phải tô */
+function datNet() { Ve.datCo(ao, g ? g.W : W, s, Math.min(NET[net], tietPin ? 1.5 : Math.min(innerWidth, innerHeight) < 460 ? 1.75 : 2, devicePixelRatio || 1)); }
+let thongCu = false;
 function doMuot(ms) {
+  if (thongCu !== thong()) { thongCu = !thongCu; dem_ = tong = 0; return; }   // vừa đổi giữa 60 và 30 hình thì đo lại từ đầu, kẻo tưởng máy chậm
   if (!(ms > 0 && ms < 250)) return; tong += ms; if (++dem_ < 120) return; const tb = tong / dem_; dem_ = tong = 0;
   if (goc_ && tb < goc_ * .88) goc_ = 0;                       // nấc vừa bớt có tác dụng, giữ
   if (tb <= cham * (thong() ? 2 : 1)) { goc_ = 0; return; }
@@ -411,7 +414,7 @@ function doMuot(ms) {
   else if (goc_) { net = lui; cham = tb * 1.25; goc_ = 0; datNet(); }
 }
 function lap(t) {
-  requestAnimationFrame(lap); if (!denLuot(t)) return; Am.nghi(nghiTay && !$('phu').hidden && $('tiem').hidden); const dt = Math.min(.05, (t - truoc) / 1000 || 0); if (window.Nuoi && Nuoi.mo || g && !nghi) doMuot(t - truoc); truoc = t; if (window.Nuoi && Nuoi.mo) return Nuoi.khung(dt); if (!g) return;
+  requestAnimationFrame(lap); if (!denLuot(t)) return; Am.choi(g || window.Nuoi && Nuoi.mo); Am.nghi(nghiTay && !$('phu').hidden && $('tiem').hidden); const dt = Math.min(.05, (t - truoc) / 1000 || 0); if (window.Nuoi && Nuoi.mo || g && !nghi) doMuot(t - truoc); truoc = t; if (window.Nuoi && Nuoi.mo) return Nuoi.khung(dt); if (!g) return;
   const di = dt * tocDo(g.t);
   if (!nghi) { if (di > .05) L.buoc(g, di / 2); L.buoc(g, di > .05 ? di / 2 : di); xuLy(); chayNhac(dt); if (++khung_ % 4 === 0) capNhat(); if ((henLuu += dt) > 5) luuVan(); }
   if (!nghi || khung_ % 6 === 0) Ve.ve(g, nghi ? 0 : di); if (nghi) khung_++;
@@ -419,8 +422,8 @@ function lap(t) {
 /* cửa cho ao riêng (nuoi.js) dùng chung ví tiền, ao đã mua và bảng thông báo */
 window.Choi = { get songDaMo() { return songMo() && !!sl.bao; }, get banSong() { return sl.ban; }, get thayRong() { return thayRong; }, hoiTen, veNha: () => veNha(), tamNghi, get ten() { return ten_; }, tiengNut: () => tiengNut(), get tietPin() { return tietPin; }, set tietPin(v) { tietPin = !!v; luu.ghi('tietPin', v ? 1 : 0); Ve.gon(tietPin); net = dem_ = tong = goc_ = 0; co(); }, luu, VND, QUAN, bang, diem, co, moTiem, moChon, get W() { return W; }, get s() { return s; }, get vi() { return vi; }, set vi(v) { vi = Math.max(0, Math.round(v)); luu.ghi('vi', vi); }, get aoCo() { return aoCo; }, get aoNay() { return aoNay; }, set aoNay(m) { aoNay = m; luu.ghi('aoNay', m); },
   roiMan() { luuVan(); g = null; song = 0; khung.classList.remove('song'); nghi = true; giauCanh(); $('hud').hidden = true; return true; } };   // ván đang chơi dở vẫn được lưu
-const tiengNut = () => { $('nTieng').textContent = Am.on ? Dich('Tiếng: bật') : Dich('Tiếng: tắt'); };
-$('nTieng').onclick = () => { Am.doi(); tiengNut(); }; tiengNut();
+const tiengNut = () => { $('nTieng').textContent = Am.on ? Dich('Tiếng: bật') : Dich('Tiếng: tắt'); const b = $('nLoa'); if (b) { b.classList.toggle('tat', !Am.on); b.setAttribute('aria-label', $('nTieng').textContent); } };
+$('nTieng').onclick = () => { Am.doi(); tiengNut(); }; if ($('nLoa')) $('nLoa').onclick = $('nTieng').onclick; tiengNut();
 $('nNghi').onclick = tamNghi; document.addEventListener('visibilitychange', () => { if (document.hidden) tamNghi(); });
 addEventListener('resize', co); addEventListener('orientationchange', () => setTimeout(co, 250)); co();
 /* về màn hình chọn hai kiểu chơi, bấm được từ mọi chỗ; ván đang chơi dở được lưu lại */

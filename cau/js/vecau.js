@@ -10,7 +10,7 @@ const DANG = { dung: DAU, keo: [[111.4, 170.8, 53.3, 57.7, 170.8], [107.3, 168.1
 /* nút Tiết kiệm pin trong Cài đặt của game có tác dụng ở đây luôn */
 const tietPin = !!HC.doc('tietPin', 0); let hanVe = 0;
 let s = 1, ox = 0, x0 = 0, x1 = W, y0 = 0, y1 = H, T = 0, truoc = 0, u = 1, px = 1;
-function co() { const w = innerWidth, h = innerHeight, d = Math.min(tietPin ? 1.5 : 2, devicePixelRatio || 1); cv.width = Math.round(w * d); cv.height = Math.round(h * d); s = Math.max(w / W, h / H); const vw = w / s, vh = h / s; x0 = Math.min((W - vw) / 2, 120); x1 = x0 + vw; y1 = y0 + vh; ox = -x0; px = 1 / s; s *= d; u = Math.min(w / 1180, h / 620); document.documentElement.style.setProperty('--u', u + 'px'); }
+function co() { const w = innerWidth, h = innerHeight, d = Math.min(tietPin ? 1.5 : Math.min(w, h) < 460 ? 1.75 : 2, devicePixelRatio || 1); cv.width = Math.round(w * d); cv.height = Math.round(h * d); s = Math.max(w / W, h / H); const vw = w / s, vh = h / s; x0 = Math.min((W - vw) / 2, 120); x1 = x0 + vw; y1 = y0 + vh; ox = -x0; px = 1 / s; s *= d; u = Math.min(w / 1180, h / 620); document.documentElement.style.setProperty('--u', u + 'px'); }
 addEventListener('resize', co); co();
 /* SAN: mặt sàn chòi và cầu, cao hơn mặt nước NUOC; TREN: mép trên hình lan can. Khung nước 0..1 đổi sang toạ độ hồ; đáy chừa một dải hẹp cho dòng nhắc nên chữ không bao giờ đè lên cá */
 const nX = x => x0 + x * (x1 - x0), sau = () => y1 - NUOC - 26 - 58 * u * px, nY = y => NUOC + 26 + y * sau();
@@ -44,7 +44,7 @@ function dauCan(o, dang, p) { const d = soDo(p.k, dang), q = p.x; return [o.x + 
 /* ---------- vào hồ, ra hồ ---------- */
 function bat({ may = '', dai = 0, so } = {}) {
   Am.mo(); Am.vung('b08'); Am.keu('mo'); $('man').textContent = ''; if (mang) mang.dong(); g = q = null; day_ = { cang: 0, giu: false }; anKeo(); giu = false; hat = []; vong = []; nay = []; moiRoi = []; noi = {}; lech = {}; B.xoa(); mat = {}; trung = mung = anhDep = null; ro = []; hiem = []; viec = {}; ketCa = ''; dut = null; lechGio = null; cu = {}; theo.clear(); ngoai = false; che = 'choi';
-  toi = nhanVat(); tenMinh = tenToi(); $('bRa').hidden = false; for (const i of ['tren', 'soNg', 'minh', 'noi']) $(i).hidden = true; loi(Dich('Đang vào hồ...'));
+  toi = nhanVat(); tenMinh = tenToi(); $('bRa').hidden = $('bLoa').hidden = false; for (const i of ['tren', 'soNg', 'minh', 'noi']) $(i).hidden = true; loi(Dich('Đang vào hồ...'));
   const m = Mang.vao({ may, dai, so, dang: toi, ten: tenMinh === TOI ? '' : tenMinh, khiMang: matMang, khiVao: lai => { mang = m; g = m.g; minhToi = m.toi; if (lai) lechGio = null; }, khiTin: tinToi, khiSuKien: suKien }); mang = m;
 }
 /* nối máy chủ trục trặc. doi: đang nối lại; khong: chưa vào được; mat, het: rớt lâu quá; dong: chưa tới giờ mở */
@@ -52,7 +52,7 @@ function matMang(vi, con) {
   if (vi === 'doi') return loi(Dich('Mạng yếu, đang nối lại...'), 1, 5); if (vi === 'dong') { moSau = Date.now() + con * 1e3; return ve(); } const conDo = ro.length || hiem.length; if (conDo && vi !== 'khong') return ketThuc(Dich('Rớt mạng mất rồi'), Dich('Cá đã câu được vẫn còn đủ. Mạng khỏe lại thì vào câu tiếp nhé.')); ve();
   the(vi === 'khong' ? Dich('Chưa vào được hồ') : Dich('Rớt mạng mất rồi'), `<p>${Dich('Bạn xem lại mạng rồi thử lần nữa nhé.')}</p>`, [[Dich('VỀ HỒ CÂU'), mo]]);
 }
-function dung() { ketCa = ''; viec = {}; if (mang) mang.dong(); mang = g = q = null; che = 'nghi'; ngoai = false; mung = trung = null; for (const i of ['tren', 'bRa', 'soNg', 'minh', 'noi', 'loi']) $(i).hidden = true; anKeo(); giu = false; }
+function dung() { ketCa = ''; viec = {}; if (mang) mang.dong(); mang = g = q = null; che = 'nghi'; ngoai = false; mung = trung = null; for (const i of ['tren', 'bRa', 'bLoa', 'soNg', 'minh', 'noi', 'loi']) $(i).hidden = true; anKeo(); giu = false; }
 function ve() { dung(); mo(); }
 function loi(t, do_, lau) { const o = $('loi'); o.textContent = t; o.className = do_ ? 'do' : ''; o.hidden = false; loiHen = lau ? T + lau : 0; }
 function the(tua, trong, nut, lop = '') { $('man').innerHTML = `<div class="the ${lop}"><h1>${tua}</h1>${trong}<div class="hang">${nut.map(([t, , l]) => `<button class="nut ${l || ''}">${t}</button>`).join('')}</div></div>`; [...$('man').querySelectorAll('.nut')].forEach((b, i) => { b.onclick = () => { Am.keu('nhat'); nut[i][1](null); }; }); }
@@ -137,6 +137,7 @@ const dangKeo = () => !!g && (!!q || !!g.chung && !ngoai && g.chung.tt !== 'goi'
 cv.addEventListener('pointerdown', e => { e.preventDefault(); if (dangKeo()) return giuTay(true); cham(e.clientX, e.clientY); });
 function giuTay(v) { if (v && !dangKeo() || giu === v) return; if (v && !q && toiN() && toiN().tuot > 0) return; giu = v; $('bKeo').classList.toggle('giu', v); if (q) q.giu = v; day_.giu = v; if (mang) mang.gui({ k: 'giu', v }); }
 $('bKeo').addEventListener('pointerdown', e => { e.preventDefault(); giuTay(true); }); for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, () => giuTay(false)); document.addEventListener('visibilitychange', () => { if (document.hidden) giuTay(false); }); addEventListener('contextmenu', e => e.preventDefault());
+const loa = () => { $('bLoa').classList.toggle('tat', !Am.on); $('bLoa').setAttribute('aria-label', Am.on ? Dich('Tiếng: bật') : Dich('Tiếng: tắt')); }; $('bLoa').onclick = () => { Am.doi(); loa(); }; loa();
 $('bRa').onclick = () => { if (ro.length || hiem.length) { Am.keu('nhat'); ketThuc(Dich('Về sớm nhé!'), ''); } else ve(); }; $('bNoi').onclick = () => { $('dsNoi').hidden = !$('dsNoi').hidden; }; L.NOI.forEach((t, i) => { const b = document.createElement('button'); b.textContent = Dich(t); b.onclick = () => { $('dsNoi').hidden = true; if (mang) mang.gui({ k: 'noi', c: i }); }; $('dsNoi').append(b); });
 
 /* ---------- vẽ ---------- */
@@ -257,8 +258,9 @@ function veTrung() {
   const g_ = c.createRadialGradient(X, y + tong / 2, 10, X, y + tong / 2, w); g_.addColorStop(0, '#fff3b8c0'); g_.addColorStop(1, '#fff3b800'); c.fillStyle = g_; c.fillRect(X - w, NUOC, w * 2, y1 - NUOC); motCa(ca, X - ((vx + vX) / 2 - .5 - v.lech) * W1, Y, w2, 1, .02, T * 5);
   chu(HC.ten(ca), X, ch, co_, '#ffe27a'); if (them) chu(Dich('Bạn đã có bộ này rồi'), X, ch + them, 25); if (A.i_sao) for (let n = 0; n < sao; n++) c.drawImage(A.i_sao, X + (n - sao / 2) * (e + 4), y, e, e * A.i_sao.height / A.i_sao.width); c.globalAlpha = 1;
 }
-/* đỡ hao pin: vẽ nhiều nhất chừng 60 hình một giây dù màn hình 120; Tiết kiệm pin thì 30; lúc chỉ có bảng chờ hay bảng kết quả thì 20 */
-function denLuot(t) { const p = che === 'choi' ? tietPin ? 32 : 16 : 48; if (t < hanVe - 2 && hanVe - t < 100) return false; hanVe = Math.max(hanVe + p, t + p - 4); return true; }
+/* đỡ hao pin: vẽ nhiều nhất chừng 60 hình một giây dù màn hình 120; Tiết kiệm pin thì 30, đang chờ cá mà ba giây không chạm cũng 30, mắc cá hay chạm là lại 60; lúc chỉ có bảng chờ hay bảng kết quả thì 20 */
+let chamCuoi = 0; for (const k of ['pointerdown', 'pointermove', 'pointerup', 'touchmove']) addEventListener(k, () => { chamCuoi = performance.now(); }, { capture: true, passive: true });
+function denLuot(t) { const p = che === 'choi' ? tietPin || !q && !(g && g.chung) && performance.now() - chamCuoi > 3000 ? 32 : 16 : 48; if (t < hanVe - 2 && hanVe - t < 100) return false; hanVe = Math.max(hanVe + p, t + p - 4); return true; }
 function khung(t) {
   requestAnimationFrame(khung); if (!denLuot(t)) return; const dt = Math.min(.05, (t - truoc) / 1000 || 0); truoc = t; T += dt; if (document.hidden) return; if (loiHen && T > loiHen) { loiHen = 0; $('loi').hidden = true; }
   if (g && lechGio !== null) { gio = performance.now() / 1e3 + lechGio; g.t = gio; if (g.con > 0 && che === 'choi') g.con -= dt; } HC.don(T);
@@ -289,7 +291,7 @@ function gio_() {
   return (o.length ? `<div class="ro">${o.map(([a, b, d, l, x]) => `<div class="${l}">${x ? `<span><img src="${a}" alt="" style="${khit(x)}"></span>` : `<img src="${a}" alt="">`}<b>${b}</b><small>${d}</small></div>`).join('')}</div>` : '') + (t.length ? `<p>${Dich`${t.length} con cá thường, nặng ${so1(tong)} ký. Lớn nhất là ${giuaCau(HC.ten(nang))} ${so1(nang.ky)} ký.`}</p>` : '');
 }
 function ketThuc(tua, loi_) {
-  const cao = gio_(), vui = ro.length || hiem.length, a = anhDep; if (mang) mang.dong(); giuTay(false); q = null; anKeo(); for (const i of ['loi', 'tren', 'bRa', 'noi', 'minh', 'soNg']) $(i).hidden = true; che = 'het'; ketCa = vui ? 'vui' : ''; Am.keu(vui ? 'thang' : 'het'); trung = null; if (g) { g.chung = null; for (const n of g.nguoi.values()) n.phao = n.keo = null; }
+  const cao = gio_(), vui = ro.length || hiem.length, a = anhDep; if (mang) mang.dong(); giuTay(false); q = null; anKeo(); for (const i of ['loi', 'tren', 'bRa', 'bLoa', 'noi', 'minh', 'soNg']) $(i).hidden = true; che = 'het'; ketCa = vui ? 'vui' : ''; Am.keu(vui ? 'thang' : 'het'); trung = null; if (g) { g.chung = null; for (const n of g.nguoi.values()) n.phao = n.keo = null; }
   const moi = ro.filter(x => x.k && x.moi).length, nut = [[Dich('VỀ HỒ CÂU'), ve]]; if (moi || hiem.length) nut.unshift([Dich('XEM BỘ SƯU TẬP'), () => veNha(null, moi ? 'tu' : 'ho')]);
   the(tua, `${loi_ ? `<p>${loi_}</p>` : ''}${moi ? `<p>${Dich`Bạn mở được ${moi} bộ đồ mới`}</p>` : ''}${a ? `<div class="anhCh"><b>${Dich`Cả hồ kéo được ${giuaCau(tenHo(a.l))}`}</b></div><p class="nho">${Dich(CaHo.CON[a.l].chuyen)}</p>` : ''}${cao || `<p>${Dich('Hôm nay cá chưa cắn câu. Lần sau thả mồi trước đầu cá nhé!')}</p>`}`, nut, a ? 'coAnh' : ''); if (a) $('man').querySelector('.anhCh').prepend(a.a);
 }

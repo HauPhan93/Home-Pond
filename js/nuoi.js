@@ -280,6 +280,6 @@ $('ao').addEventListener('pointerdown', e => {
 addEventListener('pagehide', luuLai); document.addEventListener('visibilitychange', () => { if (document.hidden) luuLai(); else if (mo) troi(1); });
 troi(); demSan();
 /* xoá hết để chơi lại từ đầu; chỉ giữ ngôn ngữ và bật tắt tiếng */
-function choiLai() { K.roiMan(); khoa = true; for (const k of Object.keys(localStorage)) if (k.startsWith('aonha.') && k !== 'aonha.ngonNgu' && k !== 'aonha.tieng' && k !== 'aonha.tietPin') localStorage.removeItem(k); location.reload(); }
+function choiLai() { K.roiMan(); khoa = true; for (const k of Object.keys(localStorage)) if (k.startsWith('aonha.') && k !== 'aonha.ngonNgu' && k !== 'aonha.tieng' && k !== 'aonha.nhacCho' && k !== 'aonha.tietPin') localStorage.removeItem(k); location.reload(); }
 window.Nuoi = { dong, moLuu, luuLai, choiLai, soCa: () => Object.values(n.ao).reduce((s, d) => s + d.length, 0), get mo() { return mo; }, khung, doiRong(w) { if (g) neBang(); if (g && w !== g.W) { const k = w / g.W; for (const v of g.ca) { v.x *= k; v.dx *= k; } g.W = w; } if (g) Ve.ve(g, 0); }, veLai() { if (mo) vaoAo(); }, moAo, taoMa, docMa, get n() { return n; }, get g() { return g; }, get xem() { return xem; }, troi, moThe };
 })();

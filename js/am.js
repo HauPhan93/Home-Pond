@@ -2,17 +2,20 @@
 (function () {
 'use strict';
 let C = null, tong, nhacG, on = true, nhip = 0, hen = null, nen = null, nghi = false, ngu = 0;
-try { on = localStorage.getItem('aonha.tieng') !== '0'; } catch (e) {}
+/* hai nút riêng: on là tiếng khi chơi (màn chơi, ao nuôi, câu cá), cho là nhạc ở màn hình chờ. Ai đã tắt tiếng từ trước khi có nút thứ hai thì nhạc chờ cũng tắt sẵn */
+let cho = true, dangChoi = true;
+try { on = localStorage.getItem('aonha.tieng') !== '0'; const v = localStorage.getItem('aonha.nhacCho'); cho = v === null ? on : v !== '0'; if (v === null) localStorage.setItem('aonha.nhacCho', on ? '1' : '0'); } catch (e) {}
+const nghe = () => dangChoi ? on : cho, ghi = (k, v) => { try { localStorage.setItem('aonha.' + k, v ? '1' : '0'); } catch (e) {} };
 /* đỡ hao pin: tắt tiếng, tạm nghỉ hay ẩn game thì cho cả bộ máy tiếng ngủ, cần lại thì đánh thức */
-const can = () => on && !nghi && !document.hidden;
+const can = () => nghe() && !nghi && !document.hidden;
 function thuc() { clearTimeout(ngu); if (C.state === 'running') return; const p = C.resume(); if (p && p.catch) p.catch(() => {}); }
 function choNgu(sau) { clearTimeout(ngu); if (!C) return; if (document.hidden) { if (C.state === 'running') C.suspend(); return; } ngu = setTimeout(() => { if (!can() && C.state === 'running') C.suspend(); }, sau); }
 function xet(sau) { if (!C) return; if (can()) { thuc(); if (!hen) nhac(); } else choNgu(sau); }
 function mo() {
   if (!C) {
-    if (!on) return;
+    if (!nghe()) return;
     const K = window.AudioContext || window.webkitAudioContext; if (!K) return;
-    C = new K(); tong = C.createGain(); tong.gain.value = on ? .55 : 0; tong.connect(C.destination);
+    C = new K(); tong = C.createGain(); tong.gain.value = .55; tong.connect(C.destination);
     nhacG = C.createGain(); nhacG.gain.value = .27; const loc = C.createBiquadFilter(); loc.type = 'lowpass'; loc.frequency.value = 2400; loc.Q.value = .4; nhacG.connect(loc); loc.connect(tong);   // nhạc nền êm: không tiếng vang, bớt chói
     nen = C.createBuffer(1, C.sampleRate, C.sampleRate); const a = nen.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1;
   }
@@ -61,7 +64,7 @@ const T = {
   thua: t => [440, 392, 330, 262].forEach((f, i) => not(f, t + i * .22, .5, .16, 'triangle')),
 };
 const last = {};
-function keu(k) { if (!C || !on || !T[k] || document.hidden) return; if (!can()) { thuc(); choNgu(1800); } const t = C.currentTime; if (last[k] && t - last[k] < .05) return; last[k] = t; T[k](t + .005); }
+function keu(k) { if (!C || !nghe() || !T[k] || document.hidden) return; if (!can()) { thuc(); choNgu(1800); } const t = C.currentTime; if (last[k] && t - last[k] < .05) return; last[k] = t; T[k](t + .005); }
 /* ---------- nhạc theo vùng: mỗi ao một nhạc cụ, một điệu riêng, đều tươi sáng nhẹ nhàng. Giai điệu soạn mới cho game này, không chép bài của ai ---------- */
 /* nốt: hoà âm riêng của từng nhạc cụ được dựng sẵn thành mẫu tiếng rồi mới phát, máy yếu vẫn chạy êm */
 const mauTieng = {};
@@ -130,6 +133,10 @@ function nhac() {
   if (C.state === 'running') { const t = C.currentTime; if (!kenh) { const v = vung; vung = null; doiVung(Object.keys(VUNG).find(k => VUNG[k] === v)); } if (nhipToi < t - .3) nhipToi = t + .06; while (nhipToi < t + .22) { motPhach(nhipToi); nhipToi += 30 / vung.nhip * (nhip % 2 ? 1.06 : .94); } }
   hen = setTimeout(nhac, 90);
 }
-window.Am = { vung(m) { if (C) doiVung(m); else vung = VUNG[m] || VUNG.b01; }, mo, keu, get on() { return on; }, nghi(v) { if (nghi !== !!v) { nghi = !!v; xet(300); } }, doi() { on = !on; try { localStorage.setItem('aonha.tieng', on ? '1' : '0'); } catch (e) {} mo(); if (C) tong.gain.setTargetAtTime(on ? .55 : 0, C.currentTime, .05); if (on) keu('nhat'); else choNgu(400); return on; } };
+window.Am = { vung(m) { if (C) doiVung(m); else vung = VUNG[m] || VUNG.b01; }, mo, keu, get on() { return on; }, nghi(v) { if (nghi !== !!v) { nghi = !!v; xet(300); } }, get cho() { return cho; },
+  doi() { on = !on; ghi('tieng', on); chinh(); return on; }, doiCho() { cho = !cho; ghi('nhacCho', cho); chinh(); return cho; },
+  choi(v) { v = !!v; if (v !== dangChoi) { dangChoi = v; if (C) { vang(); xet(400); } } } };                                // vào màn hay ra màn hình chờ thì theo đúng nút của chỗ đó
+function vang() { tong.gain.setTargetAtTime(nghe() ? .55 : 0, C.currentTime, .05); }
+function chinh() { mo(); if (!C) return; vang(); if (nghe()) keu('nhat'); else choNgu(400); }
 document.addEventListener('visibilitychange', () => xet(0));
 })();

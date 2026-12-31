@@ -13,7 +13,7 @@ function moNv(xong) {
 function dongNv(luu) { if (luu && tam >= 0) K.luu.ghi('nhanVat', tam); K.luu.ghi('daHoiNv', 1); Am.keu('nhat'); const f = sauNv; sauNv = null; if (f) { dong(); f(); } else { hien(); $('kChon').hidden = true; $('kBang').hidden = false; } }
 /* hỏi một lần lúc bấm Thả cá hay Chơi tiếp; đóng bảng thì thôi, sau này chọn trong Cài đặt */
 function hoiNv(xong) { if (!coNv || nv() >= 0 || K.luu.doc('daHoiNv', 0)) xong(); else moNv(xong); }
-function hien() { if (coNv) { const v = nv(); $('kMat2').hidden = v < 0; $('kNv').hidden = false; $('kNv').textContent = v < 0 ? Dich('Chọn hình') : Dich('Đổi hình'); if (v >= 0) $('kMat2').firstChild.src = `hinh/nvm${v}.webp`; } $('kTen').textContent = K.ten || Dich('Chưa đặt tên'); $('kTieng').textContent = Am.on ? Dich('Đang bật') : Dich('Đang tắt'); $('kTieng').classList.toggle('co', Am.on); if ($('kPin')) { $('kPin').textContent = K.tietPin ? Dich('Đang bật') : Dich('Đang tắt'); $('kPin').classList.toggle('co', K.tietPin); } for (const b of document.querySelectorAll('[data-tieng]')) b.classList.toggle('co', b.dataset.tieng === Dich.ma); }
+function hien() { if (coNv) { const v = nv(); $('kMat2').hidden = v < 0; $('kNv').hidden = false; $('kNv').textContent = v < 0 ? Dich('Chọn hình') : Dich('Đổi hình'); if (v >= 0) $('kMat2').firstChild.src = `hinh/nvm${v}.webp`; } $('kTen').textContent = K.ten || Dich('Chưa đặt tên'); $('kTieng').textContent = Am.on ? Dich('Khi chơi: bật') : Dich('Khi chơi: tắt'); $('kTieng').classList.toggle('co', Am.on); if ($('kCho')) { $('kCho').textContent = Am.cho ? Dich('Nhạc chờ: bật') : Dich('Nhạc chờ: tắt'); $('kCho').classList.toggle('co', Am.cho); } if ($('kPin')) { $('kPin').textContent = K.tietPin ? Dich('Đang bật') : Dich('Đang tắt'); $('kPin').classList.toggle('co', K.tietPin); } for (const b of document.querySelectorAll('[data-tieng]')) b.classList.toggle('co', b.dataset.tieng === Dich.ma); }
 function dong() { clearInterval(dem); $('caiDat').hidden = true; }
 function mo() { Am.keu('nhat'); hien(); $('kBang').hidden = false; $('kChac').hidden = true; if (coNv) $('kChon').hidden = true; $('caiDat').hidden = false; }
 if (coNv) { $('kMat2').onclick = $('kNv').onclick = () => { Am.keu('nhat'); moNv(); }; $('vXong').onclick = () => dongNv(1); $('vDong').onclick = () => dongNv(0); }
@@ -23,7 +23,7 @@ for (const m of ['mo', 'dsMan', 'chon', 'hud', 'nuoi', 'tDau', 'phu']) { const b
 for (const m of ['dsMan', 'hud', 'tDau', 'phu']) { const b = document.createElement('button'); b.className = 'nutVe'; b.textContent = '‹'; b.setAttribute('aria-label', Dich('Về màn hình chọn kiểu chơi')); b.onclick = () => { Am.mo(); Am.keu('nhat'); K.veNha(); }; const c = $(m).querySelector('.nutCai'); if (c) c.after(b); else $(m).prepend(b); }
 $('kDong').onclick = () => { Am.keu('nhat'); dong(); }; $('caiDat').onclick = e => { if (e.target === $('caiDat')) { if (coNv && !$('kChon').hidden) dongNv(0); else dong(); } };
 $('kDoi').onclick = () => K.hoiTen(hien);
-$('kTieng').onclick = () => { Am.doi(); K.tiengNut(); hien(); };
+$('kTieng').onclick = () => { Am.doi(); K.tiengNut(); hien(); }; if ($('kCho')) $('kCho').onclick = () => { Am.doiCho(); hien(); };
 if ($('kPin')) $('kPin').onclick = () => { Am.keu('nhat'); K.tietPin = !K.tietPin; hien(); };
 $('kMa').onclick = () => { dong(); Nuoi.moLuu(); };
 for (const b of document.querySelectorAll('[data-tieng]')) b.onclick = () => { if (b.dataset.tieng === Dich.ma) return; Nuoi.luuLai(); K.luu.ghi('ngonNgu', b.dataset.tieng); location.reload(); };

@@ -256,3 +256,11 @@ html #khung:not(.be) .the span.dai{font-size:20cqw;letter-spacing:-.02em}html #k
 /* iPad hẹp ngang: tới giờ câu thì hàng tên bảng chọn màn thu lại, dạt trái để chừa chỗ cho nút */
 #khung.hep.gioCau #dsMan>div:not(#oThan){gap:calc(var(--u)*12);align-self:flex-start;margin-left:calc(var(--l) + var(--u)*186)}#khung.hep.gioCau #dsMan h2{font-size:calc(var(--u)*42)}#khung.hep.gioCau #dsMan>div>:is(.vaoNuoi,.tiem){width:calc(var(--u)*196);font-size:calc(var(--u)*26)}
 @media (prefers-reduced-motion:reduce){.nutCau.mo,#baoCau{animation:none}}
+/* nút loa trong màn chơi: tắt mở tiếng lúc đang chơi */
+#nLoa{position:absolute;right:calc(var(--p) + var(--u)*98);top:calc(var(--u)*130);width:calc(var(--u)*86);height:calc(var(--u)*60);padding:0;border:0;border-radius:0;background:url(../hinh/i_loa.webp) center/contain no-repeat;filter:drop-shadow(0 calc(var(--u)*2) calc(var(--u)*3) #2a160880)}
+#nLoa.tat{background-image:url(../hinh/i_loa_tat.webp)}#nLoa::after{content:"";position:absolute;inset:calc(var(--u)*-10) calc(var(--u)*-6)}#nLoa:active{transform:scale(.92)}
+.be #nLoa{--u:var(--uT);right:auto;left:calc(var(--l) + var(--u)*456);top:calc(var(--u)*14);width:calc(var(--u)*98);height:calc(var(--u)*68)}
+/* biểu tượng trong khay: cục thức ăn tròn và mấy món đầy khung nhỏ lại cho đều với món khác, không chạm viền, chữ và số */
+#khay #moi img{transform:scale(.88)}#khay #moi img[src*=f01]{transform:scale(.74)}
+.be #khay #moi img{transform:translate(-7%,-7%) scale(.8)}.be #khay #moi img[src*=f01]{transform:translate(-7%,-7%) scale(.72)}
+#rAn img{transform:scale(.76)}#rTu img{transform:scale(.84)}
