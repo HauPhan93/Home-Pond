@@ -414,7 +414,7 @@ function doMuot(ms) {
   else if (goc_) { net = lui; cham = tb * 1.25; goc_ = 0; datNet(); }
 }
 function lap(t) {
-  requestAnimationFrame(lap); if (!denLuot(t)) return; Am.choi(g || window.Nuoi && Nuoi.mo); Am.nghi(nghiTay && !$('phu').hidden && $('tiem').hidden); const dt = Math.min(.05, (t - truoc) / 1000 || 0); if (window.Nuoi && Nuoi.mo || g && !nghi) doMuot(t - truoc); truoc = t; if (window.Nuoi && Nuoi.mo) return Nuoi.khung(dt); if (!g) return;
+  requestAnimationFrame(lap); if (!denLuot(t)) return; Am.choi(g && $('dsMan').hidden && $('chon').hidden || window.Nuoi && Nuoi.mo); Am.nghi(nghiTay && !$('phu').hidden && $('tiem').hidden); const dt = Math.min(.05, (t - truoc) / 1000 || 0); if (window.Nuoi && Nuoi.mo || g && !nghi) doMuot(t - truoc); truoc = t; if (window.Nuoi && Nuoi.mo) return Nuoi.khung(dt); if (!g) return;
   const di = dt * tocDo(g.t);
   if (!nghi) { if (di > .05) L.buoc(g, di / 2); L.buoc(g, di > .05 ? di / 2 : di); xuLy(); chayNhac(dt); if (++khung_ % 4 === 0) capNhat(); if ((henLuu += dt) > 5) luuVan(); }
   if (!nghi || khung_ % 6 === 0) Ve.ve(g, nghi ? 0 : di); if (nghi) khung_++;

@@ -264,3 +264,5 @@ html #khung:not(.be) .the span.dai{font-size:20cqw;letter-spacing:-.02em}html #k
 #khay #moi img{transform:scale(.88)}#khay #moi img[src*=f01]{transform:scale(.74)}
 .be #khay #moi img{transform:translate(-7%,-7%) scale(.8)}.be #khay #moi img[src*=f01]{transform:translate(-7%,-7%) scale(.72)}
 #rAn img{transform:scale(.76)}#rTu img{transform:scale(.84)}
+/* cửa sông: bảng tên ao đứng lệch trái, nên thông báo giờ câu tránh sang một bên (điện thoại) hoặc xuống dưới bảng (iPad) */
+#khung.be.song:has(>#hud:not([hidden])) #baoCau{left:31.5%}#khung.song:not(.be):has(>#hud:not([hidden])) #baoCau{top:calc(var(--u)*192)}
