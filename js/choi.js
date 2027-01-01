@@ -74,7 +74,7 @@ cuon.addEventListener('scroll', () => { if (Math.abs(cuon.scrollLeft - traiDo) >
 for (const [i, d] of [['tTrai', -1], ['tPhai', 1]]) $(i).onclick = () => { Am.keu('nhat'); truotDo(traiDo + d * cuon.clientWidth * .7); };
 addEventListener('resize', () => { if (!$('tiem').hidden) datDo(traiDo); });
 function dungTiem() {
-  $('soVi').textContent = QUAN(vi); $('tGiai').textContent = Dich`Nuôi cùng lúc ${LuatNuoi.SO_AO} ao, mỗi ao ${LuatNuoi.SUC} con cá. Cá dư bán ${VND(L.GIA_KY)}/ký.`; const h = $('tDo'); h.textContent = '';
+  $('soVi').textContent = QUAN(vi); $('tGiai').textContent = Dich`Mỗi ao nuôi được ${LuatNuoi.SUC} con cá. Cá dư bán ${VND(L.GIA_KY)}/ký.`; const h = $('tDo'); h.textContent = '';
   for (const m in VUNG) { const a = L.AO[m], [x, y, w, k, nx, ny] = VUNG[m], co = aoCo.includes(m), b = document.createElement('button'); b.dataset.ma = m; b.className = m === aoNay ? 'nay' : co ? 'co' : !a.qua && vi >= a.gia ? 'du' : ''; b.style.cssText = `left:${x}%;top:${y}%;width:${w}%;height:${k}%`;
     b.innerHTML = `<span style="left:${nx}%;top:${ny}%"><b>${a.ten}</b><i>${m === aoNay ? Dich('Đang ở') : a.qua ? co ? Dich('Quà của bạn') : Dich('Quà tặng') : co ? Dich('Đã mua') : VND(a.gia)}</i></span>`; b.onclick = () => xemAo(m); h.append(b); }
 }

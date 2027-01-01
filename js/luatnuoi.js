@@ -57,10 +57,6 @@ function themCa(n, ao, l, r, now) {
   const f = { id: n.id++, l, h, m, cai: h === ME || r() < .5 ? 1 : 0, k: Math.min(MAX_KY, (1 + (r() + r() - 1) * k.lech) * (h ? HIEM[h].ky : 1)), lon: 0, de: 0, s: now };
   dan(n, ao).push(f); return f;
 }
-/* nuôi cùng lúc nhiều nhất SO_AO ao. Ao nào có cá thì tính là đang nuôi, hết cá thì trống chỗ cho ao khác. Người đã nuôi nhiều hơn từ trước vẫn giữ nguyên cá, chỉ không mở thêm ao mới.
-   tu: ao sắp chuyển cá đi, còn đúng một con thì coi như đã trống */
-const SO_AO = 10, dangNuoi = n => Object.keys(n.ao).filter(a => n.ao[a].length);
-const duocNuoi = (n, ao, tu) => { const ds = dangNuoi(n).filter(a => a !== tu || n.ao[a].length > 1); return ds.includes(ao) || ds.length < SO_AO; };
 /* độ sạch chung cho mọi ao: vừa quét là 1, giảm đều về 0; sachTb là độ sạch trung bình trong khoảng a tới b */
 const sach = (n, now) => kep(1 - (now - n.quet) / DO, 0, 1), quetAo = (n, now) => { n.quet = now; };
 const don = t => t <= 0 ? t : t < DO ? t - t * t / 2 / DO : DO / 2, sachTb = (n, a, b) => b > a ? (don(b - n.quet) - don(a - n.quet)) / (b - a) : 0;
@@ -98,10 +94,10 @@ const conNgay = (f, ao, toi) => Math.max(0, toi - f.lon) * CA[f.l].ngay / (hopAo
 /* còn mấy mili giây (được ăn đủ) thì lớn tới mốc bán được; tính cả phần lớn nhanh nhờ ao đang sạch */
 function choBan(n, f, ao, now) { const can = conNgay(f, ao, BAN_TU) * NGAY; let t = can; for (let i = 0; i < 4; i++) t = can / (1 + SACH * sachTb(n, now, now + t)); return t; }
 
-function mua(n, ao, l, so, r, now) { const ra = []; if (!duocNuoi(n, ao)) return ra; for (let i = 0; i < so && dan(n, ao).length < SUC; i++) ra.push(themCa(n, ao, l, r, now)); return ra; }
+function mua(n, ao, l, so, r, now) { const ra = []; for (let i = 0; i < so && dan(n, ao).length < SUC; i++) ra.push(themCa(n, ao, l, r, now)); return ra; }
 function layRa(n, ao, ids) { const ds = dan(n, ao), ra = ds.filter(f => ids.includes(f.id)); n.ao[ao] = ds.filter(f => !ids.includes(f.id)); return ra; }   // bán hoặc thả đi
 /* chuyển một con từ ao này sang ao kia; ao kia đầy thì trả về null và cá ở yên chỗ cũ */
-function chuyen(n, tu, toi, id) { if (tu === toi || !VUNG[toi] || dan(n, toi).length >= SUC || !duocNuoi(n, toi, tu)) return null; const [f] = layRa(n, tu, [id]); if (f) dan(n, toi).push(f); return f || null; }
+function chuyen(n, tu, toi, id) { if (tu === toi || !VUNG[toi] || dan(n, toi).length >= SUC) return null; const [f] = layRa(n, tu, [id]); if (f) dan(n, toi).push(f); return f || null; }
 const duKy = (n, ao) => dan(n, ao).filter(f => f.lon >= 1 && !f.h);   // nút Bán hết chỉ lấy cá đủ ký, luôn chừa cá hiếm
 
 /* ---------- gói lại để lưu và làm mã sao lưu: mỗi con cá 19 chữ ---------- */
@@ -120,5 +116,5 @@ function moGoi(o, now) {
   return n;
 }
 const tenHiem = f => { const h = lo(f); return !h ? '' : h === RIENG ? CA[f.l].rieng : HIEM[h].ten; };
-root.LuatNuoi = { CA, LOAI, HIEM, ME, RIENG, tenHiem, VUNG, PHU, hopAo, giaCua, gioDoi, DOI_GIA, SUC, SO_AO, dangNuoi, duocNuoi, NO, NGAY, GIO, BAN_TU, LO, HOP, tao, dan, themCa, troi, choAn, quetAo, sach, SO_BAN, conNo, ngayKey, datHang, phanTram, giaKy, ky, lo, giaCa, banDuoc, conNgay, choBan, mua, layRa, chuyen, duKy, dongGoi, moGoi };
+root.LuatNuoi = { CA, LOAI, HIEM, ME, RIENG, tenHiem, VUNG, PHU, hopAo, giaCua, gioDoi, DOI_GIA, SUC, NO, NGAY, GIO, BAN_TU, LO, HOP, tao, dan, themCa, troi, choAn, quetAo, sach, SO_BAN, conNo, ngayKey, datHang, phanTram, giaKy, ky, lo, giaCa, banDuoc, conNgay, choBan, mua, layRa, chuyen, duKy, dongGoi, moGoi };
 })(typeof module !== 'undefined' && module.exports ? module.exports : window);
